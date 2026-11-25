@@ -120,7 +120,7 @@ def main() -> None:
     shell = patch(shell, "/*__APPS__*/{}", js_json(apps), "shell")
     shell = patch(shell, "/*__THREE__*/''", js_json(three), "shell")
     shell = patch(shell, "/*__CATALOG__*/{version:'', items:[]}", js_json(catalog.build_catalog()), "shell")
-    OUT.write_text(shell, encoding="utf-8")
+    OUT.write_text(shell, encoding="utf-8", newline="\n")     # LF — як у репозиторії, без фантомних змін у git
     print(f"Готово: {OUT}  ({OUT.stat().st_size // 1024} КБ)")
 
 

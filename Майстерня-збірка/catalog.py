@@ -29,7 +29,7 @@ def save_snapshot() -> None:
     """Зберігає каталог і одяг у catalog-snapshot.json (лише коли гра є)."""
     if HAVE_GAME:
         data = {"catalog": build_catalog(), "clothes": clothes_codes()}
-        SNAPSHOT.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        SNAPSHOT.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
 
 
 def _variants(prop: str) -> list[str]:
