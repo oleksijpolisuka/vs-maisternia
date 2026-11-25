@@ -1,0 +1,55 @@
+/* Спільна тема «Майстерня картографа» для воксельного конструктора.
+   :root:root:root перебиває і світлу, і темну системні теми оригіналу. */
+:root:root:root{
+  color-scheme:dark;
+  --bg:#201a14; --sf:#2a221a; --tx:#f0e5cc; --mu:#b8a98d; --bd:#4b3e30;
+  --ac:#d4a657; --ok:#7fa88f; --bad:#d0623a;
+  --well:#17120d; --raised:#342a20; --brass-wash:rgba(212,166,87,.14); --brass-deep:#9c7535;
+}
+body{font:15px/1.45 'Alegreya Sans','Segoe UI',sans-serif;background:var(--bg);}
+h1{font-family:'Alegreya',Georgia,serif;font-size:19px;font-weight:700;margin:0 0 10px;}
+h2{font-family:'Alegreya',Georgia,serif;font-size:15px;font-weight:700;color:var(--tx);text-transform:none;letter-spacing:0;margin:18px 0 2px;padding-top:12px;border-top:1px solid #3a3026;}
+.panel h2:first-of-type{border-top:0;padding-top:0;margin-top:6px;}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px;}
+
+/* вкладки режимів */
+.tabs{padding:14px 14px 0;gap:4px;}
+.tabs button{
+  font:500 14px/1.2 'Alegreya Sans',sans-serif;
+  background:transparent;color:var(--mu);border:1px solid transparent;border-radius:4px;padding:8px 12px;
+  transition:background-color .12s,color .12s,border-color .12s;
+}
+.tabs button:hover{color:var(--tx);background:rgba(240,229,204,.05);}
+.tabs button.on{background:var(--brass-wash);color:var(--tx);border-color:var(--ac);}
+
+.panel{background:var(--sf);border-color:var(--bd);border-radius:6px;padding:16px 18px;}
+.wrap{gap:18px;padding:14px;}
+label{font-size:14px;color:var(--mu);margin-top:9px;}
+label b{font-variant-numeric:tabular-nums;}
+.chk{color:var(--tx);}
+.hint{color:#8a7c64;font-size:13px;}
+.stat{border-top-color:#3a3026;font-size:14px;}
+
+input[type=range]{accent-color:var(--ac);cursor:pointer;}
+input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px;}
+input[type=text],select{
+  background:var(--well);border-color:var(--bd);border-radius:4px;color:var(--tx);
+  font:14px/1.3 'Alegreya Sans',sans-serif;padding:7px 9px;
+}
+select option{background:var(--well);color:var(--tx);}
+input[type=text]:focus,select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 2px var(--brass-wash);}
+button{
+  font:500 14px/1.2 'Alegreya Sans',sans-serif;
+  background:var(--raised);border-color:var(--bd);border-radius:4px;color:var(--tx);padding:8px 12px;
+  transition:background-color .12s,border-color .12s;
+}
+button:hover{background:#3d3226;border-color:#76624a;}
+#xgo{background:var(--ac);border-color:var(--ac);color:#22190e;font-weight:700;}
+#xgo:hover{background:#e2b867;}
+
+/* 3D-полотно лежить на столі так само, як карта лабіринту */
+#c{background:var(--sf);border-color:var(--bd);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.35);}
+.view{background:var(--bg);}
+.cell{background:var(--sf);border-color:var(--bd);border-radius:4px;color:var(--mu);font-size:13px;}
+.slices h1{margin-top:6px;}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;}}

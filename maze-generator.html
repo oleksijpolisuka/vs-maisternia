@@ -1,0 +1,4064 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#201a14">
+<title>Генератор піксельних лабіринтів → Vintage Story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@600;700;800&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* «Майстерня картографа»: темний горіховий стіл, латунь для активних станів,
+   а прев'ю лабіринту лежить на аркуші паперу з картографічною сіткою. */
+:root{
+  color-scheme: dark;
+  --desk:#201a14;          /* сторінка — горіховий стіл */
+  --leather:#2a221a;       /* поверхня бічної панелі */
+  --leather-2:#342a20;     /* підняті елементи */
+  --well:#17120d;          /* поля вводу */
+  --seam:#4b3e30;          /* шви / рамки */
+  --seam-soft:#3a3026;
+  --ink:#f0e5cc;           /* основний текст */
+  --ink-dim:#b8a98d;       /* другорядний текст */
+  --ink-faint:#8a7c64;
+  --brass:#d4a657;         /* акцент: вибране, фокус */
+  --brass-deep:#9c7535;
+  --brass-wash:rgba(212,166,87,.14);
+  --verdigris:#7fa88f;     /* успіх */
+  --rust:#d0623a;          /* попередження */
+  --paper:#e7d9b9;         /* аркуш карти */
+  --paper-edge:#cdbb93;
+  --paper-ink:#5a4329;
+
+  /* старі назви змінних — на них посилаються вбудовані стилі в JS */
+  --bg-deep:var(--well);
+  --bg-panel:var(--leather);
+  --bg-panel-2:var(--leather-2);
+  --line:var(--seam);
+  --parchment:var(--ink);
+  --parchment-dim:var(--ink-dim);
+  --moss:var(--brass);
+  --moss-dim:var(--brass-deep);
+  --ochre:var(--brass);
+  --ochre-dim:var(--brass-deep);
+  --ember:var(--rust);
+  --stone:var(--paper-ink);
+
+  --radius:6px;
+  --font-ui:'Alegreya Sans', 'Segoe UI', sans-serif;
+  --font-head:'Alegreya', Georgia, serif;
+  --font-code:'JetBrains Mono', Consolas, monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  background:var(--desk);
+  color:var(--ink);
+  font-family:var(--font-ui);
+  font-size:15px;
+  line-height:1.45;
+  padding:22px 24px 48px;
+  overflow-x:hidden;
+}
+h1,h2,h3{font-family:var(--font-head);margin:0;font-weight:700;text-wrap:balance;}
+b{font-weight:700;}
+code{font-family:var(--font-code);font-size:.86em;}
+.wrap{max-width:1440px;margin:0 auto;}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px;}
+
+/* ---------- шапка ---------- */
+.top{margin:2px 2px 16px;}
+.top h1{font-size:27px;font-weight:800;letter-spacing:-.2px;line-height:1.1;}
+.top h1 small{display:block;font-family:var(--font-ui);font-weight:400;font-size:14.5px;color:var(--ink-dim);letter-spacing:0;margin-top:7px;}
+.top h1 small b{color:var(--ink);font-weight:500;}
+
+/* ---------- компонування ---------- */
+.layout{
+  display:grid;
+  grid-template-columns:minmax(340px, 400px) minmax(0, 1fr);
+  grid-template-areas:"side stage";
+  gap:22px;
+  align-items:start;
+}
+.side{grid-area:side;min-width:0;}
+.stage{
+  grid-area:stage;min-width:0;
+  position:sticky;top:16px;
+  height:calc(100vh - 32px);
+  display:flex;flex-direction:column;gap:12px;
+}
+@media (max-width:900px){
+  body{padding:16px 16px 40px;}
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "side";}
+  .side{display:contents;}
+  .top{grid-area:head;margin-bottom:0;}
+  .side-card{grid-area:side;min-width:0;}
+  .stage{position:static;height:auto;}
+  .map{height:62vh;min-height:300px;}
+}
+
+/* ---------- бічна панель із вкладками ---------- */
+.side-card{
+  background:var(--leather);
+  border:1px solid var(--seam);
+  border-radius:var(--radius);
+}
+.tabs{
+  position:sticky;top:0;z-index:5;
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:4px;padding:6px;
+  background:var(--leather-2);
+  border-bottom:1px solid var(--seam);
+  border-radius:var(--radius) var(--radius) 0 0;
+}
+.tab{
+  font:500 14px/1.2 var(--font-ui);
+  color:var(--ink-dim);
+  background:transparent;
+  border:1px solid transparent;
+  border-radius:4px;
+  padding:9px 6px;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:background-color .12s, color .12s, border-color .12s;
+}
+.tab:hover{color:var(--ink);background:rgba(240,229,204,.05);}
+.tab[aria-selected="true"]{color:var(--ink);background:var(--brass-wash);border-color:var(--brass-deep);}
+.tab .ic{font-size:13px;opacity:.85;}
+.tabpanel{padding:18px 18px 20px;}
+.tabpanel[hidden]{display:none;}
+
+.group + .group{margin-top:22px;padding-top:18px;border-top:1px solid var(--seam-soft);}
+.group > h2{font-size:17px;color:var(--ink);margin-bottom:12px;}
+.group > h2 .sub{display:block;font-family:var(--font-ui);font-weight:400;font-size:13px;color:var(--ink-dim);margin-top:2px;}
+
+.field{margin-bottom:15px;}
+.field:last-child{margin-bottom:0;}
+/* значення стоїть посеред підпису ("Ширина 16 кл.") — фраза читається цілою */
+.field > label{
+  display:block;
+  font-size:14px;color:var(--ink-dim);
+  margin-bottom:6px;
+}
+.field label span.val{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;}
+
+input[type=range]{
+  width:100%;margin:2px 0;
+  accent-color:var(--brass);
+  background:transparent;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+input[type=text], input[type=number], select, textarea{
+  width:100%;
+  background:var(--well);
+  border:1px solid var(--seam);
+  border-radius:4px;
+  color:var(--ink);
+  font:400 14px/1.3 var(--font-ui);
+  padding:8px 10px;
+  transition:border-color .12s;
+}
+input[type=text]:hover, input[type=number]:hover, select:hover, textarea:hover{border-color:#6a5843;}
+input[type=text]:focus, input[type=number]:focus, select:focus, textarea:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 2px var(--brass-wash);}
+/* коди блоків і сід — моноширинні: це справжні ідентифікатори */
+.matfield input[type=text], .chest-code, #seed, #shareCode{font-family:var(--font-code);font-size:12.5px;}
+select{color:var(--ink);background-color:var(--well);}
+select option{padding:4px 6px;background:var(--well);color:var(--ink);}
+textarea{resize:vertical;margin-top:8px;}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+
+/* чекбокс + підпис — одна зона натискання */
+.chk{
+  display:flex;align-items:flex-start;gap:10px;
+  font-size:14px;color:var(--ink);
+  margin:0 -8px 4px;padding:6px 8px;border-radius:4px;
+}
+.chk:hover{background:rgba(240,229,204,.04);}
+.chk input{accent-color:var(--brass);width:16px;height:16px;margin:2px 0 0;flex-shrink:0;cursor:pointer;}
+.chk label{cursor:pointer;flex:1;}
+.chk:last-child{margin-bottom:0;}
+
+/* вкладене налаштування під чекбоксом */
+.nested{
+  margin:8px 0 6px 8px;padding:4px 0 2px 16px;
+  border-left:2px solid var(--seam);
+}
+
+.matfield label{color:var(--ink-dim);font-size:13.5px;display:block;margin-bottom:5px;}
+.matfield{margin-bottom:13px;}
+.matfield:last-child{margin-bottom:0;}
+.swatch{
+  display:inline-block;width:12px;height:12px;border-radius:2px;
+  margin-right:7px;vertical-align:-1px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35);
+}
+.hint{font-size:13px;color:var(--ink-faint);line-height:1.45;margin:6px 0 12px;}
+.hint:last-child{margin-bottom:0;}
+.hint b{color:var(--ink-dim);}
+.note-warn{font-size:13px;color:var(--rust);margin:4px 0 12px;}
+.empty{font-size:14px;color:var(--ink-dim);padding:18px;border:1px dashed var(--seam);border-radius:var(--radius);text-align:center;}
+
+/* ---------- кнопки ---------- */
+button{
+  font:500 14px/1.2 var(--font-ui);
+  border:1px solid var(--seam);
+  border-radius:4px;
+  background:var(--leather-2);
+  color:var(--ink);
+  padding:9px 12px;
+  cursor:pointer;
+  width:100%;
+  touch-action:manipulation;
+  transition:background-color .12s, border-color .12s, color .12s;
+}
+button:hover{border-color:#76624a;background:#3d3226;}
+button:active{background:#2f261d;}
+button.primary{
+  background:var(--brass);border-color:var(--brass);color:#22190e;font-weight:700;
+}
+button.primary:hover{background:#e2b867;border-color:#e2b867;}
+button.gold{border-color:var(--brass-deep);color:var(--brass);}
+button.gold:hover{border-color:var(--brass);background:var(--brass-wash);}
+button:disabled{opacity:.4;cursor:not-allowed;}
+button:disabled:hover{border-color:var(--seam);background:var(--leather-2);}
+
+/* перемикачі-варіанти */
+.typebtn{
+  font:500 13.5px/1.25 var(--font-ui);
+  border:1px solid var(--seam);
+  background:var(--well);
+  color:var(--ink-dim);
+  padding:8px 6px;
+  cursor:pointer;
+  width:100%;
+  text-align:center;
+  border-radius:4px;
+}
+.typebtn:hover{border-color:#6a5843;color:var(--ink);background:var(--well);}
+.typebtn.active{background:var(--brass-wash);border-color:var(--brass);color:var(--ink);}
+.typebtn.active:hover{background:var(--brass-wash);}
+
+/* ---------- сцена: карта на столі ---------- */
+.stage-bar{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.stage-bar .regen{width:auto;padding:10px 16px;font-size:15px;}
+.stage-bar .spacer{flex:1;}
+.zoom{
+  display:flex;align-items:center;
+  border:1px solid var(--seam);border-radius:4px;background:var(--leather-2);
+}
+.zoom button{
+  width:34px;height:34px;padding:0;border:0;border-radius:0;background:transparent;
+  font-size:17px;line-height:1;
+}
+.zoom button:hover{background:#3d3226;}
+.zoom button.fit{width:auto;padding:0 11px;font-size:13.5px;}
+.zoom button.fit[aria-pressed="true"]{color:var(--brass);}
+.zoom .zval{
+  min-width:52px;text-align:center;font-size:13.5px;color:var(--ink-dim);
+  font-variant-numeric:tabular-nums;
+  border-left:1px solid var(--seam);border-right:1px solid var(--seam);
+  padding:0 6px;line-height:34px;
+}
+
+.map{
+  position:relative;
+  flex:1 1 auto;min-height:280px;
+  border-radius:var(--radius);
+  overflow:auto;
+  overscroll-behavior:contain;
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(rgba(90,67,41,.10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(90,67,41,.10) 1px, transparent 1px),
+    linear-gradient(rgba(90,67,41,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(90,67,41,.05) 1px, transparent 1px);
+  background-size:96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  background-attachment:local;
+  box-shadow:inset 0 0 0 1px var(--paper-edge), inset 0 0 60px rgba(90,67,41,.22), 0 6px 20px rgba(0,0,0,.35);
+  cursor:grab;
+  user-select:none;
+}
+.map.dragging{cursor:grabbing;}
+.map-stage{
+  display:grid;place-items:center;
+  min-width:100%;min-height:100%;
+  width:max-content;
+  padding:28px;
+}
+canvas#canvas{
+  display:block;
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+  outline:2px solid var(--paper-ink);
+  outline-offset:3px;
+  box-shadow:0 0 0 6px rgba(231,217,185,.9), 0 10px 24px rgba(60,40,20,.28);
+}
+.map-hint{
+  position:sticky;left:10px;bottom:8px;
+  display:inline-block;margin:-34px 0 8px 10px;
+  font-size:12.5px;color:var(--paper-ink);opacity:.75;
+  pointer-events:none;
+}
+
+.legend{
+  display:flex;gap:6px 16px;flex-wrap:wrap;
+  font-size:13px;color:var(--ink-dim);
+  padding:0 2px;
+}
+.legend div{display:flex;align-items:center;gap:6px;}
+.legend div[hidden]{display:none;}
+.legend i{width:11px;height:11px;display:inline-block;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35);}
+
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  border:1px solid var(--seam);border-radius:var(--radius);
+  background:var(--leather);
+}
+.stat{padding:9px 14px;min-width:0;}
+.stat + .stat{border-left:1px solid var(--seam-soft);}
+.stat .k{font-size:12.5px;color:var(--ink-dim);}
+.stat .v{font-size:17px;font-weight:700;color:var(--ink);font-family:var(--font-head);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat.warn .v{color:var(--rust);}
+
+.warnbox{
+  padding:9px 12px;border-radius:4px;
+  border:1px solid var(--rust);
+  color:#f0a487;font-size:13.5px;
+  background:rgba(208,98,58,.10);
+}
+
+details.diff{
+  border:1px solid var(--seam);border-radius:var(--radius);background:var(--leather);
+}
+details.diff > summary{
+  list-style:none;cursor:pointer;
+  display:flex;align-items:center;gap:10px;
+  padding:9px 14px;font-size:14px;color:var(--ink-dim);
+}
+details.diff > summary::-webkit-details-marker{display:none;}
+details.diff > summary::after{content:'▾';margin-left:auto;transition:transform .15s;}
+details.diff[open] > summary::after{transform:rotate(180deg);}
+details.diff > summary:hover{color:var(--ink);}
+details.diff .body{padding:0 14px 14px;}
+
+.exportbar{
+  display:grid;grid-template-columns:minmax(120px,1fr) auto auto auto;gap:8px;align-items:center;
+  padding:10px;border:1px solid var(--seam);border-radius:var(--radius);background:var(--leather);
+}
+.exportbar button{width:auto;white-space:nowrap;}
+.exportbar .fname{display:flex;align-items:center;gap:8px;min-width:0;}
+.exportbar .fname label{font-size:13.5px;color:var(--ink-dim);white-space:nowrap;}
+@media (max-width:1180px){
+  .exportbar{grid-template-columns:1fr 1fr 1fr;}
+  .exportbar .fname{grid-column:1 / -1;}
+}
+
+/* ---------- складність ---------- */
+.diff-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.diff-badge{display:inline-block;padding:2px 10px;border-radius:3px;font-family:var(--font-head);font-weight:800;font-size:14px;color:#14110c;}
+.diff-sub{font-size:13px;color:var(--ink-dim);}
+.diff-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;font-variant-numeric:tabular-nums;}
+.diff-table th{color:var(--ink-dim);font-weight:500;font-size:12.5px;text-align:right;padding:4px 6px;border-bottom:1px solid var(--seam);}
+.diff-table td{text-align:right;padding:5px 6px;border-bottom:1px dashed var(--seam-soft);color:var(--ink);}
+.diff-table th:first-child,.diff-table td:first-child{text-align:left;}
+.diff-table tr.total td{font-weight:700;border-bottom:none;color:var(--brass);}
+.diff-tag{display:inline-block;padding:0 7px;border-radius:3px;font-size:12px;font-weight:700;color:#14110c;}
+
+/* ---------- інструкція внизу ---------- */
+details.guide{
+  margin-top:26px;
+  border:1px solid var(--seam);border-radius:var(--radius);background:var(--leather);
+}
+details.guide > summary{
+  cursor:pointer;padding:14px 18px;
+  font-family:var(--font-head);font-weight:700;font-size:18px;
+}
+details.guide > summary span{font-family:var(--font-ui);font-weight:400;font-size:14px;color:var(--ink-dim);margin-left:8px;}
+.instructions{padding:4px 22px 20px;font-size:14.5px;color:var(--ink-dim);max-width:90ch;}
+.instructions ol{margin:0;padding-left:20px;}
+.instructions li{margin-bottom:11px;}
+.instructions li b{color:var(--ink);}
+.instructions code{
+  background:var(--well);border:1px solid var(--seam);border-radius:3px;
+  color:var(--brass);padding:1px 5px;
+}
+.instructions a{color:var(--brass);}
+.instructions p.note{font-size:13.5px;margin-top:14px;border-top:1px dashed var(--seam);padding-top:12px;}
+.top code{background:var(--well);border:1px solid var(--seam);border-radius:3px;color:var(--brass);padding:0 5px;}
+
+#maskCanvas{width:100%;max-width:300px;display:block;margin:0 auto 10px;border:1px solid var(--seam);border-radius:3px;cursor:crosshair;image-rendering:pixelated;touch-action:none;}
+
+.toast{
+  position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
+  background:var(--leather-2);color:var(--ink);border:1px solid var(--brass-deep);
+  padding:9px 16px;border-radius:4px;font-size:14px;
+  opacity:0;pointer-events:none;transition:opacity .18s, transform .18s;z-index:50;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="layout">
+
+    <!-- ЛІВОРУЧ: назва + налаштування у вкладках -->
+    <aside class="side">
+      <header class="top">
+        <h1>Генератор піксельних лабіринтів
+          <small>Схематика World Edit для Vintage Story: налаштуй, подивись на карту праворуч і завантаж <b>.json</b>.</small>
+        </h1>
+      </header>
+      <div class="side-card">
+        <div class="tabs" role="tablist" aria-label="Розділи налаштувань">
+          <button type="button" class="tab" role="tab" id="tab-shape" aria-controls="tp-shape" aria-selected="true"><span class="ic" aria-hidden="true">▦</span>Форма</button>
+          <button type="button" class="tab" role="tab" id="tab-rooms" aria-controls="tp-rooms" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">♜</span>Кімнати</button>
+          <button type="button" class="tab" role="tab" id="tab-build" aria-controls="tp-build" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">▥</span>3D і світло</button>
+          <button type="button" class="tab" role="tab" id="tab-loot" aria-controls="tp-loot" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">◈</span>Лут</button>
+          <button type="button" class="tab" role="tab" id="tab-blocks" aria-controls="tp-blocks" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">▧</span>Блоки</button>
+          <button type="button" class="tab" role="tab" id="tab-presets" aria-controls="tp-presets" aria-selected="false" tabindex="-1"><span class="ic" aria-hidden="true">✎</span>Пресети</button>
+        </div>
+
+        <!-- ===== Форма ===== -->
+        <section class="tabpanel" role="tabpanel" id="tp-shape" aria-labelledby="tab-shape">
+          <div class="group">
+            <div class="field">
+              <label>Тип лабіринту</label>
+              <div class="row3">
+                <button type="button" class="typebtn active" id="type-rect" data-type="rect">▭ Прямокутний</button>
+                <button type="button" class="typebtn" id="type-circle" data-type="circle">◯ Круглий</button>
+                <button type="button" class="typebtn" id="type-shape" data-type="shape">✦ Фігура</button>
+                <button type="button" class="typebtn" id="type-multi" data-type="multi" style="grid-column:span 2">▤ Багаторівневий</button>
+                <button type="button" class="typebtn" id="type-fractal" data-type="fractal">❋ Фрактал</button>
+              </div>
+            </div>
+
+            <div id="rect-fields">
+              <div class="field">
+                <label for="cols">Ширина <span class="val" id="v-cols"></span> кл.</label>
+                <input type="range" id="cols" min="4" max="70" value="16">
+              </div>
+              <div class="field">
+                <label for="rows">Довжина <span class="val" id="v-rows"></span> кл.</label>
+                <input type="range" id="rows" min="4" max="70" value="12">
+              </div>
+            </div>
+
+            <div id="circle-fields" style="display:none">
+              <div class="field">
+                <label for="rings">Радіус <span class="val" id="v-rings"></span> кілець</label>
+                <input type="range" id="rings" min="3" max="40" value="14">
+              </div>
+              <div class="field">
+                <label for="ringpx">Товщина кільця <span class="val" id="v-ringpx"></span> px</label>
+                <input type="range" id="ringpx" min="4" max="12" value="7">
+              </div>
+            </div>
+
+            <div id="multi-fields" style="display:none">
+              <div class="field">
+                <label for="levels">Кількість рівнів <span class="val" id="v-levels"></span></label>
+                <input type="range" id="levels" min="2" max="8" value="3">
+              </div>
+              <div class="field">
+                <label>Напрямок проходження</label>
+                <div class="row2">
+                  <button type="button" class="typebtn active" id="dir-down" data-dir="down">↓ Вниз (фінал унизу)</button>
+                  <button type="button" class="typebtn" id="dir-up" data-dir="up">↑ Вгору</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Перехід між рівнями</label>
+                <div class="row2">
+                  <button type="button" class="typebtn active" id="link-ladder" data-link="ladder">⇕ Драбина в шахті</button>
+                  <button type="button" class="typebtn" id="link-hole" data-link="hole">◻ Відкритий отвір</button>
+                </div>
+              </div>
+              <div class="chk"><input type="checkbox" id="multiSameShape" checked><label for="multiSameShape">Однакова форма на всіх рівнях</label></div>
+              <div class="chk"><input type="checkbox" id="multiRotate"><label for="multiRotate">Повертати форму на 90° через рівень</label></div>
+              <div class="chk"><input type="checkbox" id="levelRoof" checked><label for="levelRoof">Окремий дах між рівнями</label></div>
+              <p class="hint">Дах ховає шар-підказку верхнього поверху; над шахтою лишається прохід. Форму поверхів задає блок «Фігура» нижче.</p>
+            </div>
+
+            <div id="shape-fields" style="display:none">
+              <div class="field">
+                <label>Фігура</label>
+                <div class="chips">
+                  <button type="button" class="typebtn" id="shape-rect" data-shape="rect" title="Прямокутник">▭ Прямок.</button>
+                  <button type="button" class="typebtn active" id="shape-ring" data-shape="ring" title="Кільце">◎ Кільце</button>
+                  <button type="button" class="typebtn" id="shape-polygon" data-shape="polygon" title="Полігон">⬡ Полігон</button>
+                  <button type="button" class="typebtn" id="shape-star" data-shape="star" title="Зірка">✦ Зірка</button>
+                  <button type="button" class="typebtn" id="shape-cross" data-shape="cross" title="Хрест">✚ Хрест</button>
+                  <button type="button" class="typebtn" id="shape-heart" data-shape="heart" title="Серце">♥ Серце</button>
+                  <button type="button" class="typebtn" id="shape-lattice" data-shape="lattice" title="Решітка">▦ Решітка</button>
+                  <button type="button" class="typebtn" id="shape-custom" data-shape="custom" title="Власний малюнок">✎ Свій</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="scols">Ширина сітки <span class="val" id="v-scols"></span> кл.</label>
+                <input type="range" id="scols" min="6" max="60" value="26">
+              </div>
+              <div class="field">
+                <label for="srows">Довжина сітки <span class="val" id="v-srows"></span> кл.</label>
+                <input type="range" id="srows" min="6" max="60" value="26">
+              </div>
+
+              <div id="shape-ring-fields" class="field">
+                <label for="shapeRingInner">Внутрішній отвір <span class="val" id="v-shapeRingInner"></span>%</label>
+                <input type="range" id="shapeRingInner" min="10" max="85" value="45">
+              </div>
+              <div id="shape-polygon-fields" class="field" style="display:none">
+                <label for="shapeCorners">Кутів <span class="val" id="v-shapeCorners"></span></label>
+                <input type="range" id="shapeCorners" min="3" max="12" value="6">
+              </div>
+              <div id="shape-star-fields" style="display:none">
+                <div class="field">
+                  <label for="shapeStarPoints">Променів <span class="val" id="v-shapeStarPoints"></span></label>
+                  <input type="range" id="shapeStarPoints" min="3" max="12" value="5">
+                </div>
+                <div class="field">
+                  <label for="shapeStarInner">Гострота променів <span class="val" id="v-shapeStarInner"></span>%</label>
+                  <input type="range" id="shapeStarInner" min="10" max="80" value="40">
+                </div>
+              </div>
+              <div id="shape-cross-fields" class="field" style="display:none">
+                <label for="shapeCrossBar">Товщина хреста <span class="val" id="v-shapeCrossBar"></span>%</label>
+                <input type="range" id="shapeCrossBar" min="10" max="60" value="28">
+              </div>
+              <div id="shape-custom-fields" style="display:none">
+                <p class="hint" style="margin-top:0">Малюй форму: ліва кнопка миші додає клітинку, права — стирає.</p>
+                <canvas id="maskCanvas"></canvas>
+                <div class="row2" style="margin-bottom:15px">
+                  <button type="button" id="mask-clear">Очистити</button>
+                  <button type="button" id="mask-fill">Заповнити все</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Тип траси</label>
+                <div class="row2">
+                  <button type="button" class="typebtn active" id="track-filled" data-track="filled">▩ Суцільна форма</button>
+                  <button type="button" class="typebtn" id="track-outline" data-track="outline">◫ Лише контур</button>
+                </div>
+              </div>
+              <div id="track-width-field" class="field" style="display:none">
+                <label for="trackWidth">Товщина контуру <span class="val" id="v-trackWidth"></span> кл.</label>
+                <input type="range" id="trackWidth" min="1" max="10" value="3">
+              </div>
+            </div>
+
+            <div id="fractal-fields" style="display:none">
+              <div class="field">
+                <label>Фрактал</label>
+                <div class="row2">
+                  <button type="button" class="typebtn active" data-fkind="carpet">▦ Килим Серпінського</button>
+                  <button type="button" class="typebtn" data-fkind="triangle">◭ Трикутник Серпінського</button>
+                  <button type="button" class="typebtn" data-fkind="vicsek">✚ Хрест Вічека</button>
+                  <button type="button" class="typebtn" data-fkind="snowflake">❄ Сніжинка Коха</button>
+                  <button type="button" class="typebtn" data-fkind="mandel" style="grid-column:1 / -1">◍ Множина Мандельброта</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="fdepth">Глибина фракталу <span class="val" id="v-fdepth"></span></label>
+                <input type="range" id="fdepth" min="1" max="5" value="3">
+              </div>
+              <p class="hint">Коридори огинають отвори й зубці фракталу. Глибина задає розмір сітки: килим і хрест — 3<sup>n</sup> клітинок, трикутник — 2<sup>n+2</sup>, сніжинка й Мандельброт — 16·n.</p>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="field">
+              <label for="loop">Петлі (додаткові проходи) <span class="val" id="v-loop"></span>%</label>
+              <input type="range" id="loop" min="0" max="40" value="8">
+            </div>
+            <div class="field">
+              <label for="seed">Сід генерації</label>
+              <div class="row2">
+                <input type="text" id="seed" value="17421" spellcheck="false" autocomplete="off">
+                <button id="reseed" type="button">🎲 Новий сід</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Кімнати ===== -->
+        <section class="tabpanel" role="tabpanel" id="tp-rooms" aria-labelledby="tab-rooms" hidden>
+          <div class="empty" id="rooms-empty" style="display:none">Для круглого лабіринту кімнати недоступні. Обери інший тип на вкладці «Форма».</div>
+
+          <div id="boss-section" class="group">
+            <div class="chk"><input type="checkbox" id="bossOn"><label for="bossOn"><b>Кімната боса</b> на фініші</label></div>
+            <div id="boss-fields" class="nested" style="display:none">
+              <div class="field">
+                <label for="bossSize">Розмір <span class="val" id="v-bossSize"></span></label>
+                <input type="range" id="bossSize" min="2" max="8" value="4">
+              </div>
+              <div class="field">
+                <label>Форма зали</label>
+                <div class="row2">
+                  <button type="button" class="typebtn active" id="boss-shape-square">▭ Квадрат</button>
+                  <button type="button" class="typebtn" id="boss-shape-round">◯ Округла</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="bossTall">Вища стеля над залою <span class="val" id="v-bossTall"></span> бл.</label>
+                <input type="range" id="bossTall" min="0" max="4" value="2">
+              </div>
+              <div class="field" id="boss-levels-field" style="display:none">
+                <label>На яких рівнях (1 — вхід)</label>
+                <div id="bossLevels" class="chips"></div>
+              </div>
+              <div class="chk"><input type="checkbox" id="bossPillars" checked><label for="bossPillars">Колони по краях (від 5×5)</label></div>
+              <div class="chk"><input type="checkbox" id="bossDais" checked><label for="bossDais">Світний постамент для боса</label></div>
+              <div class="chk"><input type="checkbox" id="bossChest" checked><label for="bossChest">Скрині з нагородою в кутах</label></div>
+              <div class="note-warn" id="bossNote" style="display:none"></div>
+              <p class="hint">Навколо фінішу вирізається відкрита зала. Сам моб у схематику не входить — постав його на постамент вручну.</p>
+            </div>
+          </div>
+
+          <div id="secret-section" class="group">
+            <div class="chk"><input type="checkbox" id="secretOn"><label for="secretOn"><b>Таємні кімнати</b> зі схованим скарбом</label></div>
+            <div id="secret-fields" class="nested" style="display:none">
+              <div class="field">
+                <label for="secretCount">Кількість на рівень <span class="val" id="v-secretCount"></span></label>
+                <input type="range" id="secretCount" min="1" max="8" value="2">
+              </div>
+              <div class="chk"><input type="checkbox" id="secretGlass"><label for="secretGlass">Двері — стародавня брама 2×3 замість муру</label></div>
+              <div class="note-warn" id="secretNote" style="display:none"></div>
+              <p class="hint">Тупик замуровується іншим матеріалом («Таємні двері» на вкладці «Блоки»), а за ним — комора зі скринею (лут ×1,5).</p>
+            </div>
+          </div>
+
+          <div id="height-section" class="group">
+            <div class="chk"><input type="checkbox" id="heightOn"><label for="heightOn"><b>Різна висота стель</b> — тунелі та склепіння</label></div>
+            <div id="height-fields" class="nested" style="display:none">
+              <div class="field">
+                <label for="tunnelChance">Низькі тунелі <span class="val" id="v-tunnelChance"></span>% ділянок</label>
+                <input type="range" id="tunnelChance" min="0" max="100" value="35">
+              </div>
+              <div class="field">
+                <label for="tunnelDrop">Опускання стелі <span class="val" id="v-tunnelDrop"></span> бл.</label>
+                <input type="range" id="tunnelDrop" min="1" max="3" value="1">
+              </div>
+              <div class="field">
+                <label for="vaultChance">Склепіння на розвилках <span class="val" id="v-vaultChance"></span>%</label>
+                <input type="range" id="vaultChance" min="0" max="100" value="60">
+              </div>
+              <div class="field">
+                <label for="vaultRise">Висота склепіння +<span class="val" id="v-vaultRise"></span> бл.</label>
+                <input type="range" id="vaultRise" min="1" max="4" value="2">
+              </div>
+              <div class="hint" id="heightNote" style="display:none"></div>
+              <p class="hint">Коридори між розвилками (від 3 клітинок) стають тунелями, розвилки — склепіннями. Вхід, вихід і шахти лишаються звичайної висоти.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 3D і світло ===== -->
+        <section class="tabpanel" role="tabpanel" id="tp-build" aria-labelledby="tab-build" hidden>
+          <div class="group">
+            <h2>Розмір у блоках</h2>
+            <div class="field">
+              <label for="scale">Масштаб <span class="val" id="v-scale"></span> бл. на клітинку</label>
+              <input type="range" id="scale" min="1" max="4" value="2">
+            </div>
+            <div class="field">
+              <label for="wh">Висота стін <span class="val" id="v-wh"></span> бл.</label>
+              <input type="range" id="wh" min="1" max="8" value="3">
+            </div>
+            <div class="chk"><input type="checkbox" id="addFloor" checked><label for="addFloor">Підлога по всій площі</label></div>
+            <div class="chk"><input type="checkbox" id="addCeil"><label for="addCeil">Стеля (закрити лабіринт зверху)</label></div>
+            <div class="chk"><input type="checkbox" id="markExits" checked><label for="markExits">Позначити вхід і вихід світним блоком</label></div>
+            <div class="chk"><input type="checkbox" id="pathLayer"><label for="pathLayer">Шар-підказка зі шляхом до виходу (під підлогою)</label></div>
+          </div>
+
+          <div class="group">
+            <h2>Освітлення</h2>
+            <div class="chk"><input type="checkbox" id="torchOn"><label for="torchOn">Клітки сарани на стінах</label></div>
+            <div class="nested">
+              <div class="field">
+                <label for="torchChance">Ймовірність <span class="val" id="v-torchChance"></span>%</label>
+                <input type="range" id="torchChance" min="0" max="100" value="18">
+              </div>
+              <div class="field">
+                <label for="torchHeight">Висота від підлоги <span class="val" id="v-torchHeight"></span> бл.</label>
+                <input type="range" id="torchHeight" min="0" max="6" value="1">
+              </div>
+            </div>
+            <div class="chk"><input type="checkbox" id="lampOn"><label for="lampOn">Ліхтарі на стінах</label></div>
+            <div class="nested">
+              <div class="field">
+                <label for="lampChance">Ймовірність <span class="val" id="v-lampChance"></span>%</label>
+                <input type="range" id="lampChance" min="0" max="100" value="22">
+              </div>
+              <div class="field">
+                <label for="lampHeight">Висота від підлоги <span class="val" id="v-lampHeight"></span> бл.</label>
+                <input type="range" id="lampHeight" min="0" max="6" value="2">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Лут ===== -->
+        <section class="tabpanel" role="tabpanel" id="tp-loot" aria-labelledby="tab-loot" hidden>
+          <div class="group">
+            <div class="chk"><input type="checkbox" id="chestOn" checked><label for="chestOn"><b>Скрині в коридорах</b></label></div>
+            <div class="field" style="margin-top:8px">
+              <label for="chestChance">Ймовірність скрині на клітинку <span class="val" id="v-chestChance"></span>%</label>
+              <input type="range" id="chestChance" min="0" max="100" value="6">
+            </div>
+            <div class="field" data-old-loot>
+              <label for="lootAmount">Кількість луту <span class="val" id="v-lootAmount"></span>%</label>
+              <input type="range" id="lootAmount" min="25" max="400" value="150">
+            </div>
+            <div class="field" data-old-loot>
+              <label>Рівень луту</label>
+              <div class="row3">
+                <button type="button" class="typebtn active" id="loot-tier-1" data-loot-tier="1" title="У злитках лише бронза">1: бронза</button>
+                <button type="button" class="typebtn" id="loot-tier-2" data-loot-tier="2" title="Бронза й залізо">2: + залізо</button>
+                <button type="button" class="typebtn" id="loot-tier-3" data-loot-tier="3" title="Бронза, залізо й сталь">3: + сталь</button>
+              </div>
+            </div>
+            <div class="chk"><input type="checkbox" id="lootByFloor"><label for="lootByFloor">Лут кращає з поверхами (у багаторівневому режимі)</label></div>
+          </div>
+
+          <div class="group" data-old-loot>
+            <h2>Категорії предметів<span class="sub">Число праворуч — відносна вага категорії. Сумувати до 100 не обов'язково.</span></h2>
+            <div id="chest-types"></div>
+          </div>
+          <!-- набори луту (модуль loot-sets.js, є в Майстерні): різний лут для різних скринь -->
+          <div class="group" id="lootSets" hidden></div>
+        </section>
+
+        <!-- ===== Блоки ===== -->
+        <section class="tabpanel" role="tabpanel" id="tp-blocks" aria-labelledby="tab-blocks" hidden>
+          <div class="group">
+            <h2>Готовий стиль</h2>
+            <div class="row3" id="style-buttons"></div>
+            <p class="hint" id="style-desc" style="margin-top:10px">Один клік підставляє набір матеріалів у коди нижче — потім їх можна підправити вручну.</p>
+          </div>
+
+          <div class="group">
+            <h2>Коди блоків</h2>
+            <div class="matfield">
+              <label for="mat-wall"><span class="swatch" style="background:#6b6555"></span>Стіни — основний матеріал</label>
+              <input type="text" id="mat-wall" value="game:drock" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="matfield">
+              <label for="mat-wall-alt"><span class="swatch" style="background:#8f8672"></span>Стіни — домішки (через кому)</label>
+              <input type="text" id="mat-wall-alt" value="game:mantle, game:cobbleskull-shale" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="wallnoise">Частка домішок у стінах <span class="val" id="v-noise"></span>%</label>
+              <input type="range" id="wallnoise" min="0" max="90" value="35">
+            </div>
+            <div class="matfield">
+              <label for="mat-floor"><span class="swatch" style="background:#c7bd9e"></span>Підлога</label>
+              <input type="text" id="mat-floor" value="game:devastatedsoil-chiselable-0" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="matfield">
+              <label for="mat-ceil"><span class="swatch" style="background:#5a5346"></span>Стеля / дах між рівнями</label>
+              <input type="text" id="mat-ceil" value="game:drock" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="matfield">
+              <label for="mat-glow"><span class="swatch" style="background:#eddb7a"></span>Вхід / вихід (світне)</label>
+              <input type="text" id="mat-glow" value="game:creativeglow-41" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="matfield">
+              <label for="mat-pathlayer"><span class="swatch" style="background:#5ec8ff"></span>Шар-підказка під підлогою</label>
+              <input type="text" id="mat-pathlayer" value="game:creativeglow-33" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="matfield">
+              <label for="mat-torch"><span class="swatch" style="background:#f2c14e"></span>Клітки сарани</label>
+              <input type="text" id="mat-torch" value="game:locustnest-cage" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="matfield">
+              <label for="mat-lamp"><span class="swatch" style="background:#e0352b"></span>Ліхтарі на стінах</label>
+              <input type="text" id="mat-lamp" value="game:creativeglow-32" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="matfield">
+              <label for="mat-secret"><span class="swatch" style="background:#b09a74"></span>Таємні двері</label>
+              <input type="text" id="mat-secret" value="game:cobbleskull-granite" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="matfield">
+              <label for="mat-gate"><span class="swatch" style="background:#7a5634"></span>Брама таємної комори (2×3)</label>
+              <input type="text" id="mat-gate" value="game:door-2x3gate-veryaged" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="matfield">
+              <label for="mat-ladder"><span class="swatch" style="background:#b07a3c"></span>Драбина в шахті</label>
+              <input type="text" id="mat-ladder" value="game:ladder-wood-north" spellcheck="false" autocomplete="off">
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Пресети ===== -->
+        <section class="tabpanel" role="tabpanel" id="tp-presets" aria-labelledby="tab-presets" hidden>
+          <div class="group">
+            <h2>Мої пресети</h2>
+            <div class="field">
+              <label for="presetName">Зберегти поточні налаштування</label>
+              <div class="row2">
+                <input type="text" id="presetName" placeholder="Назва пресету…" autocomplete="off">
+                <button id="preset-save" type="button">💾 Зберегти</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="presetList">Збережені <span class="val" id="presetCount"></span></label>
+              <select id="presetList" size="5"></select>
+              <div class="row2" style="margin-top:8px">
+                <button id="preset-load" type="button">↧ Завантажити</button>
+                <button id="preset-del" type="button">✕ Видалити</button>
+              </div>
+            </div>
+          </div>
+          <div class="group">
+            <h2>Поділитися<span class="sub">Код або посилання відтворює той самий лабіринт: сід і всі налаштування.</span></h2>
+            <div class="row2">
+              <button id="share-link" type="button">🔗 Копіювати посилання</button>
+              <button id="share-code" type="button">⧉ Копіювати код</button>
+            </div>
+            <textarea id="shareCode" rows="3" placeholder="Встав сюди код або посилання…" spellcheck="false" aria-label="Код налаштувань"></textarea>
+            <button id="share-apply" type="button" style="margin-top:8px">↥ Застосувати код</button>
+            <div class="hint" id="presetStatus" aria-live="polite" style="margin-top:10px"></div>
+          </div>
+          <div class="group">
+            <button id="preset-reset" type="button">↺ Скинути все до типових</button>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- ПРАВОРУЧ: карта + експорт -->
+    <main class="stage">
+      <div class="stage-bar">
+        <button class="primary regen" id="btn-regen" type="button" title="Згенерувати з новим випадковим сідом">↻ Новий лабіринт</button>
+        <span class="spacer"></span>
+        <div class="zoom" role="group" aria-label="Масштаб прев'ю">
+          <button type="button" id="zoom-out" aria-label="Зменшити">−</button>
+          <span class="zval" id="zoom-val" aria-live="polite">—</span>
+          <button type="button" id="zoom-in" aria-label="Збільшити">+</button>
+          <button type="button" class="fit" id="zoom-fit" aria-pressed="true" title="Вмістити весь лабіринт">Вмістити</button>
+        </div>
+      </div>
+
+      <div class="map" id="map" tabindex="0" aria-label="Прев'ю лабіринту. Колесо миші — масштаб, перетягування — рух.">
+        <div class="map-stage"><canvas id="canvas"></canvas></div>
+      </div>
+
+      <div class="legend" id="legend">
+        <div data-k="path"><i style="background:#ece3cf"></i>прохід</div>
+        <div data-k="wall"><i style="background:#4a463c"></i>стіна</div>
+        <div data-k="enter"><i style="background:#7c9455"></i>вхід</div>
+        <div data-k="exit"><i style="background:#c9552e"></i>вихід</div>
+        <div data-k="shaft"><i style="background:#e0902e"></i>шахта на наступний рівень</div>
+        <div data-k="arrive"><i style="background:#4ab0e0"></i>прихід із попереднього рівня</div>
+        <div data-k="hint"><i style="background:#5ec8ff"></i>шлях-підказка</div>
+        <div data-k="torch"><i style="background:#f2c14e"></i>клітка сарани</div>
+        <div data-k="lamp"><i style="background:#e0352b"></i>ліхтар</div>
+        <div data-k="chest"><i style="background:#a06ee1"></i>скриня</div>
+        <div data-k="bossroom"><i style="background:#e8c4ba"></i>кімната боса</div>
+        <div data-k="bossmark"><i style="background:#8e2f4a"></i>місце боса</div>
+        <div data-k="vault"><i style="background:#58a0e8"></i>таємна комора</div>
+        <div data-k="door"><i style="background:#b09a74"></i>таємні двері</div>
+        <div data-k="gate"><i style="background:#7a5634"></i>брама комори</div>
+        <div data-k="low"><i style="background:#ccbe9c"></i>низький тунель</div>
+        <div data-k="high"><i style="background:#d0eee0"></i>високе склепіння</div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">Розмір X × Y × Z</div><div class="v" id="stat-size">—</div></div>
+        <div class="stat"><div class="k">Блоків у схематиці</div><div class="v" id="stat-count">—</div></div>
+        <div class="stat" id="stat-limitbox"><div class="k">Ліміт World Edit</div><div class="v" id="stat-limit">1024 / вісь</div></div>
+      </div>
+      <div class="warnbox" id="warnbox" style="display:none">
+        Розмір перевищує ліміт World Edit (1024 блоки по осі). Зменш ширину чи довжину лабіринту або масштаб.
+      </div>
+
+      <details class="diff" id="diff-details">
+        <summary>Складність <span id="diff-summary"></span></summary>
+        <div class="body" id="difficulty"></div>
+      </details>
+
+      <div class="exportbar">
+        <div class="fname">
+          <label for="filename">Файл</label>
+          <input type="text" id="filename" value="maze_labyrinth" spellcheck="false" autocomplete="off">
+        </div>
+        <button class="gold" id="btn-json" type="button" title="Схематика для World Edit">⇩ .json для World Edit</button>
+        <button id="btn-png" type="button">⇩ PNG</button>
+        <button id="btn-copycmd" type="button">⧉ Команди імпорту</button>
+      </div>
+    </main>
+
+  </div>
+
+  <details class="guide">
+    <summary>Як імпортувати у Vintage Story <span>і докладно про кожну опцію</span></summary>
+    <div class="instructions">
+          <ol>
+            <li>Скачай <code>.json</code>-файл кнопкою вище й переконайся, що ти в Творчому режимі (Creative) з увімкненим World Edit.</li>
+            <li><b>Найпростіший спосіб:</b> активуй інструмент імпорту командою <code>/we t 4</code>, потім перетягни (drag&drop) завантажений <code>.json</code> файл прямо у вікно гри — гра сама підхопить його як джерело імпорту. Стань там, де має бути кут лабіринту, і клацни правою кнопкою миші, щоб побудувати.</li>
+            <li><b>Спосіб через команди:</b> поклади файл у теку World Edit усередині ігрової теки даних (<code>%APPDATA%\VintagestoryData</code> на Windows), стань у точці, де має бути кут лабіринту, познач її командами <code>/we 1</code> і <code>/we 2</code>, після чого виконай <code>/we imp ІМ'Я_ФАЙЛУ</code> (без розширення <code>.json</code>).</li>
+            <li>«Ліхтарі на стінах» вбудовують один світний блок у стіну з боку коридору для частини прохідних клітинок (жовті крапки в прев'ю) — керуються ймовірністю та висотою від підлоги; за потреби зменш ймовірність до 0%, щоб вимкнути.</li>
+            <li>«Скрині з лутом» ставлять справжню скриню (`game:chest-east`) на підлозі коридору для частини прохідних клітинок (фіолетові крапки в прев'ю; вхід і вихід пропускаються), а всередину кладеться 8–15 випадкових реальних предметів гри (по 1–10 од. кожного за замовчуванням) з увімкнених категорій (ресурси, дерево, камінь і подібне, злитки, шестерні, деталі Джонаса, картини). «Рівень луту» обмежує метал у злитках: 1 — бронза, 2 — ще й залізо, 3 — ще й сталь; галочка «Лут кращає з поверхами» у багаторівневому режимі прив'язує це до номера поверху. Мечів і броні в луті немає. Деталі Джонаса (категорія з малою вагою) трапляються рідко: не більше однієї на скриню, завжди по одній штуці. Повзунок «Кількість лута» (25–400%) масштабує і кількість предметів на скриню, і кількість одиниць кожного предмета одночасно — 150% за замовчуванням дає майже вдвічі більше лута, ніж базові 8–15/1–10. Кожна категорія має власне поле «вага, %» справа від назви — це відносна ймовірність того, що конкретний предмет для скрині буде обрано саме з цієї категорії; значення не обов'язково сумувати до 100, враховується лише співвідношення між увімкненими категоріями (0% практично виключає категорію, хоча кодовий список лишається редагованим). У кожної категорії — редагований список кодів через кому: можна дописати/прибрати конкретні предмети або вимкнути категорію чекбоксом. Коди звірені з вікі й вашим реальним ігровим експортом, але частину з них варто перевірити в грі (пошук у творчому інвентарі) — неправильний код просто покаже предмет-заглушку, схему це не зламає. Вміст скрині записується в бінарному полі `BlockEntities` (Ascii85), формат якого відтворено побайтово з реального ігрового експорту, включно з термінаторами кожного вкладеного дерева. Ймовірність 0% вимикає скрині повністю.</li>
+            <li>«Шум стін» рандомізує матеріал <i>кожного окремого блоку</i> стіни між основним кодом і списком домішок (детерміновано, за тим самим сідом) — так стіни виглядають як складені з різного каміння/цегли, а не з однієї текстури. При 0% йде лише основний матеріал.</li>
+            <li>«Шар-підказка зі шляхом до виходу» додає окремий шар блоків <i>під</i> підлогою (не видно згори): у ньому світним блоком позначені лише клітинки найкоротшого шляху від входу до виходу. Якщо розкопати/вибити підлогу над потрібною ділянкою — під нею видно, куди йти; решта шару лишається порожньою (без блоків), тож розмір схематики зростає мінімально.</li>
+            <li>Третій тип форми — «✦ форма» — дає лабіринт довільної форми: кільце/бублик, полігон (3–12 кутів), зірка (з керуванням кількістю й гостротою променів), хрест, серце, решітка або власний малюнок (малюєш клітинки прямо на міні-канвасі мишкою: ЛКМ додає, ПКМ стирає). Перемикач «Тип траси» перетворює будь-яку з цих фігур із суцільно заповненої на тонкий контур-трасу заданої товщини вздовж її межі — зручно для гоночних/кільцевих маршрутів.</li>
+            <li><b>Четвертий тип — «▤ багаторівневий»</b> — будує кілька поверхів лабіринту один над одним, і кожен поверх має ту саму довільну форму, що задається блоком «Фігура» (прямокутник, кільце, полігон, зірка, хрест, серце, решітка або власний малюнок). Поверхи з'єднані вертикальними шахтами: у плиті між двома поверхами пробивається отвір у клітинці переходу, а сама шахта за потреби заповнюється драбиною (код блоку редагується в «Кодах блоків»; варіант «відкритий отвір» лишає шахту порожньою — для стрибка у воду чи власних сходів). Точка переходу щоразу обирається максимально далеко від місця, де ви вийшли на цей поверх, тож пройти доводиться весь рівень. Напрямок «↓ вниз» (за замовчуванням): вхід у споруду — на верхньому поверсі (зелений), ти спускаєшся вниз, а фінальний вихід (червоний) і кімната боса — на нижньому; «↑ вгору» дає навпаки. Номери рівнів завжди йдуть за порядком проходження (1 — де входиш). Проміжні шахти помаранчеві, а місце, куди потрапляєш з попереднього рівня, — блакитне. Між поверхами за замовчуванням додається окремий шар даху (галочка «Додатковий дах між рівнями», матеріал — той самий, що й у «Стеля»): він закриває нижній поверх від шару-підказки та підлоги верхнього, тож підказка зі шляхом не просвічує крізь стелю. Над шахтою в даху лишається отвір (у ньому стоїть драбина), тож прохід між рівнями зберігається. Без цієї галочки підлога наступного поверху слугує стелею для попереднього. Окрема «Стеля» додається лише зверху. Опція «однакова форма на всіх рівнях» при вимкненні дає кожному поверху свою фігуру (шахта тоді ставиться лише там, де клітинка існує на обох поверхах), а «повертати форму на 90°» чергує орієнтацію через поверх. У прев'ю рівні показані поруч із номерами в кутку (номер = порядок проходження). Ліхтарі, скрині, петлі й шар-підказка працюють на кожному поверсі окремо.</li>
+            <li><b>Кімната боса</b> вирізає велику відкриту залу навколо фінішу рівня (виходу або шахти вгору) — на будь-яких рівнях, які обереш чипами. Розмір 2×2…8×8 клітинок; якщо зала не вміщується у форму (тонка решітка, малий лабіринт), вона автоматично зменшується, про що пише примітка. Форма квадратна або округла, «Колони» лишають частину вузлів біля стін непрохідними (від 5×5), «Вища стеля» піднімає стелю лише над залою (решта поверху добудовується суцільним заповненням, тож драбина в шахті проходить крізь усю висоту), «Постамент» ставить світний виступ у центрі, де має стояти бос. У двох протилежних кутах зали — скрині з подвійним лутом. Сам моб у схематику не входить: став його вручну на постамент.</li>
+            <li><b>Різна висота стель</b> робить лабіринт об'ємнішим: ділянки коридору між розвилками (від 3 клітинок, із поворотами) стають низькими тунелями (стеля нижча на 1–3 блоки, але завжди лишається щонайменше 2 блоки для проходу — тому при стінах нижче 3 блоків тунелі вимкнені), а розвилки на 3 і більше шляхів — високими склепіннями у формі хреста (до +4 блоків). Весь поверх стає настільки високим, як найвище склепіння, а над усім, що нижче, добудовується суцільне заповнення — тож драбина в шахті проходить крізь усю висоту. Вхід, вихід і шахти лишаються звичайної висоти. У прев'ю тунелі темніші (бежеві), а склепіння — блідо-зелені.</li>
+            <li><b>Таємні кімнати</b> замуровують кілька тупиків: прохід перед тупиком стає стіною з іншого матеріалу («Таємні двері» в «Кодах блоків»), а сама клітинка — закритою коморою зі скринею (лут ×1,5). Шлях до виходу це не зачіпає — замуровуються лише тупики. У прев'ю комора блакитна, двері — бежеві. Галочка «Двері комор — брама» замінює мур на стародавню браму 2×3 (код — у «Кодах блоків»): ставиться один блок брами впритул до коридору, повернутий уздовж проходу; решту прорізу лишено порожнім, щоб гра сама добудувала частини брами. Потрібні масштаб ≥ 2 і висота стін ≥ 3.</li>
+            <li>Блок «Складність» аналізує лабіринт: довжину правильного шляху, скільки хибних поворотів він проходить («розвилки»), тупики й петлі, та дає оцінку від «легкий» до «кошмарний» (для кожного рівня окремо й загальну).</li>
+            <li>«Стиль блоків» одним кліком підставляє набір матеріалів (руїни, печера, храм, лід, пекло). Коди природного каменю складені за назвами з вікі (<code>rock-</code>, <code>rockpolished-</code>, <code>cobblestone-</code>, <code>cobbleskull-</code>, <code>drystone-</code>); якщо якогось блока нема у вашій версії гри — замініть код у «Кодах блоків», схема від цього не ламається.</li>
+            <li>«Пресети та поширення»: кнопка «зберегти» запам'ятовує всі поточні налаштування (разом із сідом, вибраною фігурою й власним малюнком) у браузері; «копіювати код» / «копіювати посилання» дають короткий рядок, який відтворює той самий лабіринт де завгодно — встав його в поле «застосувати» або відкрий посилання. Якщо браузер не дозволяє зберігати дані на сторінці, пресети живуть до закриття вкладки, а код лишається надійним способом їх перенести.</li>
+            <li>Коди блоків стін/підлоги/стелі — це поле для будь-якого валідного коду блоку Vintage Story. За замовчуванням стоять базові кольорові <code>creativeblock-N</code> / <code>creativeglow-N</code>, які точно існують у грі; заміни на будь-який інший (наприклад природний камінь чи дошки) зі списку кодів на <a href="https://wiki.vintagestory.at/Block_codes" target="_blank">вікі-сторінці Block codes</a>.</li>
+          </ol>
+          <p class="note">Схематика — це «розріджений» файл: порожні (прохідні) клітинки не займають місця, тож навіть великі лабіринти лишаються компактними. Формат перевірено за офіційною документацією Vintage Story (Modding:Schematics, How to use WorldEdit).</p>
+    </div>
+  </details>
+
+</div>
+
+<script>
+// ---------- PRNG ----------
+function mulberry32(a){
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function seedFromString(s){
+  let h = 0;
+  for(let i=0;i<s.length;i++){ h = (Math.imul(31,h) + s.charCodeAt(i)) | 0; }
+  return h || 1;
+}
+
+// ---------- MAZE GENERATION (recursive backtracker + optional loops) ----------
+// grid cell types: 0 = wall, 1 = path
+function generateMaze(cols, rows, rng, loopPct){
+  const gw = cols*2+1, gh = rows*2+1;
+  const grid = new Uint8Array(gw*gh); // 0 wall default
+  const idx = (x,y)=> y*gw+x;
+  const visited = new Uint8Array(cols*rows);
+  const cidx = (cx,cy)=> cy*cols+cx;
+
+  // carve cell centers
+  const stack = [[0,0]];
+  visited[cidx(0,0)] = 1;
+  grid[idx(1,1)] = 1;
+
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+
+  while(stack.length){
+    const [cx,cy] = stack[stack.length-1];
+    // shuffle dirs
+    const order = [0,1,2,3];
+    for(let i=order.length-1;i>0;i--){
+      const j = Math.floor(rng()*(i+1));
+      [order[i],order[j]] = [order[j],order[i]];
+    }
+    let moved = false;
+    for(const oi of order){
+      const [dx,dy] = dirs[oi];
+      const nx = cx+dx, ny = cy+dy;
+      if(nx<0||ny<0||nx>=cols||ny>=rows) continue;
+      if(visited[cidx(nx,ny)]) continue;
+      visited[cidx(nx,ny)] = 1;
+      // carve path cell + wall between
+      grid[idx(nx*2+1, ny*2+1)] = 1;
+      grid[idx(cx*2+1+dx, cy*2+1+dy)] = 1;
+      stack.push([nx,ny]);
+      moved = true;
+      break;
+    }
+    if(!moved) stack.pop();
+  }
+
+  // entrance top-left, exit bottom-right
+  const entrance = {x:1, y:0};
+  const exitp = {x: gw-2, y: gh-1};
+  grid[idx(entrance.x, entrance.y)] = 1;
+  grid[idx(exitp.x, exitp.y)] = 1;
+
+  // braid loops: open some internal walls between two already-open cells
+  if(loopPct > 0){
+    for(let y=1;y<gh-1;y++){
+      for(let x=1;x<gw-1;x++){
+        const isWallSpot = (x%2===0 && y%2===1) || (x%2===1 && y%2===0);
+        if(!isWallSpot) continue;
+        if(grid[idx(x,y)]===1) continue; // already open
+        // check opposite neighbours
+        let a,b;
+        if(x%2===0){ a=idx(x-1,y); b=idx(x+1,y); } else { a=idx(x,y-1); b=idx(x,y+1); }
+        if(grid[a]===1 && grid[b]===1){
+          if(rng()*100 < loopPct) grid[idx(x,y)] = 1;
+        }
+      }
+    }
+  }
+
+  return {grid, gw, gh, entrance, exitp};
+}
+
+// ---------- CIRCULAR MAZE GENERATION (polar grid, recursive backtracker) ----------
+// Ring 0 is a single cell at the exact centre; each subsequent ring is split into
+// more sectors as its circumference grows, keeping cells roughly square (classic
+// "polar grid" approach). The maze is carved with the same randomized DFS idea as
+// the rectangular maze, just walking a polar graph (cw / ccw / inward / outward)
+// instead of a square one. Entrance is the centre cell; the exit is a gap carved
+// through the outer boundary.
+function buildRingCounts(numRings){
+  const ringCount = [1];
+  for(let r=1;r<numRings;r++){
+    const circumference = 2*Math.PI*r;
+    const prevCount = ringCount[r-1];
+    const estCellWidth = circumference/prevCount;
+    let ratio = Math.round(estCellWidth/1);
+    if(ratio<1) ratio = 1;
+    ringCount.push(prevCount*ratio);
+  }
+  return ringCount;
+}
+
+function carvePolarMaze(ringCount, rng, loopPct){
+  const R = ringCount.length;
+  const openCW = ringCount.map(c=> new Uint8Array(Math.max(c,1))); // edge between sector s and s+1 (same ring)
+  const openIn = ringCount.map(c=> new Uint8Array(Math.max(c,1))); // edge from sector s to its parent (ring-1)
+  const visited = ringCount.map(c=> new Uint8Array(Math.max(c,1)));
+
+  function parentOf(r,s){ const ratio = ringCount[r]/ringCount[r-1]; return Math.floor(s/ratio); }
+  function childrenOf(r,s){
+    if(r>=R-1) return [];
+    const ratio = ringCount[r+1]/ringCount[r];
+    const res=[]; for(let k=0;k<ratio;k++) res.push(s*ratio+k);
+    return res;
+  }
+
+  const stack=[[0,0]];
+  visited[0][0]=1;
+  while(stack.length){
+    const [r,s]=stack[stack.length-1];
+    const count=ringCount[r];
+    const nbrs=[];
+    if(count>1){
+      nbrs.push({type:'ccw', s:(s-1+count)%count});
+      nbrs.push({type:'cw', s:(s+1)%count});
+    }
+    if(r>0) nbrs.push({type:'in', r:r-1, s:parentOf(r,s)});
+    if(r<R-1){ for(const cs of childrenOf(r,s)) nbrs.push({type:'out', r:r+1, s:cs}); }
+    for(let i=nbrs.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [nbrs[i],nbrs[j]]=[nbrs[j],nbrs[i]]; }
+    let moved=false;
+    for(const n of nbrs){
+      const nr = n.r!==undefined ? n.r : r;
+      if(visited[nr][n.s]) continue;
+      visited[nr][n.s]=1;
+      if(n.type==='cw') openCW[r][s]=1;
+      else if(n.type==='ccw') openCW[r][n.s]=1;
+      else if(n.type==='in') openIn[r][s]=1;
+      else if(n.type==='out') openIn[n.r][n.s]=1;
+      stack.push([nr,n.s]);
+      moved=true;
+      break;
+    }
+    if(!moved) stack.pop();
+  }
+
+  // braid loops: open some already-closed edges for extra connectivity
+  if(loopPct>0){
+    for(let r=0;r<R;r++){
+      const count=ringCount[r];
+      if(count>1) for(let s=0;s<count;s++) if(!openCW[r][s] && rng()*100<loopPct) openCW[r][s]=1;
+      if(r>0) for(let s=0;s<count;s++) if(!openIn[r][s] && rng()*100<loopPct) openIn[r][s]=1;
+    }
+  }
+
+  const exitSector = Math.floor(rng()*ringCount[R-1]);
+  return {ringCount, openCW, openIn, R, exitRing:R-1, exitSector};
+}
+
+// Rasterize the polar graph onto a square pixel grid by drawing the *closed* edges
+// as strokes on an offscreen canvas (arcs for ring boundaries, radial lines for
+// sector dividers), then reading the pixels back. This reuses the browser's own
+// arc/line rendering instead of hand-rolled trig, which is far more robust at
+// the pixel level. Grid values: 0=wall, 1=path, 2=void (outside the circle).
+function rasterizeCircularMaze(polar, ringPx, wallPx){
+  const R = polar.R;
+  const outerRadius = R*ringPx;
+  const pad = Math.ceil(wallPx)+2;
+  const N = outerRadius*2 + pad*2;
+  const cx = N/2, cy = N/2;
+
+  const off = document.createElement('canvas');
+  off.width = N; off.height = N;
+  const ctx = off.getContext('2d');
+  ctx.lineCap = 'butt';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = wallPx;
+
+  // ring-boundary arcs
+  for(let k=1;k<=R;k++){
+    const rad = k*ringPx;
+    if(k===R){
+      const count = polar.ringCount[R-1];
+      const sectorAngle = 2*Math.PI/count;
+      for(let s=0;s<count;s++){
+        if(s===polar.exitSector) continue; // gap = exit
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, s*sectorAngle, (s+1)*sectorAngle);
+        ctx.stroke();
+      }
+    } else {
+      const count = polar.ringCount[k];
+      const sectorAngle = 2*Math.PI/count;
+      for(let s=0;s<count;s++){
+        if(polar.openIn[k][s]) continue; // open passage -> leave gap
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, s*sectorAngle, (s+1)*sectorAngle);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // sector-divider radial lines
+  for(let r=0;r<R;r++){
+    const count = polar.ringCount[r];
+    if(count<=1) continue;
+    const innerR = r*ringPx, outerR = (r+1)*ringPx;
+    const sectorAngle = 2*Math.PI/count;
+    for(let s=0;s<count;s++){
+      if(polar.openCW[r][s]) continue;
+      const a = (s+1)*sectorAngle;
+      ctx.beginPath();
+      ctx.moveTo(cx+Math.cos(a)*innerR, cy+Math.sin(a)*innerR);
+      ctx.lineTo(cx+Math.cos(a)*outerR, cy+Math.sin(a)*outerR);
+      ctx.stroke();
+    }
+  }
+
+  const img = ctx.getImageData(0,0,N,N);
+  const grid = new Uint8Array(N*N);
+  for(let y=0;y<N;y++){
+    for(let x=0;x<N;x++){
+      const dx=x-cx+0.5, dy=y-cy+0.5;
+      const rad = Math.sqrt(dx*dx+dy*dy);
+      const i = y*N+x;
+      if(rad > outerRadius+0.5){ grid[i]=2; continue; }
+      const alpha = img.data[i*4+3];
+      grid[i] = alpha>100 ? 0 : 1;
+    }
+  }
+
+  // cleanup pass: seal off any stray isolated single-pixel path artifacts
+  for(let y=0;y<N;y++){
+    for(let x=0;x<N;x++){
+      const i=y*N+x;
+      if(grid[i]!==1) continue;
+      let hasPathNbr=false;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const nx=x+dx, ny=y+dy;
+        if(nx<0||ny<0||nx>=N||ny>=N) continue;
+        if(grid[ny*N+nx]===1){ hasPathNbr=true; break; }
+      }
+      if(!hasPathNbr) grid[i]=0;
+    }
+  }
+
+  const entrance = {x:Math.round(cx), y:Math.round(cy)};
+  const exitMidAngle = (polar.exitSector+0.5) * (2*Math.PI/polar.ringCount[R-1]);
+  const er = outerRadius - Math.max(1,wallPx);
+  const exitp = {
+    x: Math.round(cx + Math.cos(exitMidAngle)*er),
+    y: Math.round(cy + Math.sin(exitMidAngle)*er)
+  };
+
+  return {grid, gw:N, gh:N, entrance, exitp};
+}
+
+function generateCircularMaze(rings, rng, loopPct, ringPx, wallPx){
+  const ringCount = buildRingCounts(rings);
+  const polar = carvePolarMaze(ringCount, rng, loopPct);
+  return rasterizeCircularMaze(polar, ringPx, wallPx);
+}
+
+// ---------- ARBITRARY SHAPE MAZES (ring / polygon / star / cross / heart / lattice / custom) ----------
+// Step 1: build a boolean per-coarse-cell mask describing which logical cells
+// belong to the maze area, sampling an analytic shape formula (or the user's
+// painted mask for "custom").
+// "Решітка" — pixel-art lattice: three vertical bars (the middle one is the
+// longest) crossed by two horizontal bars of different length. Drawn on a
+// 20x20 bitmap and resampled to whatever grid size the user picks.
+const LATTICE_BITMAP = [
+  '.........##.........',
+  '.........##.........',
+  '.....##..##..##.....',
+  '.....##..##..##.....',
+  '.....##..##..##.....',
+  '.....##..##..##.....',
+  '.....##..##..##.....',
+  '.....##..##..##.....',
+  '.....##..##..##.....',
+  '.....##..##..##.....',
+  '.##################.',
+  '.##################.',
+  '.....##..##..##.....',
+  '.....##..##..##.....',
+  '...##############...',
+  '...##############...',
+  '.....##..##..##.....',
+  '.....##..##..##.....',
+  '.........##.........',
+  '.........##.........',
+];
+// A cell belongs to the lattice when at least half of its footprint on the
+// bitmap is filled (exact area overlap, so it scales up and down cleanly).
+function latticeCoverage(cx, cy, cols, rows){
+  const N = LATTICE_BITMAP.length;
+  const x0 = cx/cols*N, x1 = (cx+1)/cols*N;
+  const y0 = cy/rows*N, y1 = (cy+1)/rows*N;
+  let filled = 0;
+  for(let py=Math.floor(y0); py<Math.ceil(y1) && py<N; py++){
+    const wy = Math.min(y1,py+1)-Math.max(y0,py);
+    for(let px=Math.floor(x0); px<Math.ceil(x1) && px<N; px++){
+      if(LATTICE_BITMAP[py][px] !== '#') continue;
+      filled += wy*(Math.min(x1,px+1)-Math.max(x0,px));
+    }
+  }
+  return filled/((x1-x0)*(y1-y0));
+}
+
+function buildShapeMask(kind, cols, rows, params){
+  if(kind === 'custom'){
+    // caller guarantees customMask already matches (cols,rows) via initMaskCanvas
+    return customMask ? customMask.slice() : new Uint8Array(cols*rows);
+  }
+  const mask = new Uint8Array(cols*rows);
+  for(let cy=0; cy<rows; cy++){
+    for(let cx=0; cx<cols; cx++){
+      const u = ((cx+0.5)/cols*2-1);
+      const v = ((cy+0.5)/rows*2-1);
+      let inside = false;
+      if(kind === 'rect'){
+        inside = true;
+      } else if(kind === 'ring'){
+        const r = Math.sqrt(u*u+v*v);
+        inside = r<=1 && r>=params.innerRatio;
+      } else if(kind === 'polygon'){
+        const n = Math.max(3, params.corners|0);
+        const seg = 2*Math.PI/n;
+        const apoth = Math.cos(Math.PI/n);
+        let theta = Math.atan2(v,u);
+        let rel = ((theta % seg)+seg)%seg;
+        if(rel > seg/2) rel = seg-rel;
+        const boundaryR = apoth/Math.cos(rel);
+        const r = Math.sqrt(u*u+v*v);
+        inside = r<=boundaryR;
+      } else if(kind === 'star'){
+        const p = Math.max(3, params.points|0);
+        const outerR = 1, innerR = params.innerRatio;
+        let theta = Math.atan2(v,u);
+        if(theta<0) theta += 2*Math.PI;
+        const segFull = 2*Math.PI/p;
+        const tm = theta % segFull;
+        const half = segFull/2;
+        const t = tm<half ? (tm/half) : (2-tm/half);
+        const boundaryR = innerR+(outerR-innerR)*t;
+        const r = Math.sqrt(u*u+v*v);
+        inside = r<=boundaryR;
+      } else if(kind === 'cross'){
+        const halfW = params.barRatio;
+        inside = (Math.abs(u)<=halfW) || (Math.abs(v)<=halfW);
+      } else if(kind === 'lattice'){
+        inside = latticeCoverage(cx, cy, cols, rows) >= 0.5;
+      } else if(kind === 'heart'){
+        const x = u*1.2, y = -v*1.2+0.35;
+        const val = Math.pow(x*x+y*y-1,3) - x*x*y*y*y;
+        inside = val<=0 && Math.abs(u)<=1 && Math.abs(v)<=1.05;
+      }
+      mask[cy*cols+cx] = inside ? 1 : 0;
+    }
+  }
+  return mask;
+}
+
+// Step 2 (optional, "track/outline" mode): erode a filled shape down to a
+// band of fixed cell-thickness that follows its boundary, so it reads as a
+// circuit/track rather than a solid filled area. Works via a multi-source
+// BFS distance transform from the shape's outside.
+function erodeToOutline(mask, cols, rows, band){
+  const cidx = (cx,cy)=> cy*cols+cx;
+  const dist = new Int32Array(cols*rows).fill(-1);
+  const queue = [];
+  for(let cy=0; cy<rows; cy++){
+    for(let cx=0; cx<cols; cx++){
+      if(mask[cidx(cx,cy)] !== 1) continue;
+      let onBorder = false;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const nx=cx+dx, ny=cy+dy;
+        if(nx<0||ny<0||nx>=cols||ny>=rows||mask[cidx(nx,ny)]!==1){ onBorder=true; break; }
+      }
+      if(onBorder){ dist[cidx(cx,cy)]=0; queue.push(cidx(cx,cy)); }
+    }
+  }
+  let qi=0;
+  while(qi<queue.length){
+    const cur = queue[qi++];
+    const cx = cur%cols, cy = (cur/cols)|0;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx=cx+dx, ny=cy+dy;
+      if(nx<0||ny<0||nx>=cols||ny>=rows) continue;
+      const ni = cidx(nx,ny);
+      if(mask[ni]!==1 || dist[ni]!==-1) continue;
+      dist[ni] = dist[cur]+1;
+      queue.push(ni);
+    }
+  }
+  const out = new Uint8Array(cols*rows);
+  for(let i=0;i<mask.length;i++){
+    if(mask[i]===1 && dist[i]>=0 && dist[i]<band) out[i]=1;
+  }
+  return out;
+}
+
+// Step 3: void out every position in the fine wall-grid (walls, corners and
+// cell-centers alike) that has no masked coarse cell touching it, so shapes
+// with holes/notches don't leave stray solid pixels floating outside them.
+function applyShapeVoidMask(grid, gw, gh, cols, rows, cellMask){
+  const inMask = (cx,cy)=> cx>=0&&cy>=0&&cx<cols&&cy<rows&&cellMask[cy*cols+cx]===1;
+  for(let y=0; y<gh; y++){
+    for(let x=0; x<gw; x++){
+      const xOdd = x%2===1, yOdd = y%2===1;
+      let touchesMask;
+      if(xOdd && yOdd){
+        touchesMask = inMask((x-1)/2, (y-1)/2);
+      } else if(!xOdd && yOdd){
+        const cy=(y-1)/2;
+        touchesMask = inMask(x/2-1,cy) || inMask(x/2,cy);
+      } else if(xOdd && !yOdd){
+        const cx=(x-1)/2;
+        touchesMask = inMask(cx,y/2-1) || inMask(cx,y/2);
+      } else {
+        touchesMask = inMask(x/2-1,y/2-1) || inMask(x/2,y/2-1) || inMask(x/2-1,y/2) || inMask(x/2,y/2);
+      }
+      if(!touchesMask) grid[y*gw+x] = 2;
+    }
+  }
+}
+
+// Step 4: carve a maze (recursive backtracker) restricted to the masked
+// cells only, then pick entrance/exit as the two endpoints of the graph's
+// approximate diameter (double-BFS), which spreads them out nicely even on
+// very irregular/asymmetric shapes.
+function generateMaskedMaze(cols, rows, rng, loopPct, cellMask){
+  const gw = cols*2+1, gh = rows*2+1;
+  const grid = new Uint8Array(gw*gh);
+  const idx = (x,y)=> y*gw+x;
+  const cidx = (cx,cy)=> cy*cols+cx;
+  const inMask = (cx,cy)=> cx>=0&&cy>=0&&cx<cols&&cy<rows&&cellMask[cidx(cx,cy)]===1;
+
+  // start carving from the masked cell nearest the centre (spiral search)
+  let start = null;
+  const cxC = Math.floor(cols/2), cyC = Math.floor(rows/2);
+  outer:
+  for(let ring=0; ring<Math.max(cols,rows); ring++){
+    for(let dy=-ring; dy<=ring; dy++){
+      for(let dx=-ring; dx<=ring; dx++){
+        if(Math.max(Math.abs(dx),Math.abs(dy)) !== ring) continue;
+        const cx=cxC+dx, cy=cyC+dy;
+        if(inMask(cx,cy)){ start=[cx,cy]; break outer; }
+      }
+    }
+  }
+  if(!start) return null; // mask is empty, nothing to carve
+
+  const visited = new Uint8Array(cols*rows);
+  const stack = [start];
+  visited[cidx(start[0],start[1])] = 1;
+  grid[idx(start[0]*2+1, start[1]*2+1)] = 1;
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+
+  while(stack.length){
+    const [cx,cy] = stack[stack.length-1];
+    const order = [0,1,2,3];
+    for(let i=order.length-1;i>0;i--){
+      const j = Math.floor(rng()*(i+1));
+      [order[i],order[j]] = [order[j],order[i]];
+    }
+    let moved = false;
+    for(const oi of order){
+      const [dx,dy] = dirs[oi];
+      const nx = cx+dx, ny = cy+dy;
+      if(!inMask(nx,ny)) continue;
+      if(visited[cidx(nx,ny)]) continue;
+      visited[cidx(nx,ny)] = 1;
+      grid[idx(nx*2+1, ny*2+1)] = 1;
+      grid[idx(cx*2+1+dx, cy*2+1+dy)] = 1;
+      stack.push([nx,ny]);
+      moved = true;
+      break;
+    }
+    if(!moved) stack.pop();
+  }
+
+  // braid loops, same rule as the rectangular generator
+  if(loopPct > 0){
+    for(let y=1;y<gh-1;y++){
+      for(let x=1;x<gw-1;x++){
+        const isWallSpot = (x%2===0 && y%2===1) || (x%2===1 && y%2===0);
+        if(!isWallSpot) continue;
+        if(grid[idx(x,y)]===1) continue;
+        let a,b;
+        if(x%2===0){ a=idx(x-1,y); b=idx(x+1,y); } else { a=idx(x,y-1); b=idx(x,y+1); }
+        if(grid[a]===1 && grid[b]===1){
+          if(rng()*100 < loopPct) grid[idx(x,y)] = 1;
+        }
+      }
+    }
+  }
+
+  applyShapeVoidMask(grid, gw, gh, cols, rows, cellMask);
+
+  // entrance/exit = the two endpoints of the carved graph's approximate
+  // diameter (double sweep from the start cell)
+  function bfsFarthest(srcIdx){
+    const dist = new Int32Array(gw*gh).fill(-1);
+    const q = [srcIdx]; dist[srcIdx]=0; let qi=0;
+    while(qi<q.length){
+      const cur = q[qi++];
+      const cx = cur%gw, cy = (cur/gw)|0;
+      for(const [dx,dy] of dirs){
+        const nx=cx+dx, ny=cy+dy;
+        if(nx<0||ny<0||nx>=gw||ny>=gh) continue;
+        const ni = ny*gw+nx;
+        if(dist[ni]!==-1 || grid[ni]!==1) continue;
+        dist[ni] = dist[cur]+1;
+        q.push(ni);
+      }
+    }
+    let best=srcIdx, bestD=0;
+    for(let i=0;i<dist.length;i++){ if(dist[i]>bestD){ bestD=dist[i]; best=i; } }
+    return best;
+  }
+  const startIdx = idx(start[0]*2+1, start[1]*2+1);
+  const far1 = bfsFarthest(startIdx);
+  const far2 = bfsFarthest(far1);
+  const entrance = {x: far1%gw, y: (far1/gw)|0};
+  const exitp = {x: far2%gw, y: (far2/gw)|0};
+
+  return {grid, gw, gh, entrance, exitp};
+}
+
+// ---------- MULTI-LEVEL MAZES (any shape, stacked floors linked by shafts) ----------
+// Every level is an independent masked maze carved on the *same* logical grid
+// (cols x rows), so cell (cx,cy) is vertically aligned across all floors. The
+// levels are chained: level 0's entrance is the real entrance, its "exit" is a
+// shaft going up, which becomes level 1's entrance, and so on; the top level's
+// exit is the real exit of the whole structure.
+
+// Rotate a cell mask by 90 degrees inside the same grid dimensions, sampling in
+// normalized coordinates so it also works for non-square grids.
+function rotateMaskNorm(mask, cols, rows){
+  const out = new Uint8Array(cols*rows);
+  for(let cy=0; cy<rows; cy++){
+    for(let cx=0; cx<cols; cx++){
+      const u = (cx+0.5)/cols*2-1;
+      const v = (cy+0.5)/rows*2-1;
+      // rotate the sampling point by -90 deg
+      const su = v, sv = -u;
+      const sx = Math.floor((su+1)/2*cols);
+      const sy = Math.floor((sv+1)/2*rows);
+      if(sx<0||sy<0||sx>=cols||sy>=rows) continue;
+      out[cy*cols+cx] = mask[sy*cols+sx];
+    }
+  }
+  return out;
+}
+
+// Farthest *cell centre* (odd,odd position) reachable from a given start cell,
+// measured along the carved corridors. Used to place shafts and the final exit
+// as far apart as the floor plan allows.
+function farthestCellCenter(mz, from, allowedSet){
+  const {grid, gw, gh} = mz;
+  const dist = new Int32Array(gw*gh).fill(-1);
+  const start = from.y*gw + from.x;
+  if(grid[start] !== 1) return null;
+  const q = [start]; dist[start] = 0; let qi = 0;
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  let best = null, bestD = -1;
+  while(qi < q.length){
+    const cur = q[qi++];
+    const cx = cur%gw, cy = (cur/gw)|0;
+    if(cx%2===1 && cy%2===1 && dist[cur] > bestD){
+      if(!allowedSet || allowedSet.has(cur)){ bestD = dist[cur]; best = cur; }
+    }
+    for(const [dx,dy] of dirs){
+      const nx = cx+dx, ny = cy+dy;
+      if(nx<0||ny<0||nx>=gw||ny>=gh) continue;
+      const ni = ny*gw+nx;
+      if(dist[ni]!==-1 || grid[ni]!==1) continue;
+      dist[ni] = dist[cur]+1;
+      q.push(ni);
+    }
+  }
+  if(best===null) return null;
+  return {x: best%gw, y: (best/gw)|0};
+}
+
+// Cells carved on BOTH floors (candidates for a vertical shaft), as a set of
+// fine-grid indices of cell centres.
+function sharedCellCenters(a, b){
+  const set = new Set();
+  const {grid, gw, gh} = a;
+  for(let y=1; y<gh; y+=2){
+    for(let x=1; x<gw; x+=2){
+      const i = y*gw+x;
+      if(grid[i]===1 && b.grid[i]===1) set.add(i);
+    }
+  }
+  return set;
+}
+
+// Builds the mask for a given level: same shape everywhere, or a per-level
+// variant (a different figure each floor) when "однакова форма" is off.
+function buildLevelMask(p, level, baseMask){
+  let mask = baseMask;
+  if(!p.multiSameShape && p.shapeKind !== 'custom'){
+    const cycle = ['rect','ring','polygon','star','cross','heart','lattice'];
+    const kind = cycle[(cycle.indexOf(p.shapeKind)+level+cycle.length) % cycle.length];
+    const shapeParams = {
+      innerRatio: kind==='star' ? p.shapeStarInner : p.shapeRingInner,
+      corners: p.shapeCorners,
+      points: p.shapeStarPoints,
+      barRatio: p.shapeCrossBar,
+    };
+    mask = buildShapeMask(kind, p.scols, p.srows, shapeParams);
+    if(p.trackMode==='outline') mask = erodeToOutline(mask, p.scols, p.srows, p.trackWidth);
+    let any = false;
+    for(let i=0;i<mask.length;i++){ if(mask[i]){ any = true; break; } }
+    if(!any) mask = baseMask;
+  }
+  if(p.multiRotate && level%2===1) mask = rotateMaskNorm(mask, p.scols, p.srows);
+  return mask;
+}
+
+// Main multi-level builder. Returns an array of level objects, bottom floor
+// first, each with its own maze plus the shaft cell that leads to the floor above.
+function generateMultiLevelMaze(p, seedNum, baseMask){
+  const out = [];
+  let prevShaft = null;
+
+  for(let L=0; L<p.levels; L++){
+    const rng = mulberry32((seedNum + L*0x9E3779B1) | 0);
+    let mask = buildLevelMask(p, L, baseMask);
+    let mz = generateMaskedMaze(p.scols, p.srows, rng, p.loop, mask);
+    if(!mz){
+      mz = generateMaskedMaze(p.scols, p.srows, rng, p.loop, new Uint8Array(p.scols*p.srows).fill(1));
+    }
+    if(!mz) return null;
+
+    if(L === 0){
+      // the diameter endpoint may land on a corridor gap -> snap it to a real cell centre
+      if(!(mz.entrance.x%2===1 && mz.entrance.y%2===1)){
+        const alt = farthestCellCenter(mz, mz.exitp);
+        if(alt) mz.entrance = alt;
+      }
+    } else {
+      // arriving from the shaft below
+      if(prevShaft && mz.grid[prevShaft.y*mz.gw+prevShaft.x] === 1){
+        mz.entrance = {x: prevShaft.x, y: prevShaft.y};
+      } else {
+        // the shaft cell isn't carved on this floor (different shape) -> the
+        // shaft was re-picked below against the shared cells, so this is only
+        // a defensive fallback
+        const any = farthestCellCenter(mz, mz.exitp);
+        if(any) mz.entrance = any;
+      }
+    }
+
+    const far = farthestCellCenter(mz, mz.entrance);
+    if(far) mz.exitp = far;
+
+    out.push({maze: mz, mask, shaftUp: null});
+
+    if(L < p.levels-1){
+      // look ahead: generate the next floor's mask now so the shaft can be
+      // placed on a cell that exists on both floors
+      const nextRng = mulberry32((seedNum + (L+1)*0x9E3779B1) | 0);
+      const nextMask = buildLevelMask(p, L+1, baseMask);
+      const nextMaze = generateMaskedMaze(p.scols, p.srows, nextRng, p.loop, nextMask)
+                    || generateMaskedMaze(p.scols, p.srows, nextRng, p.loop, new Uint8Array(p.scols*p.srows).fill(1));
+      const shared = nextMaze ? sharedCellCenters(mz, nextMaze) : null;
+      let shaft = shared && shared.size ? farthestCellCenter(mz, mz.entrance, shared) : null;
+      if(!shaft) shaft = mz.exitp;
+      mz.exitp = shaft;
+      out[L].shaftUp = {x: shaft.x, y: shaft.y};
+      prevShaft = shaft;
+    }
+
+    // boss hall around this floor's finish (after the shaft cell is final)
+    if(p.bossOn && p.bossLevels.includes(L)) applyBossRoom(mz, p.bossSize, bossOpts(p));
+    // sealed closets with loot (dead ends only, so they never block the route)
+    if(p.secretOn) applySecretRooms(mz, p.secretCount, mulberry32((seedNum ^ 0x51ED270B) + L*0x9E3779B1 | 0));
+    // ceiling heights (tunnels / vaults / boss hall)
+    computeHeightProfile(mz, p, mulberry32((seedNum ^ 0x2545F491) + L*0x9E3779B1 | 0));
+  }
+  return out;
+}
+
+// ---------- FRACTAL MAZES (mask = fractal, corridors follow it) ----------
+const FRACTAL_KINDS = ['carpet','triangle','vicsek','snowflake','mandel'];
+let fractalKind = 'carpet';
+function setFractalKind(k){
+  fractalKind = k;
+  document.querySelectorAll('[data-fkind]').forEach(b=> b.classList.toggle('active', b.dataset.fkind===k));
+  regenerate();
+}
+// keeps only the largest 4-connected blob, so no cell is left orphaned
+function keepMainComponent(mask, n){
+  const seen = new Uint8Array(n*n); let best = [];
+  for(let s0=0; s0<n*n; s0++){
+    if(!mask[s0] || seen[s0]) continue;
+    const q = [s0]; seen[s0] = 1;
+    for(let h=0; h<q.length; h++){
+      const c = q[h], x = c%n, y = (c/n)|0;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const nx = x+dx, ny = y+dy;
+        if(nx<0||ny<0||nx>=n||ny>=n) continue;
+        const ni = ny*n+nx;
+        if(mask[ni] && !seen[ni]){ seen[ni] = 1; q.push(ni); }
+      }
+    }
+    if(q.length > best.length) best = q;
+  }
+  const out = new Uint8Array(n*n);
+  for(const i of best) out[i] = 1;
+  return out;
+}
+function buildFractalMask(kind, d){
+  let n, f;
+  if(kind==='carpet' || kind==='vicsek'){
+    n = Math.pow(3, d);
+    f = (x,y)=>{
+      for(let k=0; k<d; k++){
+        const sc = Math.pow(3,k), dx = Math.floor(x/sc)%3, dy = Math.floor(y/sc)%3;
+        if(kind==='carpet' ? (dx===1 && dy===1) : (dx!==1 && dy!==1)) return false;
+      }
+      return true;
+    };
+  } else if(kind==='triangle'){
+    n = Math.pow(2, d+2);
+    f = (x,y)=> (x & y) === 0;
+  } else if(kind==='snowflake'){
+    n = 16*d;
+    let pts = [0,1,2].map(i=>{ const a = -Math.PI/2 + i*2*Math.PI/3; return [Math.cos(a)*0.82, Math.sin(a)*0.82]; });
+    const cs = Math.cos(-Math.PI/3), sn = Math.sin(-Math.PI/3);
+    for(let it=0; it<Math.min(d,4); it++){
+      const nxt = [];
+      for(let i=0; i<pts.length; i++){
+        const a = pts[i], b = pts[(i+1)%pts.length];
+        const dx = (b[0]-a[0])/3, dy = (b[1]-a[1])/3;
+        const p1 = [a[0]+dx, a[1]+dy], p3 = [a[0]+2*dx, a[1]+2*dy];
+        const p2 = [p1[0]+dx*cs-dy*sn, p1[1]+dx*sn+dy*cs];
+        nxt.push(a, p1, p2, p3);
+      }
+      pts = nxt;
+    }
+    f = (x,y)=>{
+      const u = (x+0.5)/n*2-1, v = (y+0.5)/n*2-1;
+      let inside = false;
+      for(let i=0, j=pts.length-1; i<pts.length; j=i++){
+        const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+        if((yi>v)!==(yj>v) && u < (xj-xi)*(v-yi)/(yj-yi)+xi) inside = !inside;
+      }
+      return inside;
+    };
+  } else {
+    n = 16*d;
+    f = (x,y)=>{
+      const cr = -2.1 + (x+0.5)/n*2.7, ci = -1.35 + (y+0.5)/n*2.7;
+      let zr = 0, zi = 0, k = 0;
+      while(k<40 && zr*zr+zi*zi<=4){ const t = zr*zr-zi*zi+cr; zi = 2*zr*zi+ci; zr = t; k++; }
+      return k>=40;
+    };
+  }
+  let mask = new Uint8Array(n*n);
+  for(let y=0; y<n; y++) for(let x=0; x<n; x++) mask[y*n+x] = f(x,y) ? 1 : 0;
+  mask = keepMainComponent(mask, n);
+  if(!mask.some(v=>v)) mask.fill(1);
+  return {n, mask};
+}
+
+// ---------- FREEHAND SHAPE MASK CANVAS ("свій" / custom) ----------
+let customMask = null, customCols = 0, customRows = 0;
+
+function initMaskCanvas(cols, rows){
+  if(!customMask || customCols!==cols || customRows!==rows){
+    // default to a filled circle inscribed in the grid, so there's something
+    // sensible to edit right away instead of a blank (unusable) mask
+    customMask = new Uint8Array(cols*rows);
+    const cxC=(cols-1)/2, cyC=(rows-1)/2, rr=Math.min(cols,rows)/2*0.85;
+    for(let cy=0;cy<rows;cy++){
+      for(let cx=0;cx<cols;cx++){
+        const dx=cx-cxC, dy=cy-cyC;
+        customMask[cy*cols+cx] = (dx*dx+dy*dy<=rr*rr) ? 1 : 0;
+      }
+    }
+    customCols = cols; customRows = rows;
+  }
+  const canvas = $('maskCanvas');
+  canvas.width = cols; canvas.height = rows;
+  canvas.style.aspectRatio = cols+' / '+rows;
+  drawMaskCanvas();
+}
+
+function drawMaskCanvas(){
+  const canvas = $('maskCanvas');
+  const ctx = canvas.getContext('2d');
+  const img = ctx.createImageData(customCols, customRows);
+  for(let i=0;i<customMask.length;i++){
+    const o = i*4;
+    if(customMask[i]){ img.data[o]=236; img.data[o+1]=227; img.data[o+2]=207; img.data[o+3]=255; }
+    else { img.data[o]=34; img.data[o+1]=29; img.data[o+2]=22; img.data[o+3]=255; }
+  }
+  ctx.putImageData(img,0,0);
+}
+
+function paintCellAt(e, value){
+  const canvas = $('maskCanvas');
+  const rect = canvas.getBoundingClientRect();
+  const relX = (e.clientX-rect.left)/rect.width;
+  const relY = (e.clientY-rect.top)/rect.height;
+  const cx = Math.floor(relX*customCols), cy = Math.floor(relY*customRows);
+  if(cx<0||cy<0||cx>=customCols||cy>=customRows) return;
+  if(customMask[cy*customCols+cx] === value) return;
+  customMask[cy*customCols+cx] = value;
+  drawMaskCanvas();
+}
+
+// ---------- TORCH PLACEMENT (deterministic, wall cell adjacent to a path cell) ----------
+// opts.kind: 'torch' (locust cages, default) | 'lamp' (red wall lanterns).
+// Every kind has its own chance and RNG stream.
+// opts.taken = placements already using a wall cell; opts.skip = Set of wall units that stay untouched
+// (secret doors, closets) - a wall cell never holds two fixtures.
+function computeTorchPlacements(p, mz, salt, opts){
+  mz = mz || maze;
+  salt = salt || 0;
+  const kind = (opts && opts.kind) || 'torch';
+  const cfg = kind==='lamp'   ? {on:p.lampOn,   chance:p.lampChance,   x:0x6D2B79F5}
+            :                   {on:p.torchOn,  chance:p.torchChance,  x:0x1B873593};
+  const on = cfg.on, chance = cfg.chance;
+  if(!on || chance<=0) return [];
+  const {grid, gw, gh, entrance, exitp} = mz;
+  const takenSet = new Set();
+  if(opts && opts.taken) opts.taken.forEach(t=> takenSet.add(t.wallGy*gw+t.wallGx));
+  if(opts && opts.skip) opts.skip.forEach(u=> takenSet.add(u));
+  const seedStr = $('seed').value.trim();
+  const seedNum = /^-?\d+$/.test(seedStr) ? (+seedStr|0) : seedFromString(seedStr);
+  const rng = mulberry32((seedNum ^ cfg.x) + salt*0x27D4EB2F | 0);
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  const result = [];
+
+  for(let gy=0; gy<gh; gy++){
+    for(let gx=0; gx<gw; gx++){
+      if(grid[gy*gw+gx] !== 1) continue; // only path cells
+      if((gx===entrance.x && gy===entrance.y) || (gx===exitp.x && gy===exitp.y)) continue;
+
+      const order = [0,1,2,3];
+      for(let i=order.length-1;i>0;i--){
+        const j = Math.floor(rng()*(i+1));
+        [order[i],order[j]] = [order[j],order[i]];
+      }
+      for(const oi of order){
+        const [dx,dy] = dirs[oi];
+        const nx = gx+dx, ny = gy+dy;
+        if(nx<0||ny<0||nx>=gw||ny>=gh) continue;
+        if(grid[ny*gw+nx] !== 0) continue; // must be a wall cell
+        if(takenSet.size && takenSet.has(ny*gw+nx)) continue;
+        if(rng()*100 < chance){
+          result.push({wallGx:nx, wallGy:ny, dx, dy});
+          break; // at most one torch per path cell
+        }
+      }
+    }
+  }
+  return result;
+}
+
+let torches = [];
+let lamps = [];
+
+// Wall units that must stay as they are: secret doors / closets (lanterns never sit on them).
+function specialWallUnits(mz){
+  const out = new Set();
+  [mz.secretVault, mz.secretDoor].forEach(st=>{ if(st) st.forEach(u=> out.add(u)); });
+  return out;
+}
+
+// ---------- LOOT CHEST PLACEMENT (deterministic, sits on the floor of a path cell) ----------
+// Each category is a comma-separated pool of real Vintage Story item codes (verified
+// against the wiki and the real chest export the user provided). A chest gets
+// 8-15 item stacks at the default 100% loot-amount setting (scaled by the
+// "Кількість лута" % slider), each drawn from an enabled category using that
+// category's weight (%) as its relative probability.
+const LOOT_TIERS = {
+  'game:ingot-copper': 1,
+  'game:ingot-brass': 1,
+  'game:ingot-tinbronze': 1,
+  'game:ingot-bismuthbronze': 1,
+  'game:ingot-blackbronze': 1,
+  'game:ingot-iron': 2,
+  'game:ingot-silver': 2,
+  'game:ingot-steel': 3,
+  'game:ingot-gold': 3,
+  'game:ingot-platinum': 3,
+};
+
+const CHEST_TYPES = [
+  {key:'resource',      label:'Ресурси',                 weight:14, codes:'game:flint, game:resin, game:firewood, game:beeswax, game:honeycomb',                                          color:'#9c8a63'},
+  {key:'wood',         label:'Дерево (колоди)',          weight:8,  codes:'game:log-placed-oak-ud, game:log-placed-birch-ud, game:log-placed-maple-ud, game:log-placed-pine-ud, game:log-placed-acacia-ud, game:log-placed-walnut-ud', color:'#8b6a3e'},
+  {key:'stone',        label:'Камінь і подібне',         weight:10, codes:'game:stone-granite, game:stone-andesite, game:stone-basalt, game:stone-peridotite, game:stone-chert, game:charcoal, game:clay-blue, game:clay-fire', color:'#8d9094'},
+  {key:'ingot',         label:'Злитки',                   weight:12, codes:'game:ingot-copper, game:ingot-brass, game:ingot-tinbronze, game:ingot-bismuthbronze, game:ingot-blackbronze, game:ingot-iron, game:ingot-silver, game:ingot-steel, game:ingot-gold, game:ingot-platinum', color:'#b7b2a0'},
+  {key:'gear',          label:'Шестерні',                 weight:12, codes:'game:gear-rusty, game:gear-temporal',                                                                                         color:'#c17d3f'},
+  {key:'jonas',        label:'Деталі Джонаса (рідкісні)', weight:2,  codes:'game:jonasparts-cylinder01, game:jonasparts-cylinder02, game:jonasparts-tank01, game:jonasparts-tank02, game:jonasparts-valve01, game:jonasparts-connector01, game:jonasparts-oscillator01', color:'#4fd1c5'},
+  {key:'painting',      label:'Картини',                  weight:12, codes:'game:painting-elk-north, game:painting-cow-north, game:painting-bogfort-north, game:painting-castleruin-north',                   color:'#5ec8ff'},
+];
+
+function pickTieredLootCode(codes, rng, selectedTier = lootTierLevel){
+  const pool = Array.isArray(codes) ? codes : codes.split(',').map(s=>s.trim()).filter(Boolean);
+  if(!pool.length) return null;
+  const mapped = pool.filter(code => Object.prototype.hasOwnProperty.call(LOOT_TIERS, code));
+  if(!mapped.length) return pool[Math.floor(rng()*pool.length)];
+
+  const maxTier = Math.max(1, Math.min(3, Number(selectedTier) || 3));
+  const weighted = [];
+  for(const code of pool){
+    const itemTier = LOOT_TIERS[code];
+    if(itemTier === undefined) {
+      weighted.push({code, weight: 1});
+      continue;
+    }
+    if(itemTier > maxTier) continue;
+    const weight = itemTier === 2 ? 3 : itemTier === 3 ? 2 : 1;
+    weighted.push({code, weight});
+  }
+
+  if(!weighted.length) return pool[Math.floor(rng()*pool.length)];
+  const total = weighted.reduce((sum, item) => sum + item.weight, 0);
+  let roll = rng() * total;
+  for(const item of weighted){
+    if(roll < item.weight) return item.code;
+    roll -= item.weight;
+  }
+  return weighted[weighted.length - 1].code;
+}
+
+function setLootTierLevel(level){
+  lootTierLevel = Math.max(1, Math.min(3, Number(level) || 3));
+  ['1','2','3'].forEach(tier => {
+    const btn = $('loot-tier-' + tier);
+    if(!btn) return;
+    btn.classList.toggle('active', Number(tier) === lootTierLevel);
+  });
+}
+
+function renderChestTypes(){
+  const container = $('chest-types');
+  container.innerHTML = '';
+  CHEST_TYPES.forEach((ct, i)=>{
+    const div = document.createElement('div');
+    div.className = 'matfield';
+    if(i === CHEST_TYPES.length-1) div.style.marginBottom = '0';
+    div.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+        '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;flex:1;min-width:0;">' +
+          '<input type="checkbox" class="chest-enable" data-key="'+ct.key+'"'+(ct.off?'':' checked')+' style="accent-color:var(--moss);margin:0;flex-shrink:0;">' +
+          '<span class="swatch" style="background:'+ct.color+'"></span>'+
+          '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+ct.label+'</span>'+
+        '</label>' +
+        '<input type="number" class="chest-weight" data-key="'+ct.key+'" value="'+ct.weight+'" min="0" max="100" style="width:52px;flex-shrink:0;padding:5px 6px;" title="Вага категорії, %">' +
+      '</div>' +
+      '<input type="text" class="chest-code" data-key="'+ct.key+'" value="'+ct.codes+'" style="margin-top:5px;" title="Коди предметів через кому">';
+    container.appendChild(div);
+  });
+  container.querySelectorAll('.chest-enable').forEach(el=> el.addEventListener('input', regenerate));
+  container.querySelectorAll('.chest-weight').forEach(el=> el.addEventListener('input', regenerate));
+  container.querySelectorAll('.chest-code').forEach(el=> el.addEventListener('input', ()=>{ const p=readParams(); updateStats(p); }));
+}
+
+// Weighted pick of an enabled chest-type category, using each type's user-set
+// weight (%). Falls back to a uniform pick if all enabled weights are 0.
+function pickChestCategory(types, rng){
+  const totalW = types.reduce((s,t)=> s + Math.max(0, t.weight||0), 0);
+  if(totalW <= 0) return types[Math.floor(rng()*types.length)];
+  let r = rng()*totalW;
+  for(const t of types){
+    const w = Math.max(0, t.weight||0);
+    if(r < w) return t;
+    r -= w;
+  }
+  return types[types.length-1];
+}
+
+// Loot tier for chests of a floor: the selected tier, or - with "loot improves with floors" in
+// multi-level mode - capped at the floor number (floor 1 = bronze, 2 = + iron, 3+ = + steel).
+function lootTierFor(p, salt){
+  const base = p.lootTierLevel;
+  if(p.lootByFloor && p.mazeType==='multi' && salt>0) return Math.max(1, Math.min(base, salt));
+  return base;
+}
+
+// Rolls `count` item stacks from the enabled loot categories. Shared by the
+// ordinary dead-end chests and the boss-room reward chests.
+function rollChestItems(p, rng, count, pct, tier){
+  const items = [];
+  const perChestCounts = new Map();
+  const maxTier = tier || p.lootTierLevel;
+  for(let k=0;k<count;k++){
+    if(items.length >= 5) break;                  // loot fills at most 5 of the 16 chest slots
+    const type = pickChestCategory(p.chestTypes, rng);
+    if(!type.codes.length) continue;
+    const code = pickTieredLootCode(type.codes, rng, maxTier);
+    if(!code) continue;
+    const currentKey = code;
+    const currentCount = perChestCounts.get(currentKey) || 0;
+    const isIngot = /^game:ingot-/.test(code);
+    const isGear = /^game:jonasparts-/.test(code);            // Jonas parts don't stack
+    if(isGear && (currentCount >= 1 || items.some(it=>/^game:jonasparts-/.test(it.code)))) continue; // at most one Jonas part per chest
+    if(code === 'game:gear-temporal' && currentCount >= 1) continue;
+    if(code === 'game:gear-rusty' && currentCount >= 4) continue;
+
+    let qty = 1;
+    if(code === 'game:gear-temporal'){
+      qty = 1;
+      perChestCounts.set(currentKey, currentCount + 1);
+    } else if(code === 'game:gear-rusty'){
+      qty = 5;
+      perChestCounts.set(currentKey, currentCount + 1);
+    } else if(isGear){
+      qty = 1;
+      perChestCounts.set(currentKey, currentCount + 1);
+    } else if(/^game:(painting|clothes)-/.test(code)){
+      qty = 1;                                    // paintings and clothes: one per slot
+    } else if(/^game:log-/.test(code)){
+      qty = 2 + Math.floor(rng()*3); // logs: 2-4
+    } else if(isIngot){
+      qty = 1 + Math.floor(rng()*4); // max 4 ingots per stack
+    } else {
+      const baseQty = 1 + Math.floor(rng()*10); // 1-10 for non-clothing stacks
+      qty = Math.max(1, Math.round(baseQty*pct));
+    }
+    items.push({code, qty});
+  }
+  return items;
+}
+
+// ---------- набори луту ----------
+// У Майстерні є модуль LootSets: кожен вид скрині (коридор, бос, таємна комора) і кожен поверх
+// може брати свій набір луту. Без модуля працює звичайний один набір із вкладки «Лут».
+let LSG = null;
+function lootReady(p){ return LSG ? true : p.chestTypes.length>0; }
+function lootRoll(kind, p, rng, count, pct, salt, bonus){
+  if(LSG) return LSG.roll(kind, Math.max(0, (salt||0)-1), rng, {bonus, byFloor: p.lootByFloor && p.mazeType==='multi'});
+  return rollChestItems(p, rng, count, pct, lootTierFor(p, salt));
+}
+
+function computeChestPlacements(p, mz, salt){
+  mz = mz || maze;
+  salt = salt || 0;
+  if(!p.chestOn || p.chestChance<=0 || !lootReady(p)) return [];
+  const {grid, gw, gh, entrance, exitp} = mz;
+  const seedStr = $('seed').value.trim();
+  const seedNum = /^-?\d+$/.test(seedStr) ? (+seedStr|0) : seedFromString(seedStr);
+  const rng = mulberry32((seedNum ^ 0x2545F491) + salt*0x165667B1 | 0);
+  const result = [];
+  const pct = Math.max(10, p.lootAmount || 100) / 100; // "Кількість лута" slider, 100% = base amounts below
+
+  function isDeadEndCell(gx, gy){
+    if((gx===entrance.x && gy===entrance.y) || (gx===exitp.x && gy===exitp.y)) return false;
+    let neighbors = 0;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx = gx + dx, ny = gy + dy;
+      if(nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue;
+      if(grid[ny*gw + nx] === 1) neighbors++;
+    }
+    return neighbors === 1;
+  }
+
+  for(let gy=0; gy<gh; gy++){
+    for(let gx=0; gx<gw; gx++){
+      if(grid[gy*gw+gx] !== 1) continue; // only open corridor/path cells
+      if(!isDeadEndCell(gx, gy)) continue; // only dead-end cells
+      if(rng()*100 < p.chestChance){
+        const baseCount = 8 + Math.floor(rng()*8); // 8-15 item stacks per chest at 100%
+        const count = Math.max(1, Math.round(baseCount*pct));
+        const items = lootRoll('corridor', p, rng, count, pct, salt, 1);
+        if(items.length) result.push({gx, gy, items});
+      }
+    }
+  }
+  return result;
+}
+
+let chests = [];
+
+// ---------- DIFFICULTY ANALYSIS ----------
+// Works on the carved grid of each floor: dead ends, forks, loops and - most
+// importantly - how many wrong turns the correct route passes by ("decisions").
+const DIFF_LEVELS = [
+  {max: 14,  label: 'легкий',    color: '#7c9455'},
+  {max: 40,  label: 'середній',  color: '#d9b45a'},
+  {max: 100, label: 'важкий',    color: '#d8703f'},
+  {max: Infinity, label: 'кошмарний', color: '#b48ae8'},
+];
+function difficultyOf(score){
+  return DIFF_LEVELS.find(d=> score <= d.max);
+}
+
+function analyzeLevel(lv){
+  const {grid, gw, gh, entrance, exitp, boss} = lv.maze;
+  const isOpen = (x,y)=> x>=0 && y>=0 && x<gw && y<gh && grid[y*gw+x]===1;
+  const ea = {x:bossAnchor(entrance.x,gw), y:bossAnchor(entrance.y,gh)};
+  const xa = {x:bossAnchor(exitp.x,gw),    y:bossAnchor(exitp.y,gh)};
+  const deg = new Uint8Array(gw*gh);
+  let cells = 0, edges = 0, deadEnds = 0, junctions = 0;
+  for(let y=1; y<gh; y+=2){
+    for(let x=1; x<gw; x+=2){
+      if(!isOpen(x,y)) continue;
+      cells++;
+      const r = isOpen(x+1,y) && isOpen(x+2,y);
+      const l = isOpen(x-1,y) && isOpen(x-2,y);
+      const d = isOpen(x,y+1) && isOpen(x,y+2);
+      const u = isOpen(x,y-1) && isOpen(x,y-2);
+      const dg = (r?1:0)+(l?1:0)+(d?1:0)+(u?1:0);
+      deg[y*gw+x] = dg;
+      edges += (r?1:0)+(d?1:0);
+      const inHall = boss && boss.hall.has(y*gw+x);
+      const isEnd = (x===ea.x&&y===ea.y) || (x===xa.x&&y===xa.y);
+      if(dg===1 && !isEnd) deadEnds++;
+      if(dg>=3 && !inHall) junctions++;
+    }
+  }
+  const loops = Math.max(0, edges - cells + 1);
+
+  let pathCells = 0, decisions = 0;
+  for(const gi of lv.solutionPath){
+    const x = gi%gw, y = (gi/gw)|0;
+    if(x%2!==1 || y%2!==1) continue;
+    pathCells++;
+    if(boss && boss.hall.has(gi)) continue;      // an open hall is one big room, not many forks
+    if((x===ea.x&&y===ea.y) || (x===xa.x&&y===xa.y)) continue;
+    const dg = deg[gi];
+    if(dg>2) decisions += dg-2;
+  }
+  const raw = decisions + pathCells*0.12 + deadEnds*0.04;
+  // loops give alternative routes, so the same maze is more forgiving with them
+  const score = raw * (1 - Math.min(0.35, cells ? loops/cells*0.6 : 0));
+  return {cells, deadEnds, junctions, loops, pathCells, decisions, score};
+}
+
+function renderDifficulty(p){
+  const box = $('difficulty');
+  if(!box || !levelsData.length){ return; }
+  const rows = levelsData.map((lv,i)=> ({level:i+1, ...analyzeLevel(lv)}));
+  const total = rows.reduce((a,r)=>({
+    pathCells:a.pathCells+r.pathCells, decisions:a.decisions+r.decisions,
+    deadEnds:a.deadEnds+r.deadEnds, loops:a.loops+r.loops, score:a.score+r.score
+  }), {pathCells:0,decisions:0,deadEnds:0,loops:0,score:0});
+  const overall = difficultyOf(total.score);
+  const multi = rows.length>1;
+
+  let html = '<div class="diff-head"><span class="diff-badge" style="background:'+overall.color+'">'+overall.label+'</span>'+
+    '<span class="diff-sub">шлях до фінішу ≈ <b style="color:var(--parchment)">'+total.pathCells+'</b> кл. · розвилок на шляху <b style="color:var(--parchment)">'+total.decisions+'</b> · тупиків <b style="color:var(--parchment)">'+total.deadEnds+'</b></span></div>';
+  html += '<table class="diff-table"><tr><th>'+(multi?'Рівень':'Лабіринт')+'</th><th>Шлях, кл.</th><th>Розвилки</th><th>Тупики</th><th>Петлі</th><th>Оцінка</th></tr>';
+  for(const r of rows){
+    const d = difficultyOf(r.score);
+    html += '<tr><td>'+(multi?r.level:'—')+'</td><td>'+r.pathCells+'</td><td>'+r.decisions+'</td><td>'+r.deadEnds+'</td><td>'+r.loops+'</td>'+
+            '<td><span class="diff-tag" style="background:'+d.color+'">'+d.label+'</span></td></tr>';
+  }
+  if(multi){
+    html += '<tr class="total"><td>Разом</td><td>'+total.pathCells+'</td><td>'+total.decisions+'</td><td>'+total.deadEnds+'</td><td>'+total.loops+'</td><td>'+Math.round(total.score)+' б.</td></tr>';
+  }
+  html += '</table>';
+  html += '<div class="diff-sub" style="margin-top:10px">«Розвилки» — скільки хибних поворотів проходить правильний шлях (чим більше, тим легше збитись). Оцінка враховує розвилки, довжину шляху й тупики; петлі роблять лабіринт поблажливішим.</div>';
+  box.innerHTML = html;
+  const sum = $('diff-summary');
+  if(sum) sum.innerHTML = '<span class="diff-badge" style="background:'+overall.color+'">'+overall.label+'</span> <span class="diff-sub">шлях ≈ '+total.pathCells+' кл., тупиків '+total.deadEnds+'</span>';
+}
+
+// ---------- BOSS ROOM (a big open arena carved around the finish of a floor) ----------
+// The finish of a floor (final exit, or the shaft leading up) becomes the back of
+// an n x n-cell hall. The hall is carved into the maze grid *before* torches,
+// chests and the solution path are computed, so everything downstream (preview,
+// stats, hint layer, export) simply sees a big open room.
+
+// Nearest cell-centre coordinate (odd) inside the grid interior.
+function bossAnchor(v, size){
+  const a = (v%2===1) ? v : (v<=0 ? 1 : v-1);
+  return Math.max(1, Math.min(size-2, a));
+}
+
+// Steps needed to walk from one grid unit to another, or -1 if unreachable.
+function gridDistance(grid, gw, gh, from, to){
+  const start = from.y*gw+from.x, goal = to.y*gw+to.x;
+  if(grid[start]!==1 || grid[goal]!==1) return -1;
+  const dist = new Int32Array(gw*gh).fill(-1);
+  const q = new Int32Array(gw*gh);
+  let head = 0, tail = 0;
+  q[tail++] = start; dist[start] = 0;
+  while(head<tail){
+    const cur = q[head++];
+    if(cur===goal) return dist[cur];
+    const cx = cur%gw, cy = (cur/gw)|0;
+    if(cx+1<gw   && grid[cur+1]===1  && dist[cur+1]<0)  { dist[cur+1]=dist[cur]+1;  q[tail++]=cur+1; }
+    if(cx>0      && grid[cur-1]===1  && dist[cur-1]<0)  { dist[cur-1]=dist[cur]+1;  q[tail++]=cur-1; }
+    if(cy+1<gh   && grid[cur+gw]===1 && dist[cur+gw]<0) { dist[cur+gw]=dist[cur]+1; q[tail++]=cur+gw; }
+    if(cy>0      && grid[cur-gw]===1 && dist[cur-gw]<0) { dist[cur-gw]=dist[cur]+1; q[tail++]=cur-gw; }
+  }
+  return -1;
+}
+
+// Which cells of the n x n block belong to the hall: all of them for a square
+// hall, a rounded disc for a round one. The way-out cell is always part of the
+// hall - if the disc would miss it, a short staircase of cells is added.
+function hallCellMatrix(n, shape, ai, aj){
+  const m = Array.from({length:n}, ()=> new Array(n).fill(true));
+  if(shape==='round'){
+    const c = (n-1)/2, r = c+0.35;
+    for(let j=0;j<n;j++) for(let i=0;i<n;i++) m[j][i] = ((i-c)*(i-c)+(j-c)*(j-c)) <= r*r;
+    let ci = ai, cj = aj, guard = 0;
+    while(!m[cj][ci] && guard++ < 4*n){
+      m[cj][ci] = true;
+      const di = c-ci, dj = c-cj;
+      if(Math.abs(di) >= Math.abs(dj)) ci += Math.sign(di); else cj += Math.sign(dj);
+    }
+  }
+  return m;
+}
+
+// Grid units opened by a hall: its cells, the gaps between neighbouring hall
+// cells and the junctions surrounded by four hall cells.
+function hallUnits(x0, y0, m, n, gw){
+  const out = [];
+  for(let j=0;j<n;j++){
+    for(let i=0;i<n;i++){
+      if(!m[j][i]) continue;
+      out.push((y0+2*j)*gw + (x0+2*i));
+      if(i+1<n && m[j][i+1]) out.push((y0+2*j)*gw + (x0+2*i+1));
+      if(j+1<n && m[j+1][i]) out.push((y0+2*j+1)*gw + (x0+2*i));
+      if(i+1<n && j+1<n && m[j][i+1] && m[j+1][i] && m[j+1][i+1]) out.push((y0+2*j+1)*gw + (x0+2*i+1));
+    }
+  }
+  return out;
+}
+
+// The cell of the room where the boss stands: as close to the middle as
+// possible, but never on the way out (ties go to the cell farthest from it).
+function pickBossCell(x0, y0, m, n, ax, ay){
+  const mid = (2*n-2)/2;
+  let best = null, bestScore = Infinity;
+  for(let j=0;j<n;j++){
+    for(let i=0;i<n;i++){
+      if(!m[j][i]) continue;
+      const cx = x0+2*i, cy = y0+2*j;
+      if(cx===ax && cy===ay) continue;
+      const dMid = (2*i-mid)*(2*i-mid) + (2*j-mid)*(2*j-mid);
+      const dExit = (cx-ax)*(cx-ax) + (cy-ay)*(cy-ay);
+      const score = dMid*1000 - dExit;
+      if(score < bestScore){ bestScore = score; best = {bx:cx, by:cy}; }
+    }
+  }
+  return best;
+}
+
+// Carves an n x n-cell hall that contains the floor's finish. Among all valid
+// placements it picks the one that keeps the walk from the entrance longest (so
+// the hall doesn't create shortcuts). Stores the result in mz.boss and returns
+// true, or returns false when nothing fits (mask too thin / room too big).
+// When the requested size doesn't fit, the hall shrinks step by step (down to
+// 2x2 cells) and mz.boss.n tells the size that was actually built.
+// opts: {shape:'square'|'round', pillars:boolean}
+function applyBossRoom(mz, n, opts){
+  for(let k=n; k>=2; k--){
+    if(tryBossRoom(mz, k, opts || {})) return true;
+  }
+  mz.boss = null;
+  return false;
+}
+
+function tryBossRoom(mz, n, opts){
+  const {grid, gw, gh, entrance, exitp} = mz;
+  mz.boss = null;
+  const span = 2*n-1;                       // interior size in grid units
+  const ax = bossAnchor(exitp.x, gw), ay = bossAnchor(exitp.y, gh);
+  const ex = bossAnchor(entrance.x, gw), ey = bossAnchor(entrance.y, gh);
+  if(grid[ay*gw+ax]!==1) return false;
+  const shape = opts.shape==='round' ? 'round' : 'square';
+
+  let best = null, bestD = -1;
+  for(let y0=ay-2*(n-1); y0<=ay; y0+=2){
+    if(y0<1 || y0+span-1>gh-2) continue;
+    for(let x0=ax-2*(n-1); x0<=ax; x0+=2){
+      if(x0<1 || x0+span-1>gw-2) continue;
+      const ai = (ax-x0)/2, aj = (ay-y0)/2;
+      const m = hallCellMatrix(n, shape, ai, aj);
+      // never swallow the entrance
+      const ei = (ex-x0)/2, ej = (ey-y0)/2;
+      if(Number.isInteger(ei) && Number.isInteger(ej) && ei>=0 && ej>=0 && ei<n && ej<n && m[ej][ei]) continue;
+      // every hall cell must belong to the shape
+      let inside = true;
+      for(let j=0;j<n && inside;j++) for(let i=0;i<n;i++){
+        if(m[j][i] && grid[(y0+2*j)*gw + (x0+2*i)]===2){ inside = false; break; }
+      }
+      if(!inside) continue;
+      const spot = pickBossCell(x0, y0, m, n, ax, ay);
+      if(!spot) continue;
+      const units = hallUnits(x0, y0, m, n, gw);
+      const trial = grid.slice();
+      for(const u of units) trial[u] = 1;
+      const d = gridDistance(trial, gw, gh, {x:ex,y:ey}, {x:ax,y:ay});
+      if(d > bestD){ bestD = d; best = {x0, y0, m, units, bx:spot.bx, by:spot.by}; }
+    }
+  }
+  if(!best) return false;
+
+  const {x0, y0, m, bx, by} = best;
+  const r = n>=3 ? 1 : 0;
+  const hall = new Set(best.units);
+  const orig = grid.slice();                // the maze before the hall was carved
+  for(const u of best.units) grid[u] = 1;
+
+  // pillars: some of the junction units near the walls of the hall stay solid
+  // (never on a cell or gap unit, so every cell of the hall stays connected)
+  const pillars = [];
+  if(opts.pillars && n>=5){
+    for(let b2=0; b2<=n-2; b2++){
+      for(let a2=0; a2<=n-2; a2++){
+        const onRing = (a2===0 || a2===n-2 || b2===0 || b2===n-2);
+        if(!onRing || (a2+b2)%2!==0) continue;
+        const ux = x0+2*a2+1, uy = y0+2*b2+1;
+        const ui = uy*gw+ux;
+        if(!hall.has(ui)) continue;
+        if(Math.abs(ux-bx)<=2 && Math.abs(uy-by)<=2) continue;   // keep the dais clear
+        hall.delete(ui);
+        grid[ui] = 0;
+        pillars.push(ui);
+      }
+    }
+  }
+
+  const cells = [];
+  for(let j=0;j<n;j++) for(let i=0;i<n;i++){
+    if(!m[j][i]) continue;
+    const cu = (y0+2*j)*gw + (x0+2*i);
+    cells.push([x0+2*i, y0+2*j]);
+  }
+  mz.boss = {x0, y0, x1:x0+span-1, y1:y0+span-1, bx, by, n, r, ax, ay, hall, cells, pillars, shape};
+  return true;
+}
+
+// Two reward chests in the hall: the cell farthest from the way out, and the
+// one farthest from that first chest (so they end up on opposite sides).
+function computeBossChests(p, mz, salt){
+  const b = mz.boss;
+  if(!b || !p.bossChest || !lootReady(p)) return [];
+  const seedStr = $('seed').value.trim();
+  const seedNum = /^-?\d+$/.test(seedStr) ? (+seedStr|0) : seedFromString(seedStr);
+  const rng = mulberry32((seedNum ^ 0x7F4A7C15) + (salt||0)*0x165667B1 | 0);
+  const pct = Math.max(10, p.lootAmount || 100) / 100;
+  const free = b.cells.filter(([x,y])=> !(x===b.ax && y===b.ay) && !(x===b.bx && y===b.by));
+  const far = (from)=> free.reduce((best,c)=>{
+    const d = Math.abs(c[0]-from[0]) + Math.abs(c[1]-from[1]);
+    return (!best || d>best.d) ? {c, d} : best;
+  }, null);
+  const spots = [];
+  const first = far([b.ax, b.ay]);
+  if(first){
+    spots.push(first.c);
+    const rest = free.filter(c=> c!==first.c);
+    const second = rest.reduce((best,c)=>{
+      const d = Math.abs(c[0]-first.c[0]) + Math.abs(c[1]-first.c[1]);
+      return (!best || d>best.d) ? {c, d} : best;
+    }, null);
+    if(second && second.d>0) spots.push(second.c);
+  }
+  const out = [];
+  for(const [gx,gy] of spots){
+    const count = Math.max(2, Math.round((8 + Math.floor(rng()*8)) * pct * 2)); // double a normal chest
+    const items = lootRoll('boss', p, rng, count, pct, salt, 2);
+    if(items.length) out.push({gx, gy, items});
+  }
+  return out;
+}
+
+
+// ---------- SECRET ROOMS ----------
+// A dead-end cell is walled off: the open gap in front of it turns back into a
+// wall (rendered with a different "door" material) and the cell itself becomes a
+// sealed closet with a loot chest. Carved into the grid before torches / chests /
+// the solution path are computed, so nothing else has to know about it.
+function applySecretRooms(mz, count, rng){
+  mz.secrets = [];
+  mz.secretVault = new Set();
+  mz.secretDoor = new Set();
+  const {grid, gw, gh, entrance, exitp, boss} = mz;
+  const ea = {x:bossAnchor(entrance.x,gw), y:bossAnchor(entrance.y,gh)};
+  const xa = {x:bossAnchor(exitp.x,gw),    y:bossAnchor(exitp.y,gh)};
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  const open = (x,y)=> x>=0 && y>=0 && x<gw && y<gh && grid[y*gw+x]===1;
+  const isEnd = (x,y)=> (x===ea.x&&y===ea.y) || (x===xa.x&&y===xa.y) ||
+                        (x===entrance.x&&y===entrance.y) || (x===exitp.x&&y===exitp.y);
+
+  const cand = [];
+  for(let y=1; y<gh; y+=2){
+    for(let x=1; x<gw; x+=2){
+      if(!open(x,y) || isEnd(x,y)) continue;
+      if(boss && boss.hall.has(y*gw+x)) continue;
+      let links = 0, dir = null;
+      for(const [dx,dy] of dirs){ if(open(x+dx,y+dy)){ links++; dir = [dx,dy]; } }
+      if(links!==1) continue;                                  // must be a true dead end
+      const px = x+2*dir[0], py = y+2*dir[1];
+      if(!open(px,py) || isEnd(px,py) || isEnd(x+dir[0],y+dir[1])) continue;
+      cand.push({x, y, dx:dir[0], dy:dir[1], px, py});
+    }
+  }
+  for(let i=cand.length-1; i>0; i--){
+    const j = Math.floor(rng()*(i+1));
+    [cand[i],cand[j]] = [cand[j],cand[i]];
+  }
+  const used = new Set();
+  for(const c of cand){
+    if(mz.secrets.length >= count) break;
+    const leaf = c.y*gw+c.x, parent = c.py*gw+c.px;
+    if(used.has(leaf) || used.has(parent)) continue;           // keep vaults apart
+    used.add(leaf); used.add(parent);
+    const gx = c.x+c.dx, gy = c.y+c.dy;
+    grid[gy*gw+gx] = 0;                                        // the door is a wall again
+    grid[leaf] = 0;                                            // the closet itself is hollowed in the export
+    mz.secretVault.add(leaf);
+    mz.secretDoor.add(gy*gw+gx);
+    mz.secrets.push({x:c.x, y:c.y, gx, gy, px:c.px, py:c.py});
+  }
+  return mz.secrets.length;
+}
+
+// One rich chest inside every sealed closet (1.5x a normal chest).
+function computeSecretChests(p, mz, salt){
+  if(!mz.secrets || !mz.secrets.length || !lootReady(p)) return [];
+  const seedStr = $('seed').value.trim();
+  const seedNum = /^-?\d+$/.test(seedStr) ? (+seedStr|0) : seedFromString(seedStr);
+  const rng = mulberry32((seedNum ^ 0x3C6EF372) + (salt||0)*0x165667B1 | 0);
+  const pct = Math.max(10, p.lootAmount || 100) / 100;
+  const out = [];
+  for(const sc of mz.secrets){
+    const count = Math.max(2, Math.round((8 + Math.floor(rng()*8)) * pct * 1.5));
+    const items = lootRoll('secret', p, rng, count, pct, salt, 1.5);
+    if(items.length) out.push({gx:sc.x, gy:sc.y, items});
+  }
+  return out;
+}
+
+function syncSecretUI(p){
+  const supported = p.mazeType!=='circle';
+  $('secret-section').style.display = supported ? '' : 'none';
+  $('secret-fields').style.display = (supported && p.secretOn) ? '' : 'none';
+  $('v-secretCount').textContent = p.secretCount;
+  let note = '';
+  if(supported && p.secretOn){
+    const short = levelsData.map((lv,i)=>({i, got:(lv.maze.secrets||[]).length})).filter(o=> o.got < p.secretCount);
+    if(short.length){
+      note = levelsData.length>1
+        ? 'Підходящих тупиків менше, ніж запитано (рівень — знайдено): '+short.map(o=>(o.i+1)+' — '+o.got).join(', ')+'.'
+        : 'Підходящих тупиків знайшлось лише '+short[0].got+' — кімнат менше, ніж запитано.';
+    }
+  }
+  if(supported && p.secretOn && p.secretGlass && (p.scale<2 || p.wh<3)){
+    note += (note ? ' ' : '') + 'Брама 2×3 не влазить (потрібен масштаб ≥ 2 і висота стін ≥ 3) — двері комор лишаються звичайним муром.';
+  }
+  $('secretNote').textContent = note;
+  $('secretNote').style.display = note ? '' : 'none';
+}
+
+
+// ---------- CEILING HEIGHT PROFILE ----------
+// Every open unit of a floor gets a ceiling offset relative to the normal wall
+// height: 0 = normal, negative = low tunnel, positive = vaulted. The floor as a
+// whole is as tall as its highest vault; everything above a unit's own ceiling
+// is filled solid, so tunnels, vaults and the boss hall are all the same
+// mechanism. Stored as mz.heightOff (Int8Array or null) + mz.heightUp.
+function computeHeightProfile(mz, p, rng){
+  const {grid, gw, gh, entrance, exitp, boss} = mz;
+  mz.heightOff = null; mz.heightUp = 0; mz.heightStats = {tunnels:0, vaults:0};
+  const off = new Int8Array(gw*gh);
+  let up = 0, changed = false;
+  const inHall = (i)=> !!boss && boss.hall.has(i);
+
+  // units that must keep the normal height (entrance, exit / shaft cells)
+  const prot = new Set();
+  [entrance, exitp].forEach(u=>{
+    prot.add(u.y*gw+u.x);
+    prot.add(bossAnchor(u.y,gh)*gw + bossAnchor(u.x,gw));
+  });
+  const open = (x,y)=> x>=0 && y>=0 && x<gw && y<gh && grid[y*gw+x]===1;
+
+  if(p.heightOn){
+    // --- low tunnels: stretches of corridor between forks (3+ cells, bends allowed) ---
+    const drop = Math.min(p.tunnelDrop, p.wh-2);           // always leave 2 blocks to walk
+    if(drop>0 && p.tunnelChance>0){
+      const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+      const cellNbrs = (x,y)=> dirs.map(([dx,dy])=>[x+2*dx, y+2*dy, x+dx, y+dy])
+                                   .filter(([nx,ny,gx2,gy2])=> open(gx2,gy2) && open(nx,ny));   // [cell x, cell y, gap x, gap y]
+      const member = (x,y)=> open(x,y) && !prot.has(y*gw+x) && !inHall(y*gw+x) && cellNbrs(x,y).length===2;
+      const seen = new Set();
+      for(let y=1;y<gh;y+=2){
+        for(let x=1;x<gw;x+=2){
+          const i = y*gw+x;
+          if(seen.has(i) || !member(x,y)) continue;
+          // flood the chain of 2-way cells this one belongs to
+          const comp = [[x,y]]; seen.add(i);
+          for(let k=0;k<comp.length;k++){
+            const [cx,cy] = comp[k];
+            for(const [nx,ny] of cellNbrs(cx,cy)){
+              const ni = ny*gw+nx;
+              if(!seen.has(ni) && member(nx,ny)){ seen.add(ni); comp.push([nx,ny]); }
+            }
+          }
+          if(comp.length<3 || rng()*100 >= p.tunnelChance) continue;
+          const inComp = new Set(comp.map(([cx,cy])=>cy*gw+cx));
+          for(const [cx,cy] of comp){
+            off[cy*gw+cx] = -drop;
+            for(const [nx,ny,gx2,gy2] of cellNbrs(cx,cy)){
+              if(inComp.has(ny*gw+nx) && !prot.has(gy2*gw+gx2)) off[gy2*gw+gx2] = -drop;   // the gap between two chain cells
+            }
+          }
+          mz.heightStats.tunnels++; changed = true;
+        }
+      }
+    }
+    // --- vaults: junctions (3+ ways) become taller chambers ---
+    if(p.vaultChance>0){
+      for(let y=1;y<gh;y+=2){
+        for(let x=1;x<gw;x+=2){
+          const i = y*gw+x;
+          if(!open(x,y) || prot.has(i) || inHall(i)) continue;
+          const nb = [[x+1,y],[x-1,y],[x,y+1],[x,y-1]].filter(([nx,ny])=> open(nx,ny));
+          if(nb.length<3) continue;
+          if(rng()*100 >= p.vaultChance) continue;
+          off[i] = p.vaultRise;
+          for(const [nx,ny] of nb){ const ni = ny*gw+nx; if(!prot.has(ni) && !inHall(ni)) off[ni] = p.vaultRise; }
+          up = Math.max(up, p.vaultRise); mz.heightStats.vaults++; changed = true;
+        }
+      }
+    }
+  }
+
+  // boss hall: the tallest room of the floor
+  if(boss && p.bossOn && p.bossTall>0){
+    for(const u of boss.hall) off[u] = p.bossTall;
+    up = Math.max(up, p.bossTall); changed = true;
+  }
+  if(changed){ mz.heightOff = off; mz.heightUp = up; }
+}
+
+function syncHeightUI(p){
+  const supported = p.mazeType!=='circle';
+  $('height-section').style.display = supported ? '' : 'none';
+  $('rooms-empty').style.display = supported ? 'none' : '';
+  $('height-fields').style.display = (supported && p.heightOn) ? '' : 'none';
+  $('v-tunnelChance').textContent = p.tunnelChance;
+  $('v-tunnelDrop').textContent = p.tunnelDrop;
+  $('v-vaultChance').textContent = p.vaultChance;
+  $('v-vaultRise').textContent = p.vaultRise;
+  let note = '';
+  if(supported && p.heightOn){
+    if(p.wh<3) note = 'Низькі тунелі вимкнені: потрібна висота стін від 3 блоків (щоб лишалось 2 блоки для проходу).';
+    else if(p.tunnelDrop > p.wh-2) note = 'Опускання стелі в тунелях зменшено до '+(p.wh-2)+' бл. — нижче пройти не можна.';
+    const t = levelsData.reduce((a,lv)=>a+((lv.maze.heightStats||{}).tunnels||0),0);
+    const v = levelsData.reduce((a,lv)=>a+((lv.maze.heightStats||{}).vaults||0),0);
+    note += (note?' ':'')+'Зараз: тунелів — '+t+', склепінь — '+v+'.';
+  }
+  $('heightNote').textContent = note;
+  $('heightNote').style.display = note ? '' : 'none';
+}
+
+function bossOpts(p){ return {shape:p.bossShape, pillars:p.bossPillars}; }
+
+// Which floors get a boss room. In multi-level mode the person toggles floors
+// with chips; until they touch them, the top floor is used.
+let bossShape = 'square'; // 'square' | 'round'
+function setBossShape(k){
+  bossShape = k;
+  $('boss-shape-square').classList.toggle('active', k==='square');
+  $('boss-shape-round').classList.toggle('active', k==='round');
+  regenerate();
+}
+let bossLevelSel = new Set();
+let bossLevelTouched = false;
+function bossLevelList(){
+  if(mazeType!=='multi') return [0];
+  const n = Math.max(2, +$('levels').value);
+  if(!bossLevelTouched) return [n-1];
+  return [...bossLevelSel].filter(i=>i<n).sort((a,b)=>a-b);
+}
+
+function renderBossChips(){
+  const box = $('bossLevels');
+  const n = Math.max(2, +$('levels').value);
+  const active = new Set(bossLevelList());
+  box.innerHTML = '';
+  for(let i=0;i<n;i++){
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'typebtn' + (active.has(i) ? ' active' : '');
+    btn.textContent = String(i+1);
+    btn.title = 'Кімната боса на рівні '+(i+1);
+    btn.addEventListener('click', ()=>{
+      if(!bossLevelTouched){ const cur = bossLevelList(); bossLevelTouched = true; bossLevelSel = new Set(cur); }
+      if(bossLevelSel.has(i)) bossLevelSel.delete(i); else bossLevelSel.add(i);
+      regenerate();
+    });
+    box.appendChild(btn);
+  }
+}
+
+// Keeps the boss-room controls in sync with the current maze type / settings.
+function syncBossUI(p){
+  const supported = p.mazeType!=='circle';
+  $('boss-section').style.display = supported ? '' : 'none';
+  $('boss-fields').style.display = (supported && p.bossOn) ? '' : 'none';
+  $('boss-levels-field').style.display = (p.mazeType==='multi') ? '' : 'none';
+  const cells = (2*p.bossSize-1);
+  $('v-bossSize').textContent = p.bossSize+'×'+p.bossSize+' кл. (≈'+(cells*p.scale)+' бл.)';
+  $('v-bossTall').textContent = '+'+p.bossTall;
+  if(p.mazeType==='multi') renderBossChips();
+
+  let note = '';
+  if(supported && p.bossOn){
+    const wanted = p.bossLevels;
+    if(!wanted.length){
+      note = 'Обери хоча б один рівень для кімнати боса.';
+    } else {
+      const where = (list)=> p.mazeType==='multi' ? 'рівні(ях) '+list.map(i=>i+1).join(', ') : 'цьому лабіринті';
+      const failed = wanted.filter(i=> !(levelsData[i] && levelsData[i].maze.boss));
+      const shrunk = wanted.filter(i=> levelsData[i] && levelsData[i].maze.boss && levelsData[i].maze.boss.n < p.bossSize);
+      const parts = [];
+      if(failed.length) parts.push('Кімната не помістилась на '+where(failed)+' — збільш сітку або вибери іншу форму.');
+      if(shrunk.length){
+        const sizes = [...new Set(shrunk.map(i=>levelsData[i].maze.boss.n))].sort((a,b)=>b-a).map(k=>k+'×'+k).join(' / ');
+        parts.push('На '+where(shrunk)+' кімнату зменшено до '+sizes+' — більша не вміщується у форму.');
+      }
+      note = parts.join(' ');
+    }
+  }
+  $('bossNote').textContent = note;
+  $('bossNote').style.display = note ? '' : 'none';
+}
+
+// ---------- SOLUTION PATH (BFS, entrance -> exit) ----------
+// Used by the "path-hint layer" feature: a sparse layer placed one block
+// below the floor, lit only under the cells that lie on the shortest route
+// from entrance to exit.
+function computeSolutionPath(maze){
+  const {grid, gw, gh, entrance, exitp} = maze;
+  const start = entrance.y*gw + entrance.x;
+  const goal = exitp.y*gw + exitp.x;
+  const n = gw*gh;
+  const visited = new Uint8Array(n);
+  const prev = new Int32Array(n).fill(-2);
+  const queue = new Int32Array(n);
+  let qHead = 0, qTail = 0;
+  queue[qTail++] = start;
+  visited[start] = 1;
+  prev[start] = -1;
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+
+  while(qHead < qTail){
+    const cur = queue[qHead++];
+    if(cur === goal) break;
+    const cx = cur % gw, cy = (cur / gw) | 0;
+    for(const [dx,dy] of dirs){
+      const nx = cx+dx, ny = cy+dy;
+      if(nx<0||ny<0||nx>=gw||ny>=gh) continue;
+      const ni = ny*gw+nx;
+      if(visited[ni]) continue;
+      if(grid[ni] !== 1) continue; // only walkable path cells
+      visited[ni] = 1;
+      prev[ni] = cur;
+      queue[qTail++] = ni;
+    }
+  }
+
+  if(!visited[goal]) return []; // shouldn't happen for a connected maze
+
+  const path = [];
+  let cur = goal;
+  while(cur !== -1){
+    path.push(cur);
+    cur = prev[cur];
+  }
+  path.reverse();
+  return path; // array of grid indices (gy*gw+gx), entrance..exit inclusive
+}
+
+let solutionPath = [];
+
+// ---------- STATE ----------
+let maze = null;
+const $ = id => document.getElementById(id);
+
+
+
+let mazeType = 'rect'; // 'rect' | 'circle' | 'shape' | 'multi'
+let shapeKind = 'ring'; // 'rect' | 'ring' | 'polygon' | 'star' | 'cross' | 'heart' | 'custom'
+let trackMode = 'filled'; // 'filled' | 'outline'
+let linkMode = 'ladder';  // 'ladder' | 'hole'  (multi-level transitions)
+let levelDir = 'down';    // 'down' | 'up': which way the dungeon leads (level 1 = where you enter)
+let lootTierLevel = 3;
+
+// levelsData[i] = {maze, torches, chests, solutionPath, shaftUp}
+// Bottom floor first. Single-level maze types produce an array of length 1, so
+// preview / stats / export all walk the same structure.
+let levelsData = [];
+
+function readParams(){
+  return {
+    mazeType,
+    fdepth: +$('fdepth').value,
+    cols: +$('cols').value,
+    rows: +$('rows').value,
+    rings: +$('rings').value,
+    ringpx: +$('ringpx').value,
+    shapeKind,
+    scols: +$('scols').value,
+    srows: +$('srows').value,
+    shapeRingInner: +$('shapeRingInner').value/100,
+    shapeCorners: +$('shapeCorners').value,
+    shapeStarPoints: +$('shapeStarPoints').value,
+    shapeStarInner: +$('shapeStarInner').value/100,
+    shapeCrossBar: +$('shapeCrossBar').value/100,
+    trackMode,
+    trackWidth: +$('trackWidth').value,
+    levels: mazeType==='multi' ? Math.max(2, +$('levels').value) : 1,
+    linkMode,
+    levelDir,
+    multiSameShape: $('multiSameShape').checked,
+    multiRotate: $('multiRotate').checked,
+    levelRoof: $('levelRoof').checked,
+    bossOn: $('bossOn').checked,
+    bossSize: +$('bossSize').value,
+    bossChest: $('bossChest').checked,
+    bossShape,
+    bossPillars: $('bossPillars').checked,
+    bossDais: $('bossDais').checked,
+    bossTall: +$('bossTall').value,
+    bossLevels: bossLevelList(),
+    heightOn: $('heightOn').checked,
+    tunnelChance: +$('tunnelChance').value,
+    tunnelDrop: +$('tunnelDrop').value,
+    vaultChance: +$('vaultChance').value,
+    vaultRise: +$('vaultRise').value,
+    secretOn: $('secretOn').checked,
+    secretCount: +$('secretCount').value,
+    loop: +$('loop').value,
+    seed: $('seed').value.trim(),
+    scale: +$('scale').value,
+    wh: +$('wh').value,
+    addFloor: $('addFloor').checked,
+    pathLayer: $('pathLayer').checked,
+    addCeil: $('addCeil').checked,
+    markExits: $('markExits').checked,
+    wallnoise: +$('wallnoise').value,
+    torchOn: $('torchOn').checked,
+    torchChance: +$('torchChance').value,
+    torchHeight: +$('torchHeight').value,
+    lampOn: $('lampOn').checked,
+    lampChance: +$('lampChance').value,
+    lampHeight: +$('lampHeight').value,
+    secretGlass: $('secretGlass').checked,
+    chestOn: $('chestOn').checked,
+    chestChance: +$('chestChance').value,
+    lootAmount: +$('lootAmount').value,
+    lootTierLevel,
+    lootByFloor: $('lootByFloor').checked,
+    chestTypes: Array.from(document.querySelectorAll('.chest-enable'))
+     .filter(el=>el.checked)
+     .map(el=>{
+       const key = el.dataset.key;
+       const codeInput = document.querySelector('.chest-code[data-key="'+key+'"]');
+       const weightInput = document.querySelector('.chest-weight[data-key="'+key+'"]');
+       const fallback = CHEST_TYPES.find(c=>c.key===key).codes;
+       const raw = (codeInput.value.trim() || fallback);
+       const codes = raw.split(',').map(s=>s.trim()).filter(Boolean);
+       const weight = weightInput ? Math.max(0, +weightInput.value || 0) : 1;
+       return {key, codes, weight};
+     })
+     .filter(t=>t.codes.length>0),
+  };
+}
+
+function setMazeType(type){
+  mazeType = type;
+  ['rect','circle','shape','multi','fractal'].forEach(t=> $('type-'+t).classList.toggle('active', t===type));
+  $('rect-fields').style.display = type==='rect' ? '' : 'none';
+  $('circle-fields').style.display = type==='circle' ? '' : 'none';
+  // the shape picker drives both the "форма" and the "багаторівневий" modes
+  $('shape-fields').style.display = (type==='shape'||type==='multi') ? '' : 'none';
+  $('multi-fields').style.display = type==='multi' ? '' : 'none';
+  $('fractal-fields').style.display = type==='fractal' ? '' : 'none';
+  regenerate();
+}
+
+function setLevelDir(dir){
+  levelDir = dir;
+  $('dir-down').classList.toggle('active', dir==='down');
+  $('dir-up').classList.toggle('active', dir==='up');
+  regenerate();
+}
+
+function setLinkMode(mode){
+  linkMode = mode;
+  $('link-ladder').classList.toggle('active', mode==='ladder');
+  $('link-hole').classList.toggle('active', mode==='hole');
+  regenerate();
+}
+
+function setShapeKind(kind){
+  shapeKind = kind;
+  ['rect','ring','polygon','star','cross','heart','lattice','custom'].forEach(k=>{
+    $('shape-'+k).classList.toggle('active', k===kind);
+  });
+  $('shape-ring-fields').style.display = kind==='ring' ? '' : 'none';
+  $('shape-polygon-fields').style.display = kind==='polygon' ? '' : 'none';
+  $('shape-star-fields').style.display = kind==='star' ? '' : 'none';
+  $('shape-cross-fields').style.display = kind==='cross' ? '' : 'none';
+  $('shape-custom-fields').style.display = kind==='custom' ? '' : 'none';
+  if(kind==='custom'){
+    initMaskCanvas(+$('scols').value, +$('srows').value);
+  }
+  regenerate();
+}
+
+function setTrackMode(mode){
+  trackMode = mode;
+  $('track-filled').classList.toggle('active', mode==='filled');
+  $('track-outline').classList.toggle('active', mode==='outline');
+  $('track-width-field').style.display = mode==='outline' ? '' : 'none';
+  regenerate();
+}
+
+function regenerate(){
+  if(suspendRegen) return;
+  const p = readParams();
+  if(LSG) LSG.setLevels(p.mazeType==='multi' ? +$('levels').value : 1);
+  $('v-cols').textContent = p.cols;
+  $('v-fdepth').textContent = p.fdepth;
+  $('v-rows').textContent = p.rows;
+  $('v-rings').textContent = p.rings;
+  $('v-ringpx').textContent = p.ringpx;
+  $('v-scols').textContent = p.scols;
+  $('v-srows').textContent = p.srows;
+  $('v-shapeRingInner').textContent = Math.round(p.shapeRingInner*100);
+  $('v-shapeCorners').textContent = p.shapeCorners;
+  $('v-shapeStarPoints').textContent = p.shapeStarPoints;
+  $('v-shapeStarInner').textContent = Math.round(p.shapeStarInner*100);
+  $('v-shapeCrossBar').textContent = Math.round(p.shapeCrossBar*100);
+  $('v-trackWidth').textContent = p.trackWidth;
+  $('v-loop').textContent = p.loop;
+  $('v-scale').textContent = p.scale;
+  $('v-wh').textContent = p.wh;
+  $('v-noise').textContent = p.wallnoise;
+  $('v-torchChance').textContent = p.torchChance;
+  $('v-torchHeight').textContent = p.torchHeight;
+  $('v-lampChance').textContent = p.lampChance;
+  $('v-lampHeight').textContent = p.lampHeight;
+  $('v-chestChance').textContent = p.chestChance;
+  $('v-lootAmount').textContent = p.lootAmount;
+
+  $('v-levels').textContent = +$('levels').value;
+
+  const seedNum = /^-?\d+$/.test(p.seed) ? (+p.seed|0) : seedFromString(p.seed);
+  const rng = mulberry32(seedNum);
+  if(p.mazeType==='multi'){
+    if(p.shapeKind==='custom') initMaskCanvas(p.scols, p.srows);
+    const shapeParams = {
+      innerRatio: p.shapeKind==='star' ? p.shapeStarInner : p.shapeRingInner,
+      corners: p.shapeCorners,
+      points: p.shapeStarPoints,
+      barRatio: p.shapeCrossBar,
+    };
+    let baseMask = buildShapeMask(p.shapeKind, p.scols, p.srows, shapeParams);
+    if(p.trackMode==='outline') baseMask = erodeToOutline(baseMask, p.scols, p.srows, p.trackWidth);
+    let anyCell = false;
+    for(let i=0;i<baseMask.length;i++){ if(baseMask[i]){ anyCell = true; break; } }
+    if(!anyCell) baseMask = new Uint8Array(p.scols*p.srows).fill(1);
+
+    const built = generateMultiLevelMaze(p, seedNum, baseMask);
+    if(built && built.length){
+      levelsData = built.map((lv, i)=> { const tr = computeTorchPlacements(p, lv.maze, i+1); return {
+        maze: lv.maze,
+        shaftUp: lv.shaftUp,
+        torches: tr,
+        lamps: computeTorchPlacements(p, lv.maze, i+1, {kind:'lamp', taken: tr, skip: specialWallUnits(lv.maze)}),
+        chests: computeChestPlacements(p, lv.maze, i+1).concat(computeBossChests(p, lv.maze, i+1), computeSecretChests(p, lv.maze, i+1)),
+        solutionPath: computeSolutionPath(lv.maze),
+      }; });
+      maze = levelsData[0].maze;
+      torches = levelsData[0].torches;
+      lamps = levelsData[0].lamps;
+      chests = levelsData[0].chests;
+      solutionPath = levelsData[0].solutionPath;
+      drawPreview();
+      updateStats(p);
+      syncBossUI(p);
+      syncSecretUI(p);
+      syncHeightUI(p);
+      renderDifficulty(p);
+      return;
+    }
+  }
+  if(p.mazeType==='circle'){
+    maze = generateCircularMaze(p.rings, rng, p.loop, p.ringpx, Math.max(1.3, p.ringpx*0.32));
+  } else if(p.mazeType==='fractal'){
+    const fm = buildFractalMask(fractalKind, p.fdepth);
+    maze = generateMaskedMaze(fm.n, fm.n, rng, p.loop, fm.mask)
+        || generateMaskedMaze(fm.n, fm.n, rng, p.loop, new Uint8Array(fm.n*fm.n).fill(1));
+  } else if(p.mazeType==='shape'){
+    if(p.shapeKind==='custom') initMaskCanvas(p.scols, p.srows);
+    const shapeParams = {
+      innerRatio: p.shapeKind==='star' ? p.shapeStarInner : p.shapeRingInner,
+      corners: p.shapeCorners,
+      points: p.shapeStarPoints,
+      barRatio: p.shapeCrossBar,
+    };
+    let mask = buildShapeMask(p.shapeKind, p.scols, p.srows, shapeParams);
+    if(p.trackMode==='outline'){
+      mask = erodeToOutline(mask, p.scols, p.srows, p.trackWidth);
+    }
+    let sm = generateMaskedMaze(p.scols, p.srows, rng, p.loop, mask);
+    if(!sm){
+      // mask ended up empty (e.g. outline band wider than the shape) -> fall
+      // back to a fully filled grid so the app never breaks
+      sm = generateMaskedMaze(p.scols, p.srows, rng, p.loop, new Uint8Array(p.scols*p.srows).fill(1));
+    }
+    maze = sm;
+  } else {
+    maze = generateMaze(p.cols, p.rows, rng, p.loop);
+  }
+  if(p.bossOn && p.mazeType!=='circle') applyBossRoom(maze, p.bossSize, bossOpts(p));
+  if(p.secretOn && p.mazeType!=='circle') applySecretRooms(maze, p.secretCount, mulberry32((seedNum ^ 0x51ED270B) | 0));
+  if(p.mazeType!=='circle') computeHeightProfile(maze, p, mulberry32((seedNum ^ 0x2545F491) | 0));
+  torches = computeTorchPlacements(p, maze, 0);
+  lamps = computeTorchPlacements(p, maze, 0, {kind:'lamp', taken: torches, skip: specialWallUnits(maze)});
+  chests = computeChestPlacements(p, maze, 0).concat(p.mazeType!=='circle' ? computeBossChests(p, maze, 0).concat(computeSecretChests(p, maze, 0)) : []);
+  solutionPath = computeSolutionPath(maze);
+  levelsData = [{maze, torches, lamps, chests, solutionPath, shaftUp:null}];
+  drawPreview();
+  updateStats(p);
+  syncBossUI(p);
+  syncSecretUI(p);
+  syncHeightUI(p);
+  renderDifficulty(p);
+}
+
+// ---------- PREVIEW ----------
+// 3x5 pixel glyphs for the level numbers drawn in the corner of each floor
+const TINY_DIGITS = {
+  '1':['010','110','010','010','111'],
+  '2':['111','001','111','100','111'],
+  '3':['111','001','111','001','111'],
+  '4':['101','101','111','001','001'],
+  '5':['111','100','111','001','111'],
+  '6':['111','100','111','101','111'],
+  '7':['111','001','010','010','010'],
+  '8':['111','101','111','101','111'],
+};
+
+function putPx(img, W, x, y, c){
+  const o = (y*W+x)*4;
+  img.data[o]=c[0]; img.data[o+1]=c[1]; img.data[o+2]=c[2]; img.data[o+3]=c[3];
+}
+
+// Paints one level into the composite image buffer at pixel offset (offX,offY).
+let activeSecretGlass = false;
+function paintLevel(img, W, offX, offY, lv, opts){
+  activeSecretGlass = $('secretGlass').checked;
+  const used = opts.used || new Set();   // which legend entries actually appear
+  const {grid, gw, gh, entrance, exitp} = lv.maze;
+  const colWall = [74,70,60,255];
+  const colPath = [236,227,207,255];
+  const colEnter = [124,148,85,255];
+  const colExit = [201,85,46,255];
+  const colShaftUp = [224,144,46,255];   // hole leading to the floor above
+  const colArrive = [74,176,224,255];    // where you come out from below
+  const colBossRoom = [232,196,186,255]; // boss hall floor
+  const colBossMark = [142,47,74,255];   // boss spawn marker
+  const boss = lv.maze.boss;
+  const colVault = [88,160,232,255];     // sealed secret closet
+  const colDoor = [176,154,116,255];     // its "door" wall
+  const vault = lv.maze.secretVault, door = lv.maze.secretDoor;
+  const colGate = [122,86,52,255];       // gate in the secret closet door
+  const hOffP = lv.maze.heightOff;
+  const colLow = [204,190,156,255];      // low tunnel
+  const colHigh = [208,238,224,255];     // vaulted chamber
+
+  for(let y=0;y<gh;y++){
+    for(let x=0;x<gw;x++){
+      const i = y*gw+x;
+      const fillVoidAsWall = grid[i]===2 && (mazeType==='circle' || mazeType==='shape' || mazeType==='fractal' || mazeType==='multi');
+      if(grid[i]===2 && !fillVoidAsWall){
+        putPx(img, W, offX+x, offY+y, [0,0,0,0]);
+        continue;
+      }
+      let c;
+      if(x===entrance.x && y===entrance.y){ c = opts.isBottom ? colEnter : colArrive; used.add(opts.isBottom ? 'enter' : 'arrive'); }
+      else if(x===exitp.x && y===exitp.y){ c = opts.isTop ? colExit : colShaftUp; used.add(opts.isTop ? 'exit' : 'shaft'); }
+      else if(vault && vault.has(i)){ c = colVault; used.add('vault'); }
+      else if(door && door.has(i)){ c = (activeSecretGlass ? colGate : colDoor); used.add(activeSecretGlass ? 'gate' : 'door'); }
+      else if(!grid[i] || fillVoidAsWall){
+        used.add('wall');
+        const h = ((x*374761393 + y*668265263) ^ (x*3266489917)) >>> 0;
+        const jitter = ((h % 31) - 15) / 15 * 22;
+        c = [
+          Math.max(0,Math.min(255,colWall[0]+jitter)),
+          Math.max(0,Math.min(255,colWall[1]+jitter)),
+          Math.max(0,Math.min(255,colWall[2]+jitter)),
+          255
+        ];
+      }
+      else if(boss && boss.hall.has(i)){
+        const mark = (Math.abs(x-boss.bx)<=boss.r && Math.abs(y-boss.by)<=boss.r);
+        c = mark ? colBossMark : colBossRoom;
+        used.add(mark ? 'bossmark' : 'bossroom');
+      }
+      else if(hOffP && hOffP[i]<0){ c = colLow; used.add('low'); }
+      else if(hOffP && hOffP[i]>0){ c = colHigh; used.add('high'); }
+      else { c = colPath; used.add('path'); }
+      putPx(img, W, offX+x, offY+y, c);
+    }
+  }
+
+  // solution path of this floor (entrance -> its exit/shaft)
+  if($('pathLayer').checked && lv.solutionPath.length){
+    for(const gi of lv.solutionPath){
+      const gx = gi % gw, gy = (gi / gw) | 0;
+      if((gx===entrance.x && gy===entrance.y) || (gx===exitp.x && gy===exitp.y)) continue;
+      putPx(img, W, offX+gx, offY+gy, [94,200,255,255]);
+      used.add('hint');
+    }
+  }
+  for(const t of lv.torches){ putPx(img, W, offX+t.wallGx, offY+t.wallGy, [242,193,78,255]); used.add('torch'); }
+  for(const t of (lv.lamps||[])){ putPx(img, W, offX+t.wallGx, offY+t.wallGy, [224,53,43,255]); used.add('lamp'); }
+  // chests in sealed closets stay blue (the closet colour) so the secret rooms remain visible
+  for(const c of lv.chests){
+    if(vault && vault.has(c.gy*gw+c.gx)) continue;
+    putPx(img, W, offX+c.gx, offY+c.gy, [160,110,225,255]);
+    used.add('chest');
+  }
+
+  // level number badge (only when there is more than one floor)
+  if(opts.label){
+    const glyph = TINY_DIGITS[opts.label];
+    if(glyph){
+      for(let gy=0; gy<5; gy++){
+        for(let gx=0; gx<3; gx++){
+          if(glyph[gy][gx]!=='1') continue;
+          const px = offX+1+gx, py = offY+1+gy;
+          if(px>=offX+gw || py>=offY+gh) continue;
+          putPx(img, W, px, py, [193,125,63,255]);
+        }
+      }
+    }
+  }
+}
+
+function drawPreview(){
+  if(!levelsData.length) levelsData = [{maze, torches, lamps, chests, solutionPath, shaftUp:null}];
+  const n = levelsData.length;
+  const {gw, gh} = levelsData[0].maze;
+  const gap = 2;
+  const cols = n<=4 ? n : Math.ceil(n/2);
+  const rows = Math.ceil(n/cols);
+  const W = cols*gw + (cols-1)*gap;
+  const H = rows*gh + (rows-1)*gap;
+
+  const canvas = $('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const img = ctx.createImageData(W, H);
+
+  const used = new Set();
+  for(let i=0;i<n;i++){
+    const col = i % cols, row = (i/cols)|0;
+    paintLevel(img, W, col*(gw+gap), row*(gh+gap), levelsData[i], {
+      isBottom: i===0,
+      isTop: i===n-1,
+      label: n>1 ? String(i+1) : null,
+      used,
+    });
+  }
+  ctx.putImageData(img,0,0);
+
+  // compact legend: only the marks that are on the current maze
+  document.querySelectorAll('#legend [data-k]').forEach(el=>{ el.hidden = !used.has(el.dataset.k); });
+
+  applyZoom();
+}
+
+// ---------- PREVIEW ZOOM & PAN ----------
+// zoom = screen pixels per canvas pixel; 'fit' recomputes it whenever the
+// maze or the window size changes.
+let zoomFit = true, zoomLevel = 4;
+const ZOOM_MIN = 1, ZOOM_MAX = 40;
+function fitZoom(){
+  const map = $('map'), cv = $('canvas');
+  if(!map || !cv.width) return 4;
+  const pad = 64;
+  const z = Math.min((map.clientWidth-pad)/cv.width, (map.clientHeight-pad)/cv.height);
+  // whole pixels keep the pixel-art crisp when there is room for it
+  return Math.max(0.5, z>=2 ? Math.floor(z) : z);
+}
+function applyZoom(){
+  const cv = $('canvas');
+  if(!cv.width) return;
+  if(zoomFit) zoomLevel = fitZoom();
+  cv.style.width = Math.round(cv.width*zoomLevel)+'px';
+  cv.style.height = Math.round(cv.height*zoomLevel)+'px';
+  $('zoom-val').textContent = (zoomLevel>=1 ? Math.round(zoomLevel) : zoomLevel.toFixed(1))+'×';
+  $('zoom-fit').setAttribute('aria-pressed', String(zoomFit));
+}
+// change zoom keeping the point under (cx,cy) of the map viewport in place
+function setZoom(z, cx, cy){
+  const map = $('map');
+  const old = zoomLevel;
+  z = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+  if(z===old && !zoomFit) return;
+  if(cx===undefined){ cx = map.clientWidth/2; cy = map.clientHeight/2; }
+  const ax = map.scrollLeft + cx, ay = map.scrollTop + cy;
+  zoomFit = false; zoomLevel = z;
+  applyZoom();
+  const r = z/old;
+  map.scrollLeft = ax*r - cx;
+  map.scrollTop = ay*r - cy;
+}
+function zoomStep(dir, cx, cy){
+  const z = zoomLevel;
+  const next = dir>0 ? (z<1 ? 1 : Math.floor(z)+Math.max(1, Math.round(z*0.25)))
+                     : (z<=1 ? 1 : Math.ceil(z)-Math.max(1, Math.round(z*0.2)));
+  setZoom(next, cx, cy);
+}
+
+// Extra solid "roof" layer on top of every floor except the topmost one (the
+// top floor uses the ordinary ceiling option). It shields the storey below from
+// the hint layer / floor of the storey above; a hole is left at the shaft cell.
+function levelRoofExtra(p){
+  return (p.levels>1 && p.levelRoof) ? 1 : 0;
+}
+
+// Extra headroom (in blocks) over the boss hall of a floor; the rest of the
+// floor gets solid fill up to the same height, so only the hall is taller.
+function hallExtraFor(p, lv){
+  return (lv && lv.maze && lv.maze.heightUp) ? lv.maze.heightUp : 0;
+}
+
+// Vertical layout of the whole schematic: base Y of every floor, its extra hall
+// height, and the total height. Floor layers, bottom to top:
+// [path-hint?] [floor?] walls(wh) [hall headroom] [roof?]
+// Level numbers always follow the way through the dungeon (level 1 = where you
+// enter, the last level = the finish). p.levelDir decides how they stack:
+// 'down' - level 1 is the TOP floor and the finish is at the bottom,
+// 'up'   - level 1 is at the bottom and the finish is on top.
+// floorOrder(n, dir)[P] = level index of the physical floor P (0 = lowest).
+function floorOrder(n, dir){
+  const order = [];
+  for(let P=0; P<n; P++) order.push(dir==='up' ? P : n-1-P);
+  return order;
+}
+
+// bases[] / extras[] are indexed by LEVEL (not by physical floor).
+function computeLevelLayout(p){
+  const n = levelsData.length || 1;
+  const roof = levelRoofExtra(p);
+  const order = floorOrder(n, n>1 ? p.levelDir : 'up');
+  const bases = new Array(n), extras = new Array(n);
+  let y = 0;
+  for(let P=0; P<n; P++){
+    const L = order[P];
+    const extra = hallExtraFor(p, levelsData[L]);
+    bases[L] = y; extras[L] = extra;
+    y += (p.pathLayer?1:0) + (p.addFloor?1:0) + p.wh + extra + (P<n-1 ? roof : 0);
+  }
+  return {bases, extras, order, topL: order[n-1], sizeY: y + (p.addCeil ? 1 : 0)};
+}
+
+function computeExportSize(p){
+  const n = levelsData.length || 1;
+  const base = levelsData.length ? levelsData[0].maze : maze;
+  const sizeX = base.gw * p.scale;
+  const sizeZ = base.gh * p.scale;
+  const sizeY = computeLevelLayout(p).sizeY;
+  return {sizeX, sizeY, sizeZ};
+}
+
+function updateStats(p){
+  const {sizeX, sizeY, sizeZ} = computeExportSize(p);
+  $('stat-size').textContent = `${sizeX} × ${sizeY} × ${sizeZ}`;
+
+  const n = levelsData.length || 1;
+  const topL = computeLevelLayout(p).topL;
+  let count = 0;
+  for(let L=0; L<n; L++){
+    const lv = levelsData[L] || {maze, solutionPath};
+    const g = lv.maze.grid;
+    let wallCells = 0, voidCells = 0;
+    for(let i=0;i<g.length;i++){
+      if(g[i]===0) wallCells++;
+      else if(g[i]===2) voidCells++;
+    }
+    const total = lv.maze.gw*lv.maze.gh;
+    const voidIsWall = (mazeType==='circle'||mazeType==='shape'||mazeType==='fractal'||mazeType==='multi');
+    const nonVoidCells = voidIsWall ? total : total - voidCells;
+    const solid = voidIsWall ? wallCells+voidCells : wallCells;
+    count += (solid - (lv.maze.secretVault ? lv.maze.secretVault.size : 0)) * p.scale * p.scale * p.wh;
+    if(p.addFloor) count += nonVoidCells * p.scale * p.scale;
+    if(p.addCeil && L===topL) count += nonVoidCells * p.scale * p.scale;
+    const bossInfo = lv.maze.boss;
+    const hallExtra = hallExtraFor(p, lv);
+    const hOffS = lv.maze.heightOff;
+    if(hallExtra>0 || hOffS){
+      // solid fill above every unit's own ceiling, up to the floor's full height
+      const totalH = p.wh + hallExtra, g2 = lv.maze.grid;
+      let fill = 0;
+      for(let i=0;i<g2.length;i++){
+        if(g2[i]===2 && !voidIsWall) continue;
+        const isWall = g2[i]!==1;
+        const openH = (isWall || !hOffS) ? p.wh : p.wh + hOffS[i];
+        if(totalH>openH) fill += totalH-openH;
+      }
+      count += fill * p.scale * p.scale;
+    }
+    if(p.bossOn && p.bossDais && bossInfo) count += (2*bossInfo.r+1)*(2*bossInfo.r+1) * p.scale * p.scale;
+    if(levelRoofExtra(p) && L!==topL){
+      // roof slab of this floor, minus the shaft cell left open
+      let roofCells = nonVoidCells;
+      if(lv.maze.exitp) roofCells -= 1;
+      count += roofCells * p.scale * p.scale;
+    }
+    if(p.pathLayer) count += lv.solutionPath.length * p.scale * p.scale;
+  }
+  $('stat-count').textContent = count.toLocaleString('uk-UA');
+
+  const over = sizeX>1024 || sizeY>1024 || sizeZ>1024;
+  $('warnbox').style.display = over ? 'block' : 'none';
+  $('btn-json').disabled = over;
+  document.querySelectorAll('.stat')[0].classList.toggle('warn', over);
+}
+
+// ---------- EXPORT: PNG ----------
+function downloadPNG(){
+  const {gw, gh} = maze;
+  const scalePx = 12;
+  const tmp = document.createElement('canvas');
+  tmp.width = gw*scalePx; tmp.height = gh*scalePx;
+  const ctx = tmp.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage($('canvas'), 0, 0, tmp.width, tmp.height);
+  const a = document.createElement('a');
+  a.href = tmp.toDataURL('image/png');
+  a.download = ($('filename').value.trim() || 'maze') + '.png';
+  a.click();
+}
+
+// ---------- EXPORT: Vintage Story WorldEdit schematic JSON ----------
+function packIndex(x,y,z){
+  // per wiki: least significant bits store x, then z, then y, 10 bits each
+  return x + z*1024 + y*1024*1024;
+}
+
+// ---------- Ascii85 encoder for VS BlockEntity binary trees ----------
+// Standard Ascii85 (no <~ ~> wrapper), 'z' shortcut for a zero 4-byte group.
+// Verified byte-for-byte against a real in-game exported chest schematic.
+function ascii85Encode(bytes){
+  const out = [];
+  let i = 0;
+  const n = bytes.length;
+  const encGroup = (b0,b1,b2,b3,take)=>{
+    const val = ((b0*16777216) + (b1*65536) + (b2*256) + b3) >>> 0;
+    const chars = new Array(5);
+    let v = val;
+    for(let k=4;k>=0;k--){ chars[k] = String.fromCharCode((v % 85) + 33); v = Math.floor(v/85); }
+    return chars.slice(0, take).join('');
+  };
+  while(i + 4 <= n){
+    const b0=bytes[i], b1=bytes[i+1], b2=bytes[i+2], b3=bytes[i+3];
+    if(b0===0 && b1===0 && b2===0 && b3===0){ out.push('z'); }
+    else { out.push(encGroup(b0,b1,b2,b3,5)); }
+    i += 4;
+  }
+  const rem = n - i;
+  if(rem > 0){
+    const buf = [0,0,0,0];
+    for(let k=0;k<rem;k++) buf[k] = bytes[i+k];
+    out.push(encGroup(buf[0],buf[1],buf[2],buf[3], rem+1));
+  }
+  return out.join('');
+}
+
+// ---------- VS BlockEntity binary attribute-tree writer ----------
+// Tag ids (reverse-engineered from a real exported chest schematic):
+//   1 = Int32 (4 bytes LE)   4 = Float32 (4 bytes LE)   5 = String (1-byte len + utf8)
+//   6 = nested TreeAttribute (raw child entries, no length/terminator of its own)
+//   7 = ItemStack: [isNull:u8][class:i32][localId:i32][qty:i32][attr-tree entries + 0x00 terminator]
+class VsTreeWriter{
+  constructor(){ this.bytes = []; }
+  u8(v){ this.bytes.push(v & 0xFF); }
+  i32(v){ v = v|0; this.bytes.push(v&0xFF, (v>>>8)&0xFF, (v>>>16)&0xFF, (v>>>24)&0xFF); }
+  str(s){ const u = new TextEncoder().encode(s); this.u8(u.length); for(const b of u) this.bytes.push(b); }
+  entryInt(key, val){ this.u8(1); this.str(key); this.i32(val); }
+  entryString(key, val){ this.u8(5); this.str(key); this.str(val); }
+  entryFloat(key, val){
+    this.u8(4); this.str(key);
+    const dv = new DataView(new ArrayBuffer(4)); dv.setFloat32(0, val, true);
+    for(let k=0;k<4;k++) this.bytes.push(dv.getUint8(k));
+  }
+  startCompound(key){ this.u8(6); this.str(key); }
+  endCompound(){ this.u8(0); } // closes the most recently started compound (or the whole top-level tree)
+  // Writes one filled inventory slot as a simple item stack (no extra attributes).
+  itemSlot(slotKey, localItemId, qty, cls){
+    this.u8(7); this.str(slotKey);
+    this.u8(0);        // isNull: false
+    this.i32(cls===0 ? 0 : 1);   // class: 0 = block (id from BlockCodes), 1 = item (id from ItemCodes)
+    this.i32(localItemId);
+    this.i32(qty);
+    this.u8(0);        // terminator: closes this item's (empty) attribute tree
+  }
+}
+
+// Builds the Ascii85-encoded BlockEntities value for a chest holding one or more
+// item stacks (one per array entry, filling slots "1","2","3",...).
+// IMPORTANT: every compound -- inventory, slots, AND the implicit top-level tree
+// itself -- must be closed with its own 0x00 terminator, verified against a real
+// in-game chest export (posx/posy/posz there matched the block's actual world
+// position exactly once this closing rule was applied).
+function buildChestEntityAscii85(blockCode, items){
+  const w = new VsTreeWriter();
+  w.entryInt('posx', 0);
+  w.entryInt('posy', 0);
+  w.entryInt('posz', 0);
+  w.entryString('blockCode', blockCode);
+  w.startCompound('inventory');
+    w.entryInt('qslots', 16);
+    w.startCompound('slots');
+      items.slice(0,16).forEach((it, i)=> w.itemSlot(String(i), it.localId, it.qty, it.cls));   // slots are 0-based in the game
+    w.endCompound(); // slots
+  w.endCompound();   // inventory
+  w.endCompound();   // top-level tree
+  return ascii85Encode(w.bytes);
+}
+
+// Block entity for the gate of a secret closet: only its rotation around Y is stored
+// (0 = plane along X, PI/2 = plane along Z). Everything else stays at the door defaults
+// (closed, handles not inverted), so a missing/unknown key just leaves the default rotation.
+function buildDoorEntityAscii85(blockCode, rotYRad){
+  const w = new VsTreeWriter();
+  w.entryInt('posx', 0);
+  w.entryInt('posy', 0);
+  w.entryInt('posz', 0);
+  w.entryString('blockCode', blockCode);
+  w.entryFloat('rotateYRad', rotYRad);
+  w.endCompound();   // top-level tree
+  return ascii85Encode(w.bytes);
+}
+
+function buildSchematic(p){
+  const S = p.scale;
+  const n = levelsData.length || 1;
+  const gw = levelsData[0].maze.gw, gh = levelsData[0].maze.gh;
+  const sizeX = gw*S, sizeZ = gh*S;
+  const layout = computeLevelLayout(p);
+  const roofExtra = levelRoofExtra(p);
+  const sizeY = layout.sizeY;
+  const voidIsWall = (mazeType==='circle' || mazeType==='shape' || mazeType==='fractal' || mazeType==='multi');
+
+  // --- wall material palette: primary + alternates, weighted by noise% ---
+  const primaryCode = $('mat-wall').value.trim() || "game:creativeblock-61";
+  const altCodes = $('mat-wall-alt').value.split(',')
+    .map(s=>s.trim()).filter(s=>s.length>0);
+
+  const blockCodes = {
+    "1": primaryCode,
+    "2": $('mat-floor').value.trim() || "game:creativeblock-45",
+    "3": $('mat-glow').value.trim() || "game:creativeglow-41",
+    "4": $('mat-ceil').value.trim() || "game:creativeblock-70",
+  };
+
+  const wallPalette = [{id:1, weight: Math.max(0, 100 - p.wallnoise)}];
+  if(altCodes.length){
+    const altWeightEach = p.wallnoise / altCodes.length;
+    altCodes.forEach((code, i)=>{
+      const id = 10+i;
+      blockCodes[String(id)] = code;
+      wallPalette.push({id, weight: altWeightEach});
+    });
+  }
+  const totalWeight = wallPalette.reduce((s,e)=>s+e.weight,0) || 1;
+
+  const secretGlobal = p.secretOn && levelsData.some(lv=> lv.maze.secrets && lv.maze.secrets.length>0);
+  const SECRET_ID = 8;
+  if(secretGlobal) blockCodes[String(SECRET_ID)] = ($('mat-secret') && $('mat-secret').value.trim()) || "game:cobbleskull-granite";
+
+  const torchOnGlobal = p.torchOn && levelsData.some(lv=> lv.torches.length>0);
+  if(torchOnGlobal) blockCodes["5"] = $('mat-torch').value.trim() || "game:creativeglow-50";
+  const LAMP_ID = 9;
+  const lampOnGlobal = p.lampOn && levelsData.some(lv=> lv.lamps && lv.lamps.length>0);
+  if(lampOnGlobal) blockCodes[String(LAMP_ID)] = $('mat-lamp').value.trim() || "game:creativeglow-32";
+  if(p.pathLayer)   blockCodes["6"] = $('mat-pathlayer').value.trim() || "game:creativeglow-33";
+
+  // secret-closet doors: a 2x3 gate instead of a wall (needs scale >= 2 and wall height >= 3)
+  const GATE_ID = 33;
+  const gateGlobal = p.secretGlass && p.scale>=2 && p.wh>=3 && levelsData.some(lv=> lv.maze.secretDoor && lv.maze.secretDoor.size);
+  const gateCode = ($('mat-gate') && $('mat-gate').value.trim()) || "game:door-2x3gate-veryaged";
+  if(gateGlobal) blockCodes[String(GATE_ID)] = gateCode;
+
+  // ladders filling the vertical shafts between floors (multi-level only)
+  const ladderOn = n>1 && p.linkMode==='ladder';
+  const LADDER_ID = 7;
+  if(ladderOn) blockCodes[String(LADDER_ID)] = ($('mat-ladder') && $('mat-ladder').value.trim()) || "game:ladder-wood-north";
+
+  const chestBlockId = 20;
+  let chestUsed = false;
+
+  // deterministic RNG for material noise, independent of the maze-layout RNG
+  const seedStr = $('seed').value.trim();
+  const seedNum = /^-?\d+$/.test(seedStr) ? (+seedStr|0) : seedFromString(seedStr);
+  const matRng = mulberry32((seedNum ^ 0x9E3779B9) | 0);
+
+  function pickWallId(){
+    if(wallPalette.length===1) return 1;
+    let r = matRng()*totalWeight;
+    for(const e of wallPalette){
+      if(r < e.weight) return e.id;
+      r -= e.weight;
+    }
+    return wallPalette[0].id;
+  }
+
+  const indices = [];
+  const blockIds = [];
+  const itemCodes = {};
+  const blockEntities = {};
+  const codeLocalIds = new Map(); // item code -> local ItemCodes id
+  let nextItemId = 1000;
+  // Paintings, logs, planks, stone... are BLOCKS in the game: in a chest they must be stored
+  // as block stacks with an id from BlockCodes, otherwise the import silently drops them.
+  const BLOCK_LOOT = /^game:(painting|log|logsection|debarkedlog|planks|rock|rockpolished|cobblestone|stonebricks|drystone|plaster|clayshingleblock|glass|lantern|torch|chest|barrel|ladder|candle|flowerpot)-/;
+  const lootBlockIds = new Map(); let nextLootBlockId = 2000;
+
+  for(let L=0; L<n; L++){
+    const lv = levelsData[L];
+    const {grid, entrance, exitp} = lv.maze;
+
+    // Y layout of this floor: [path-hint?] -> [floor?] -> walls(wh) -> [roof?].
+    // Without the roof the floor of the next storey doubles as this storey's
+    // ceiling (and its path-hint layer would show through); with it, every
+    // floor but the top one gets its own roof slab, pierced at the shaft cell.
+    // The top floor uses the ordinary ceiling option.
+    const base = layout.bases[L];
+    const extra = layout.extras[L];
+    let cur = base;
+    const pathLayerY = p.pathLayer ? cur++ : -1;
+    const floorY = p.addFloor ? cur++ : -1;
+    const wallBaseY = cur;
+    const isTopFloor = (L===layout.topL);
+    const ceilY = (isTopFloor && p.addCeil) ? wallBaseY+p.wh+extra : -1;
+    const roofY = (roofExtra && !isTopFloor) ? wallBaseY+p.wh+extra : -1;
+
+    // The shaft cells of this floor. The shaft between two stacked floors sits at the
+    // exit of whichever of the two levels comes first along the route, so its
+    // position doesn't depend on which way the dungeon leads.
+    const physP = layout.order.indexOf(L);
+    const aboveL = physP<n-1 ? layout.order[physP+1] : -1;
+    const belowL = physP>0   ? layout.order[physP-1] : -1;
+    const upCell   = aboveL>=0 ? levelsData[Math.min(L, aboveL)].maze.exitp : null;  // shaft to the floor above (through this roof)
+    const holeCell = belowL>=0 ? levelsData[Math.min(L, belowL)].maze.exitp : null;  // shaft from the floor below (through this floor's slab)
+    const isHole = (gx,gy)=> !!holeCell && gx===holeCell.x && gy===holeCell.y;
+    const isUp   = (gx,gy)=> !!upCell && gx===upCell.x && gy===upCell.y;
+
+    // lanterns of this floor
+    const torchVoxels = new Map();
+    if(torchOnGlobal && lv.torches.length){
+      const hy = Math.max(0, Math.min(p.wh-1, p.torchHeight));
+      for(const t of lv.torches){
+        let sx = Math.floor(S/2), sz = Math.floor(S/2);
+        if(t.dx===1) sx = 0; else if(t.dx===-1) sx = S-1;
+        if(t.dy===1) sz = 0; else if(t.dy===-1) sz = S-1;
+        torchVoxels.set(packIndex(t.wallGx*S+sx, wallBaseY+hy, t.wallGy*S+sz), 5);
+      }
+    }
+    if(lampOnGlobal && lv.lamps && lv.lamps.length){
+      const hy = Math.max(0, Math.min(p.wh-1, p.lampHeight));
+      for(const t of lv.lamps){
+        let sx = Math.floor(S/2), sz = Math.floor(S/2);
+        if(t.dx===1) sx = 0; else if(t.dx===-1) sx = S-1;
+        if(t.dy===1) sz = 0; else if(t.dy===-1) sz = S-1;
+        torchVoxels.set(packIndex(t.wallGx*S+sx, wallBaseY+hy, t.wallGy*S+sz), LAMP_ID);
+      }
+    }
+
+
+    const boss = lv.maze.boss;
+    const vaultSet = lv.maze.secretVault, doorSet = lv.maze.secretDoor;
+    const gateDir = new Map();   // door cell -> direction from the closet towards the corridor
+    if(gateGlobal && lv.maze.secrets) for(const sc of lv.maze.secrets) gateDir.set(sc.gy*gw+sc.gx, {dx: Math.sign(sc.gx-sc.x), dy: Math.sign(sc.gy-sc.y)});
+    const hOff = lv.maze.heightOff || null;
+    const isBossMark = (gx,gy)=> !!boss && Math.abs(gx-boss.bx)<=boss.r && Math.abs(gy-boss.by)<=boss.r;
+    const solutionSet = p.pathLayer ? new Set(lv.solutionPath) : null;
+    const isMarked = (gx,gy)=> p.markExits &&
+      ((gx===entrance.x && gy===entrance.y) || (gx===exitp.x && gy===exitp.y));
+
+    for(let gy=0; gy<gh; gy++){
+      for(let gx=0; gx<gw; gx++){
+        const cellVal = grid[gy*gw+gx];
+        const fillVoidAsWall = (cellVal===2 && voidIsWall);
+        if(cellVal===2 && !fillVoidAsWall) continue;
+        const isWallCell = cellVal===0 || fillVoidAsWall;
+        const hole = isHole(gx,gy);
+        const markGlow = isMarked(gx,gy) && !hole;
+        const onSolutionPath = p.pathLayer && solutionSet.has(gy*gw+gx) && !hole;
+
+        for(let sz=0; sz<S; sz++){
+          for(let sx=0; sx<S; sx++){
+            const bx = gx*S+sx;
+            const bz = gy*S+sz;
+
+            if(onSolutionPath && pathLayerY>=0){
+              indices.push(packIndex(bx, pathLayerY, bz));
+              blockIds.push(6);
+            }
+            if(p.addFloor && !hole){
+              indices.push(packIndex(bx, floorY, bz));
+              blockIds.push((markGlow || isBossMark(gx,gy)) ? 3 : 2);
+            }
+            const cellIdx = gy*gw+gx;
+            const isVault = !!vaultSet && vaultSet.has(cellIdx);   // sealed closet: hollow inside
+            const isDoor = !!doorSet && doorSet.has(cellIdx);         // its door: different wall material
+            if(isWallCell && !isVault){
+              const gd = (isDoor && gateGlobal) ? gateDir.get(cellIdx) : null;
+              for(let dy=0; dy<p.wh; dy++){
+                const py = wallBaseY+dy;
+                const packed = packIndex(bx, py, bz);
+                if(gd){
+                  // gate cell: one gate block (its anchor) in the slice next to the corridor,
+                  // the rest of the 2x3 opening stays empty; everything around it is sealed
+                  const alongX = gd.dx!==0;
+                  const wAcross = alongX ? sz : sx;                       // across the passage
+                  const tAlong  = alongX ? sx : sz;                       // along the passage
+                  const gateT   = (alongX ? gd.dx : gd.dy) > 0 ? S-1 : 0; // slice on the corridor side
+                  const gateW0  = Math.floor((S-2)/2);
+                  if(dy<3 && wAcross>=gateW0 && wAcross<gateW0+2){
+                    if(tAlong===gateT && wAcross===gateW0 && dy===0){
+                      indices.push(packed);
+                      blockIds.push(GATE_ID);
+                      blockEntities[String(packed)] = buildDoorEntityAscii85(gateCode.replace(/^game:/,''), alongX ? Math.PI/2 : 0);
+                    }
+                    continue;
+                  }
+                  indices.push(packed);
+                  blockIds.push(torchVoxels.has(packed) ? torchVoxels.get(packed) : SECRET_ID);
+                  continue;
+                }
+                indices.push(packed);
+                blockIds.push(torchVoxels.has(packed) ? torchVoxels.get(packed) : (isDoor ? SECRET_ID : pickWallId()));
+              }
+            }
+            // Solid fill above this unit's own ceiling, up to the full height of the floor:
+            // walls and closets stop being open at the normal height, low tunnels earlier,
+            // vaults and the boss hall later. The open shaft is never filled.
+            {
+              const totalH = p.wh + extra;
+              let openH = p.wh;
+              if(!isWallCell && hOff) openH = p.wh + hOff[cellIdx];
+              if(isUp(gx,gy)) openH = totalH;
+              for(let dy=openH; dy<totalH; dy++){
+                indices.push(packIndex(bx, wallBaseY+dy, bz));
+                blockIds.push(pickWallId());
+              }
+            }
+            // raised glowing dais for the boss
+            if(p.bossDais && !isWallCell && isBossMark(gx,gy) &&
+               !(gx===entrance.x && gy===entrance.y) && !(gx===exitp.x && gy===exitp.y)){
+              indices.push(packIndex(bx, wallBaseY, bz));
+              blockIds.push(3);
+            }
+            if(ceilY>=0){
+              indices.push(packIndex(bx, ceilY, bz));
+              blockIds.push(4);
+            }
+            // roof slab between storeys, left open above the shaft cell
+            if(roofY>=0 && !isUp(gx,gy)){
+              indices.push(packIndex(bx, roofY, bz));
+              blockIds.push(4);
+            }
+            // ladder column: from this floor's walking level up through the
+            // slab of the floor above, so the shaft is climbable end to end
+            if(ladderOn && isUp(gx,gy)){
+              const topY = layout.bases[aboveL] + (p.pathLayer?1:0) + (p.addFloor?1:0); // wallBaseY of the floor above
+              for(let py=wallBaseY; py<topY; py++){
+                indices.push(packIndex(bx, py, bz));
+                blockIds.push(LADDER_ID);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // loot chests of this floor
+    // (ordinary corridor chests are already absent from lv.chests when they're switched off;
+    //  boss and secret-room chests are independent of that switch)
+    if(lv.chests.length){
+      const sxC = Math.floor(S/2), szC = Math.floor(S/2);
+      for(const c of lv.chests){
+        if(holeCell && c.gx===holeCell.x && c.gy===holeCell.y) continue;
+        if(upCell && c.gx===upCell.x && c.gy===upCell.y) continue; // keep shafts clear
+        const resolved = c.items.map(it=>{
+          if(BLOCK_LOOT.test(it.code)){
+            if(!lootBlockIds.has(it.code)){ lootBlockIds.set(it.code, nextLootBlockId); blockCodes[String(nextLootBlockId)] = it.code; nextLootBlockId++; }
+            return {localId: lootBlockIds.get(it.code), qty: it.qty, cls: 0};
+          }
+          if(!codeLocalIds.has(it.code)){
+            codeLocalIds.set(it.code, nextItemId);
+            itemCodes[String(nextItemId)] = it.code;
+            nextItemId++;
+          }
+          return {localId: codeLocalIds.get(it.code), qty: it.qty, cls: 1};
+        });
+        if(!resolved.length) continue;
+        const packed = packIndex(c.gx*S+sxC, wallBaseY, c.gy*S+szC);
+        indices.push(packed);
+        blockIds.push(chestBlockId);
+        blockEntities[String(packed)] = buildChestEntityAscii85("chest-east", resolved);
+        chestUsed = true;
+      }
+    }
+  }
+
+  if(chestUsed) blockCodes[String(chestBlockId)] = "game:chest-east";
+
+  // NOTE: entity spawns are intentionally left disabled for now. The VS schematic
+  // importer is stricter than a plain JSON array and the current entity payload
+  // format is not yet validated against a real in-game import, so exporting
+  // entities here can trigger null-ref exceptions during /we imp.
+  const entities = [];
+
+  const schematic = {
+    GameVersion: "1.22.7",
+    SizeX: sizeX,
+    SizeY: sizeY,
+    SizeZ: sizeZ,
+    BlockCodes: blockCodes,
+    ItemCodes: itemCodes,
+    Indices: indices,
+    BlockIds: blockIds,
+    DecorIndices: [],
+    DecorIds: [],
+    BlockEntities: blockEntities,
+    Entities: entities
+  };
+  return schematic;
+}
+
+function downloadJSON(){
+  const p = readParams();
+  const {sizeX, sizeY, sizeZ} = computeExportSize(p);
+  if(sizeX>1024||sizeY>1024||sizeZ>1024) return;
+
+  const schematic = buildSchematic(p);
+  const blob = new Blob([JSON.stringify(schematic)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = ($('filename').value.trim() || 'maze') + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function copyCommands(){
+  const name = $('filename').value.trim() || 'maze';
+  const text =
+`/we 1
+/we 2
+/we imp ${name}`;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn = $('btn-copycmd');
+    const orig = btn.textContent;
+    btn.textContent = '✓ скопійовано';
+    setTimeout(()=>btn.textContent = orig, 1500);
+  });
+}
+
+
+// ---------- STYLE PRESETS (sets of block codes) ----------
+// Natural-stone codes follow the wiki naming (rock-*, rockpolished-*, cobblestone-*,
+// cobbleskull-*, drystone-*). If a code is missing in your game version, edit it
+// in "Коди блоків" - a wrong code only shows a placeholder block.
+const STYLE_PRESETS = [
+  {key:'classic', label:'◼ Класика', desc:'Стандартний набір: темна скеля з домішками мантії та черепного бруку.',
+   noise:35, m:{'mat-wall':'game:drock','mat-wall-alt':'game:mantle, game:cobbleskull-shale','mat-floor':'game:devastatedsoil-chiselable-0','mat-ceil':'game:drock','mat-glow':'game:creativeglow-41','mat-pathlayer':'game:creativeglow-33','mat-secret':'game:cobbleskull-granite'},
+   sw:{'mat-wall':'#6b6555','mat-wall-alt':'#8f8672','mat-floor':'#c7bd9e','mat-ceil':'#5a5346','mat-secret':'#b09a74'}},
+  {key:'ruins', label:'▚ Руїни', desc:'Гранітний брук і суха кладка — вигляд старих руїн. Двері до комор — полірований граніт.',
+   noise:45, m:{'mat-wall':'game:cobblestone-granite','mat-wall-alt':'game:cobbleskull-granite, game:drystone-granite, game:rock-granite','mat-floor':'game:drystone-granite','mat-ceil':'game:rock-granite','mat-glow':'game:creativeglow-41','mat-pathlayer':'game:creativeglow-33','mat-secret':'game:rockpolished-granite'},
+   sw:{'mat-wall':'#8a8078','mat-wall-alt':'#9d9488','mat-floor':'#7d756b','mat-ceil':'#75706a','mat-secret':'#b8b0a6'}},
+  {key:'cave', label:'◔ Печера', desc:'Необроблена андезитова та базальтова скеля з прожилками мантії.',
+   noise:40, m:{'mat-wall':'game:rock-andesite','mat-wall-alt':'game:rock-basalt, game:rock-peridotite, game:mantle','mat-floor':'game:rock-basalt','mat-ceil':'game:rock-andesite','mat-glow':'game:creativeglow-41','mat-pathlayer':'game:creativeglow-33','mat-secret':'game:rockpolished-andesite'},
+   sw:{'mat-wall':'#77797c','mat-wall-alt':'#4b5350','mat-floor':'#3b3b40','mat-ceil':'#6d6f72','mat-secret':'#a4a7ab'}},
+  {key:'temple', label:'✦ Храм', desc:'Полірований пісковик, вапнякова підлога; двері до комор — черепний брук.',
+   noise:25, m:{'mat-wall':'game:rockpolished-sandstone','mat-wall-alt':'game:cobblestone-sandstone, game:drystone-sandstone','mat-floor':'game:rockpolished-limestone','mat-ceil':'game:rockpolished-sandstone','mat-glow':'game:creativeglow-41','mat-pathlayer':'game:creativeglow-33','mat-secret':'game:cobbleskull-sandstone'},
+   sw:{'mat-wall':'#c9b083','mat-wall-alt':'#b59f74','mat-floor':'#cdc8b4','mat-ceil':'#c9b083','mat-secret':'#8f7b55'}},
+  {key:'ice', label:'❄ Лід', desc:'Полірована крейда, сланець і щільний лід у стінах, підлога з щільного льоду з холодним блакитним світлом на вході/виході.',
+   noise:25, m:{'mat-wall':'game:rockpolished-chalk','mat-wall-alt':'game:rockpolished-slate, game:cobblestone-chalk, game:packedglacierice','mat-floor':'game:packedglacierice','mat-ceil':'game:rockpolished-chalk','mat-glow':'game:creativeglow-33','mat-pathlayer':'game:creativeglow-33','mat-secret':'game:cobblestone-chalk'},
+   sw:{'mat-wall':'#e8e6de','mat-wall-alt':'#9aa0aa','mat-floor':'#a9d4ee','mat-ceil':'#e2e0d8','mat-secret':'#c4c2b8','mat-glow':'#5ec8ff','mat-pathlayer':'#5ec8ff'}},
+  {key:'hell', label:'♨ Пекло', desc:'Чорний базальт і перидотит, полірована підлога.',
+   noise:35, m:{'mat-wall':'game:rock-basalt','mat-wall-alt':'game:rock-peridotite, game:rockpolished-basalt, game:mantle','mat-floor':'game:rockpolished-basalt','mat-ceil':'game:rock-basalt','mat-glow':'game:creativeglow-41','mat-pathlayer':'game:creativeglow-33','mat-secret':'game:cobblestone-basalt'},
+   sw:{'mat-wall':'#3b3b40','mat-wall-alt':'#4d5a48','mat-floor':'#2f2f34','mat-ceil':'#35353a','mat-secret':'#6b5a4c'}},
+];
+const STYLE_FIELDS = ['mat-wall','mat-wall-alt','mat-floor','mat-ceil','mat-glow','mat-pathlayer','mat-secret'];
+
+function styleSwatch(id){
+  const el = $(id);
+  return el && el.parentElement ? el.parentElement.querySelector('.swatch') : null;
+}
+
+function applyStylePreset(key){
+  const st = STYLE_PRESETS.find(x=>x.key===key);
+  if(!st) return;
+  STYLE_FIELDS.forEach(id=>{ $(id).value = st.m[id]; });
+  $('wallnoise').value = st.noise;
+  Object.entries(Object.assign({'mat-glow':'#eddb7a','mat-pathlayer':'#5ec8ff'}, st.sw)).forEach(([id,c])=>{ const sw = styleSwatch(id); if(sw) sw.style.background = c; });
+  $('style-desc').textContent = st.desc;
+  refreshStyleHighlight();
+  regenerate();
+}
+
+// highlights the preset whose block codes match the fields exactly
+function refreshStyleHighlight(){
+  let active = null;
+  for(const st of STYLE_PRESETS){
+    if(STYLE_FIELDS.every(id=> $(id).value.trim()===st.m[id]) && +$('wallnoise').value===st.noise){ active = st; break; }
+  }
+  document.querySelectorAll('#style-buttons .typebtn').forEach(b=> b.classList.toggle('active', !!active && b.dataset.style===active.key));
+  if(active) $('style-desc').textContent = active.desc;
+}
+
+function renderStyleButtons(){
+  const box = $('style-buttons');
+  box.innerHTML = '';
+  STYLE_PRESETS.forEach(st=>{
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'typebtn'; b.dataset.style = st.key; b.textContent = st.label;
+    b.addEventListener('click', ()=> applyStylePreset(st.key));
+    box.appendChild(b);
+  });
+  refreshStyleHighlight();
+}
+
+// ---------- SAVED PRESETS + SHARING ----------
+// Every control is stored as a difference from its default value, so the code
+// stays short. Browser storage may be unavailable (private mode, sandboxed
+// preview) - then presets live in memory for the session and the share code
+// remains the way to carry a setup between sessions.
+let suspendRegen = false;
+const CFG_SKIP = new Set(['presetName','shareCode','presetList']);
+const PRESET_KEY = 'vsMazeGenPresets.v1';
+let memStore = {};
+let storageWarned = false;
+
+function cfgControls(){
+  const list = [];
+  document.querySelectorAll('input[id], select[id], textarea[id]').forEach(el=>{
+    if(!CFG_SKIP.has(el.id)) list.push({key: el.id, el, group:'i'});
+  });
+  document.querySelectorAll('.chest-enable').forEach(el=> list.push({key:'e:'+el.dataset.key, el, group:'c'}));
+  document.querySelectorAll('.chest-weight').forEach(el=> list.push({key:'w:'+el.dataset.key, el, group:'c'}));
+  document.querySelectorAll('.chest-code').forEach(el=> list.push({key:'c:'+el.dataset.key, el, group:'c'}));
+  return list;
+}
+
+function packMask(mask){
+  const bytes = new Uint8Array(Math.ceil(mask.length/8));
+  for(let i=0;i<mask.length;i++) if(mask[i]) bytes[i>>3] |= 1<<(i&7);
+  let bin = ''; bytes.forEach(b=> bin += String.fromCharCode(b));
+  return btoa(bin);
+}
+function unpackMask(b64, length){
+  const bin = atob(b64);
+  const mask = new Uint8Array(length);
+  for(let i=0;i<length;i++) mask[i] = ((bin.charCodeAt(i>>3) || 0) >> (i&7)) & 1;
+  return mask;
+}
+
+function collectConfig(){
+  const cfg = {v:1, i:{}, c:{}, s:{}};
+  cfgControls().forEach(({key, el, group})=>{
+    const isChk = el.type==='checkbox';
+    const val = isChk ? el.checked : el.value;
+    const def = isChk ? el.defaultChecked : el.defaultValue;
+    if(val !== def) cfg[group][key] = val;
+  });
+  cfg.s = {
+    mazeType, shapeKind, trackMode, linkMode, levelDir, fractalKind,
+    lootTier: lootTierLevel,
+    bossShape,
+    bossLevels: bossLevelTouched ? [...bossLevelSel] : null,
+  };
+  if(shapeKind==='custom' && customMask) cfg.m = {cols:customCols, rows:customRows, bits:packMask(customMask)};
+  if(LSG) cfg.l = LSG.export();          // набори луту й те, яка скриня який бере
+  return cfg;
+}
+
+function encodeConfig(cfg){
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(cfg))));
+  return b64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function decodeConfig(code){
+  let b64 = code.replace(/-/g,'+').replace(/_/g,'/');
+  while(b64.length % 4) b64 += '=';
+  const cfg = JSON.parse(decodeURIComponent(escape(atob(b64))));
+  if(!cfg || typeof cfg!=='object' || !cfg.s || typeof cfg.s!=='object') throw new Error('bad config');
+  return cfg;
+}
+
+function applyConfig(cfg){
+  const pick = (v, allowed, dflt)=> allowed.includes(v) ? v : dflt;
+  suspendRegen = true;
+  try{
+    // 1) everything back to defaults, 2) then the stored differences on top
+    const controls = cfgControls();
+    const byKey = new Map(controls.map(c=>[c.key, c]));
+    controls.forEach(({el})=>{
+      if(el.type==='checkbox') el.checked = el.defaultChecked; else el.value = el.defaultValue;
+    });
+    ['i','c'].forEach(g=>{
+      const src = cfg[g] || {};
+      Object.keys(src).forEach(key=>{
+        const c = byKey.get(key);
+        if(!c || c.group!==g) return;
+        if(c.el.type==='checkbox') c.el.checked = !!src[key]; else c.el.value = String(src[key]);
+      });
+    });
+
+    const st = cfg.s || {};
+    bossLevelTouched = Array.isArray(st.bossLevels);
+    bossLevelSel = new Set(bossLevelTouched ? st.bossLevels.map(Number).filter(Number.isInteger) : []);
+    setLootTierLevel(Number(st.lootTier) || 3);
+    if(LSG && cfg.l) LSG.import(cfg.l);
+    if(cfg.m && cfg.m.cols>0 && cfg.m.rows>0 && cfg.m.cols*cfg.m.rows<=10000){
+      customCols = cfg.m.cols; customRows = cfg.m.rows;
+      customMask = unpackMask(cfg.m.bits || '', customCols*customRows);
+    } else {
+      customMask = null; customCols = 0; customRows = 0;
+    }
+    setMazeType(pick(st.mazeType, ['rect','circle','shape','multi','fractal'], 'rect'));
+    setShapeKind(pick(st.shapeKind, ['rect','ring','polygon','star','cross','heart','lattice','custom'], 'ring'));
+    setTrackMode(pick(st.trackMode, ['filled','outline'], 'filled'));
+    setLinkMode(pick(st.linkMode, ['ladder','hole'], 'ladder'));
+    setLevelDir(pick(st.levelDir, ['down','up'], 'down'));
+    setFractalKind(pick(st.fractalKind, FRACTAL_KINDS, 'carpet'));
+    setBossShape(pick(st.bossShape, ['square','round'], 'square'));
+  } finally {
+    suspendRegen = false;
+  }
+  refreshStyleHighlight();
+  regenerate();
+}
+
+function readStore(){
+  try{
+    const raw = localStorage.getItem(PRESET_KEY);
+    const obj = raw ? JSON.parse(raw) : {};
+    return (obj && typeof obj==='object') ? obj : {};
+  }catch(e){ return memStore; }
+}
+function writeStore(obj){
+  memStore = obj;
+  try{ localStorage.setItem(PRESET_KEY, JSON.stringify(obj)); return true; }
+  catch(e){ return false; }
+}
+
+function presetStatus(msg, bad){
+  const el = $('presetStatus');
+  el.textContent = msg;
+  el.style.color = bad ? 'var(--ember)' : 'var(--parchment-dim)';
+}
+
+function renderPresetList(selectName){
+  const store = readStore();
+  const names = Object.keys(store).sort((a,b)=> (store[b].t||0)-(store[a].t||0));
+  const sel = $('presetList');
+  sel.innerHTML = '';
+  names.forEach(n=>{
+    const o = document.createElement('option');
+    o.value = n; o.textContent = n;
+    sel.appendChild(o);
+  });
+  if(selectName && names.includes(selectName)) sel.value = selectName;
+  $('presetCount').textContent = names.length ? String(names.length) : '';
+}
+
+function savePreset(){
+  let name = $('presetName').value.trim();
+  const store = readStore();
+  if(!name){
+    let k = Object.keys(store).length+1;
+    while(store['Пресет '+k]) k++;
+    name = 'Пресет '+k;
+  }
+  store[name] = {t: Date.now(), cfg: collectConfig()};
+  const ok = writeStore(store);
+  renderPresetList(name);
+  $('presetName').value = '';
+  if(ok) presetStatus('✓ Збережено «'+name+'» у браузері.');
+  else presetStatus('Пресет «'+name+'» збережено лише до закриття сторінки — браузер не дає зберігати дані тут. Скопіюй код, щоб не втратити налаштування.', true);
+}
+
+function loadPreset(){
+  const name = $('presetList').value;
+  const store = readStore();
+  if(!name || !store[name]){ presetStatus('Обери пресет у списку.', true); return; }
+  applyConfig(store[name].cfg);
+  presetStatus('✓ Завантажено «'+name+'».');
+}
+
+function deletePreset(){
+  const name = $('presetList').value;
+  const store = readStore();
+  if(!name || !store[name]){ presetStatus('Обери пресет у списку.', true); return; }
+  delete store[name];
+  writeStore(store);
+  renderPresetList();
+  presetStatus('Видалено «'+name+'».');
+}
+
+function copyText(text, okMsg){
+  const done = ()=> presetStatus(okMsg);
+  const fallback = ()=>{
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    if(ok) done();
+    else { $('shareCode').value = text; presetStatus('Не вдалося скопіювати автоматично — код лежить у полі нижче, скопіюй його вручну.', true); }
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else fallback();
+}
+
+function shareLink(){
+  const code = encodeConfig(collectConfig());
+  const base = location.href.split('#')[0];
+  copyText(base+'#cfg='+code, '✓ Посилання скопійовано. Воно відкриває цю сторінку з тим самим лабіринтом (якщо файл лежить в іншому місці — скористайся кодом).');
+}
+function shareCodeCopy(){
+  copyText(encodeConfig(collectConfig()), '✓ Код скопійовано — встав його в поле «застосувати» на іншому комп\'ютері.');
+}
+function shareApply(){
+  const t = $('shareCode').value.trim();
+  if(!t){ presetStatus('Встав код або посилання в поле.', true); return; }
+  const m = /cfg=([A-Za-z0-9_\-]+)/.exec(t);
+  const code = m ? m[1] : t.replace(/\s+/g,'');
+  try{
+    applyConfig(decodeConfig(code));
+    presetStatus('✓ Налаштування застосовано.');
+  }catch(e){
+    presetStatus('Не вдалося прочитати код — перевір, чи він скопійований повністю.', true);
+  }
+}
+function loadFromHash(){
+  try{
+    const m = /[#&]cfg=([A-Za-z0-9_\-]+)/.exec(location.hash || '');
+    if(!m) return false;
+    applyConfig(decodeConfig(m[1]));
+    return true;
+  }catch(e){ return false; }
+}
+
+// ---------- WIRE UP ----------
+['cols','rows','rings','ringpx','loop','scale','wh','addFloor','pathLayer','addCeil','markExits','seed','wallnoise','torchOn','torchChance','torchHeight','lampOn','lampChance','lampHeight','secretGlass','chestOn','chestChance','lootAmount','lootByFloor',
+ 'scols','srows','shapeRingInner','shapeCorners','shapeStarPoints','shapeStarInner','shapeCrossBar','trackWidth',
+ 'levels','fdepth','multiSameShape','multiRotate','levelRoof','bossOn','bossSize','bossChest','bossPillars','bossDais','bossTall','secretOn','secretCount','heightOn','tunnelChance','tunnelDrop','vaultChance','vaultRise'].forEach(id=>{
+  $(id).addEventListener('input', regenerate);
+});
+$('type-rect').addEventListener('click', ()=> setMazeType('rect'));
+$('type-circle').addEventListener('click', ()=> setMazeType('circle'));
+$('type-shape').addEventListener('click', ()=> setMazeType('shape'));
+$('type-multi').addEventListener('click', ()=> setMazeType('multi'));
+$('type-fractal').addEventListener('click', ()=> setMazeType('fractal'));
+document.querySelectorAll('[data-fkind]').forEach(b=> b.addEventListener('click', ()=> setFractalKind(b.dataset.fkind)));
+['rect','ring','polygon','star','cross','heart','lattice','custom'].forEach(k=>{
+  $('shape-'+k).addEventListener('click', ()=> setShapeKind(k));
+});
+$('dir-down').addEventListener('click', ()=> setLevelDir('down'));
+$('dir-up').addEventListener('click', ()=> setLevelDir('up'));
+$('link-ladder').addEventListener('click', ()=> setLinkMode('ladder'));
+$('link-hole').addEventListener('click', ()=> setLinkMode('hole'));
+$('boss-shape-square').addEventListener('click', ()=> setBossShape('square'));
+$('boss-shape-round').addEventListener('click', ()=> setBossShape('round'));
+$('track-filled').addEventListener('click', ()=> setTrackMode('filled'));
+$('track-outline').addEventListener('click', ()=> setTrackMode('outline'));
+['1','2','3'].forEach(tier => {
+  $('loot-tier-' + tier).addEventListener('click', ()=> {
+    setLootTierLevel(Number(tier));
+    regenerate();
+  });
+});
+$('mask-clear').addEventListener('click', ()=>{
+  customMask.fill(0);
+  drawMaskCanvas();
+  regenerate();
+});
+$('mask-fill').addEventListener('click', ()=>{
+  customMask.fill(1);
+  drawMaskCanvas();
+  regenerate();
+});
+(function(){
+  const canvas = $('maskCanvas');
+  let painting = false;
+  canvas.addEventListener('contextmenu', e=> e.preventDefault());
+  canvas.addEventListener('mousedown', e=>{
+    painting = true;
+    paintCellAt(e, e.button===2 ? 0 : 1);
+  });
+  canvas.addEventListener('mousemove', e=>{
+    if(!painting) return;
+    paintCellAt(e, e.buttons===2 ? 0 : 1);
+  });
+  window.addEventListener('mouseup', ()=>{
+    if(painting){ painting=false; regenerate(); }
+  });
+})();
+$('reseed').addEventListener('click', ()=>{
+  $('seed').value = Math.floor(Math.random()*1000000);
+  regenerate();
+});
+$('btn-regen').addEventListener('click', ()=>{
+  $('seed').value = Math.floor(Math.random()*1000000);
+  regenerate();
+});
+$('btn-png').addEventListener('click', downloadPNG);
+$('btn-json').addEventListener('click', downloadJSON);
+$('btn-copycmd').addEventListener('click', copyCommands);
+['mat-wall','mat-wall-alt','mat-floor','mat-glow','mat-pathlayer','mat-ceil','mat-torch','mat-lamp','mat-ladder','mat-secret','filename'].forEach(id=>{
+  $(id).addEventListener('input', ()=>{ const p=readParams(); updateStats(p); });
+});
+
+$('preset-save').addEventListener('click', savePreset);
+$('preset-load').addEventListener('click', loadPreset);
+$('preset-del').addEventListener('click', deletePreset);
+$('presetList').addEventListener('dblclick', loadPreset);
+$('share-link').addEventListener('click', shareLink);
+$('share-code').addEventListener('click', shareCodeCopy);
+$('share-apply').addEventListener('click', shareApply);
+$('preset-reset').addEventListener('click', ()=>{ applyConfig({i:{}, c:{}, s:{}}); presetStatus('Усі налаштування скинуто до типових.'); });
+window.addEventListener('hashchange', loadFromHash);
+STYLE_FIELDS.concat(['wallnoise']).forEach(id=> $(id).addEventListener('input', refreshStyleHighlight));
+
+// ---------- TABS ----------
+(function(){
+  const tabs = Array.from(document.querySelectorAll('.tabs [role=tab]'));
+  function select(tab, focus){
+    tabs.forEach(t=>{
+      const on = t===tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if(focus) tab.focus();
+    try{ localStorage.setItem('vsMazeGenTab', tab.id); }catch(e){}
+  }
+  tabs.forEach((t,i)=>{
+    t.addEventListener('click', ()=> select(t));
+    t.addEventListener('keydown', e=>{
+      let j = null;
+      if(e.key==='ArrowRight') j = (i+1)%tabs.length;
+      else if(e.key==='ArrowLeft') j = (i-1+tabs.length)%tabs.length;
+      else if(e.key==='Home') j = 0;
+      else if(e.key==='End') j = tabs.length-1;
+      if(j!==null){ e.preventDefault(); select(tabs[j], true); }
+    });
+  });
+  let saved = null;
+  try{ saved = localStorage.getItem('vsMazeGenTab'); }catch(e){}
+  const start = tabs.find(t=> t.id===saved);
+  if(start) select(start);
+})();
+
+// ---------- ZOOM & PAN WIRING ----------
+(function(){
+  const map = $('map');
+  const rel = e=>{ const r = map.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+  $('zoom-in').addEventListener('click', ()=> zoomStep(1));
+  $('zoom-out').addEventListener('click', ()=> zoomStep(-1));
+  $('zoom-fit').addEventListener('click', ()=>{ zoomFit = true; applyZoom(); });
+  map.addEventListener('wheel', e=>{
+    e.preventDefault();
+    const [cx,cy] = rel(e);
+    zoomStep(e.deltaY<0 ? 1 : -1, cx, cy);
+  }, {passive:false});
+  let drag = null;
+  map.addEventListener('pointerdown', e=>{
+    if(e.button!==0) return;
+    drag = {x:e.clientX, y:e.clientY, sl:map.scrollLeft, st:map.scrollTop};
+    map.setPointerCapture(e.pointerId);
+    map.classList.add('dragging');
+  });
+  map.addEventListener('pointermove', e=>{
+    if(!drag) return;
+    map.scrollLeft = drag.sl - (e.clientX-drag.x);
+    map.scrollTop = drag.st - (e.clientY-drag.y);
+  });
+  const end = ()=>{ drag = null; map.classList.remove('dragging'); };
+  map.addEventListener('pointerup', end);
+  map.addEventListener('pointercancel', end);
+  map.addEventListener('keydown', e=>{
+    if(e.key==='+' || e.key==='='){ e.preventDefault(); zoomStep(1); }
+    else if(e.key==='-'){ e.preventDefault(); zoomStep(-1); }
+    else if(e.key==='0'){ e.preventDefault(); zoomFit = true; applyZoom(); }
+  });
+  if(window.ResizeObserver) new ResizeObserver(()=>{ if(zoomFit) applyZoom(); }).observe(map);
+  else window.addEventListener('resize', ()=>{ if(zoomFit) applyZoom(); });
+})();
+
+renderChestTypes();
+setLootTierLevel(lootTierLevel);
+// набори луту замість одного спільного набору (коли модуль доступний — у Майстерні)
+if(window.LootSets){
+  document.querySelectorAll('[data-old-loot]').forEach(el=> el.hidden = true);
+  $('lootSets').hidden = false;
+  LSG = LootSets.create({mount:$('lootSets'), storageKey:'vsMazeGenLootSets.v1', onChange:()=> regenerate(), kinds:[
+    {key:'corridor', label:'Скрині в коридорах', def:'common'},
+    {key:'boss', label:'Кімната боса', def:'rich'},
+    {key:'secret', label:'Таємні комори', def:'rich'},
+  ]});
+}
+renderStyleButtons();
+renderPresetList();
+if(!loadFromHash()) regenerate();
+</script>
+</body>
+</html>

@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Архітектурні лабіринти</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@600;700;800&family=Alegreya+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --desk:#201a14; --leather:#2a221a; --leather-2:#342a20; --well:#17120d;
+  --seam:#4b3e30; --seam-soft:#3a3026;
+  --ink:#f0e5cc; --ink-dim:#b8a98d; --ink-faint:#8a7c64;
+  --brass:#d4a657; --brass-deep:#9c7535; --brass-wash:rgba(212,166,87,.14);
+  --rust:#d0623a; --ok:#7fa88f; --paper:#e7d9b9; --paper-edge:#cdbb93; --paper-ink:#5a4329;
+  --radius:6px;
+  --font-ui:'Alegreya Sans','Segoe UI',sans-serif;
+  --font-head:'Alegreya',Georgia,serif;
+  --font-code:'JetBrains Mono',Consolas,monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--desk);color:var(--ink);font:15px/1.45 var(--font-ui);padding:16px 18px;overflow-x:hidden;}
+h1,h2{font-family:var(--font-head);margin:0;font-weight:700;}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px;}
+
+.layout{display:grid;grid-template-columns:minmax(330px,390px) minmax(0,1fr);gap:18px;align-items:start;}
+.side{min-width:0;}
+.stage{position:sticky;top:16px;height:calc(100vh - 32px);display:flex;flex-direction:column;gap:10px;min-width:0;}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr);}
+  .stage{position:static;height:auto;order:-1;}
+  .views{grid-template-columns:minmax(0,1fr) !important;}
+  .view{min-height:320px;}
+}
+.top{margin:0 2px 14px;}
+.top h1{font-size:25px;font-weight:800;line-height:1.1;}
+.top p{margin:6px 0 0;font-size:14.5px;color:var(--ink-dim);}
+
+.card{background:var(--leather);border:1px solid var(--seam);border-radius:var(--radius);}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;background:var(--leather-2);border-bottom:1px solid var(--seam);border-radius:var(--radius) var(--radius) 0 0;}
+.tab{font:500 14px/1.2 var(--font-ui);color:var(--ink-dim);background:transparent;border:1px solid transparent;border-radius:4px;padding:9px 4px;cursor:pointer;}
+.tab:hover{color:var(--ink);background:rgba(240,229,204,.05);}
+.tab[aria-selected="true"]{color:var(--ink);background:var(--brass-wash);border-color:var(--brass-deep);}
+.tabpanel{padding:16px 16px 18px;}
+.tabpanel[hidden]{display:none;}
+.group + .group{margin-top:20px;padding-top:16px;border-top:1px solid var(--seam-soft);}
+.group > h2{font-size:16.5px;margin-bottom:10px;}
+.group > h2 .sub{display:block;font:400 13px var(--font-ui);color:var(--ink-dim);margin-top:2px;}
+.field{margin-bottom:13px;}
+.field:last-child{margin-bottom:0;}
+.field > label{display:block;font-size:14px;color:var(--ink-dim);margin-bottom:5px;}
+.field label b{color:var(--ink);font-variant-numeric:tabular-nums;}
+[hidden]{display:none !important;}
+input[type=range]{width:100%;accent-color:var(--brass);cursor:pointer;margin:2px 0;}
+input[type=text],input[type=number],select{
+  width:100%;background:var(--well);border:1px solid var(--seam);border-radius:4px;color:var(--ink);
+  font:14px/1.3 var(--font-ui);padding:7px 9px;
+}
+select option{background:var(--well);color:var(--ink);}
+input[type=text]:focus,input[type=number]:focus,select:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 2px var(--brass-wash);}
+.code{font-family:var(--font-code) !important;font-size:12.5px !important;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.chk{display:flex;align-items:flex-start;gap:10px;font-size:14px;margin:0 -8px 3px;padding:5px 8px;border-radius:4px;}
+.chk:hover{background:rgba(240,229,204,.04);}
+.chk input{accent-color:var(--brass);width:16px;height:16px;margin:2px 0 0;flex-shrink:0;cursor:pointer;}
+.chk label{cursor:pointer;flex:1;}
+.hint{font-size:13px;color:var(--ink-faint);margin:6px 0 10px;}
+.hint:last-child{margin-bottom:0;}
+
+button{font:500 14px/1.2 var(--font-ui);border:1px solid var(--seam);border-radius:4px;background:var(--leather-2);color:var(--ink);padding:9px 12px;cursor:pointer;transition:background-color .12s,border-color .12s;}
+button:hover{border-color:#76624a;background:#3d3226;}
+button.primary{background:var(--brass);border-color:var(--brass);color:#22190e;font-weight:700;}
+button.primary:hover{background:#e2b867;border-color:#e2b867;}
+button:disabled{opacity:.45;cursor:not-allowed;}
+.pick{font:500 13.5px/1.25 var(--font-ui);background:var(--well);color:var(--ink-dim);padding:8px 4px;}
+.pick[aria-pressed="true"]{background:var(--brass-wash);border-color:var(--brass);color:var(--ink);}
+
+.styles{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.style{text-align:left;padding:10px 11px;background:var(--well);border-radius:5px;}
+.style b{display:block;font-family:var(--font-head);font-size:16px;margin-bottom:2px;}
+.style span{display:block;font-size:12.5px;color:var(--ink-faint);line-height:1.3;}
+.style[aria-pressed="true"]{border-color:var(--brass);background:var(--brass-wash);}
+.style[aria-pressed="true"] span{color:var(--ink-dim);}
+
+.mat{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;align-items:center;margin-bottom:11px;}
+.mat > label{grid-column:2;font-size:13.5px;color:var(--ink-dim);}
+.mat .sw{grid-row:1 / span 2;width:44px;height:44px;padding:0;border-radius:4px;background:#3a3026 center/cover no-repeat;image-rendering:pixelated;box-shadow:inset 0 0 0 1px rgba(0,0,0,.45);}
+.mat .sw:hover{box-shadow:inset 0 0 0 1px rgba(0,0,0,.45),0 0 0 2px var(--brass);}
+.mat input{grid-column:2;}
+.mat .nm{grid-column:2;font-size:12.5px;color:var(--ink-faint);margin-top:-2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+#maskCanvas{width:100%;max-width:300px;display:block;margin:0 auto 10px;border:1px solid var(--seam);border-radius:3px;cursor:crosshair;image-rendering:pixelated;touch-action:none;}
+
+.loot{margin-bottom:10px;}
+.loot .lr{display:flex;align-items:center;gap:8px;}
+.loot .lr label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-size:14px;cursor:pointer;}
+.loot .lr input[type=checkbox]{accent-color:var(--brass);width:16px;height:16px;margin:0;}
+.loot .lr input[type=number]{width:62px;flex-shrink:0;padding:5px 6px;}
+.loot input[type=text]{margin-top:5px;}
+
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.bar .spacer{flex:1;}
+.seg{display:flex;border:1px solid var(--seam);border-radius:4px;overflow:hidden;}
+.seg button{border:0;border-radius:0;background:var(--leather-2);padding:8px 11px;font-size:13.5px;color:var(--ink-dim);}
+.seg button + button{border-left:1px solid var(--seam);}
+.seg button[aria-pressed="true"]{background:var(--brass-wash);color:var(--ink);}
+.views{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);grid-auto-rows:minmax(0,1fr);gap:10px;}
+.view{position:relative;min-height:0;border-radius:var(--radius);overflow:hidden;}
+.view .cap{position:absolute;left:10px;top:8px;font-size:13px;pointer-events:none;}
+#mapWrap{background:var(--paper);box-shadow:inset 0 0 0 1px var(--paper-edge),inset 0 0 50px rgba(90,67,41,.2);}
+#mapWrap .cap{color:var(--paper-ink);}
+#map{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;}
+.levels{position:absolute;right:8px;top:6px;display:flex;gap:4px;align-items:center;font-size:13px;color:var(--paper-ink);}
+.levels button{padding:4px 9px;font-size:13px;background:rgba(255,255,255,.35);color:var(--paper-ink);border-color:var(--paper-edge);}
+.levels button[aria-pressed="true"]{background:var(--paper-ink);color:var(--paper);border-color:var(--paper-ink);}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;}
+#glWrap{background:#2a221a;border:1px solid var(--seam);}
+#glWrap .cap{color:var(--ink-dim);}
+.glbar{position:absolute;right:8px;top:6px;display:flex;gap:6px;align-items:center;}
+.glbar .seg button{padding:6px 9px;font-size:13px;}
+.clip{position:absolute;left:10px;right:10px;bottom:8px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-dim);}
+.clip input{flex:1;}
+.busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(32,26,20,.55);color:var(--ink);font-size:15px;}
+.texnote{position:absolute;left:10px;bottom:40px;font-size:12.5px;color:var(--ink-faint);max-width:70%;}
+.texnote a{color:var(--brass);cursor:pointer;text-decoration:underline;}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--seam);border-radius:var(--radius);background:var(--leather);}
+.stat{padding:8px 12px;min-width:0;}
+.stat + .stat{border-left:1px solid var(--seam-soft);}
+.stat .k{font-size:12.5px;color:var(--ink-dim);}
+.stat .v{font:700 16px var(--font-head);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat.warn .v{color:var(--rust);}
+.stat.good .v{color:var(--ok);}
+.exportbar{display:grid;grid-template-columns:minmax(120px,1fr) auto;gap:8px;align-items:center;padding:10px;border:1px solid var(--seam);border-radius:var(--radius);background:var(--leather);}
+.exportbar .fname{display:flex;align-items:center;gap:8px;min-width:0;}
+.exportbar .fname label{font-size:13.5px;color:var(--ink-dim);}
+.msg{font-size:13.5px;color:var(--ink-dim);min-height:1.2em;}
+.msg.bad{color:#f0a487;}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <header class="top">
+      <h1>Архітектурні лабіринти</h1>
+      <p>Лабіринт з арками, колонами й склепіннями з чизлінгу та скринями з лутом — схематикою World Edit для Vintage Story 1.22.</p>
+    </header>
+    <div class="card">
+      <div class="tabs" role="tablist" aria-label="Розділи налаштувань">
+        <button type="button" class="tab" role="tab" id="tab-style" aria-controls="tp-style" aria-selected="true">Стиль</button>
+        <button type="button" class="tab" role="tab" id="tab-maze" aria-controls="tp-maze" aria-selected="false" tabindex="-1">Форма</button>
+        <button type="button" class="tab" role="tab" id="tab-detail" aria-controls="tp-detail" aria-selected="false" tabindex="-1">Деталі</button>
+        <button type="button" class="tab" role="tab" id="tab-loot" aria-controls="tp-loot" aria-selected="false" tabindex="-1">Скрині</button>
+        <button type="button" class="tab" role="tab" id="tab-mat" aria-controls="tp-mat" aria-selected="false" tabindex="-1">Матеріали</button>
+        <button type="button" class="tab" role="tab" id="tab-size" aria-controls="tp-size" aria-selected="false" tabindex="-1">Розміри</button>
+      </div>
+
+      <!-- ===== Стиль ===== -->
+      <section class="tabpanel" role="tabpanel" id="tp-style" aria-labelledby="tab-style">
+        <div class="group">
+          <div class="styles" id="styles"></div>
+          <p class="hint" style="margin-top:12px">Стиль задає арки, склепіння, колони, прикраси й набір матеріалів. Усе можна змінити на інших вкладках.</p>
+        </div>
+      </section>
+
+      <!-- ===== Форма ===== -->
+      <section class="tabpanel" role="tabpanel" id="tp-maze" aria-labelledby="tab-maze" hidden>
+        <div class="group">
+          <div class="field">
+            <label>Форма лабіринту</label>
+            <div class="row3" id="shapes"></div>
+          </div>
+          <div data-not="polar">
+            <div class="field"><label for="cols">Ширина <b id="v-cols"></b> клітинок</label><input type="range" id="cols" min="3" max="30" value="7"></div>
+            <div class="field"><label for="rows">Довжина <b id="v-rows"></b> клітинок</label><input type="range" id="rows" min="3" max="30" value="6"></div>
+          </div>
+          <div data-only="polar"><div class="field"><label for="rings">Кілець <b id="v-rings"></b></label><input type="range" id="rings" min="2" max="10" value="4"></div></div>
+          <div data-only="ring star"><div class="field"><label for="inner">Внутрішній отвір / гострота <b id="v-inner"></b>%</label><input type="range" id="inner" min="10" max="80" value="40"></div></div>
+          <div data-only="polygon"><div class="field"><label for="corners">Кутів <b id="v-corners"></b></label><input type="range" id="corners" min="3" max="12" value="6"></div></div>
+          <div data-only="star"><div class="field"><label for="points">Променів <b id="v-points"></b></label><input type="range" id="points" min="3" max="10" value="5"></div></div>
+          <div data-only="cross"><div class="field"><label for="bar">Товщина хреста <b id="v-bar"></b>%</label><input type="range" id="bar" min="15" max="60" value="30"></div></div>
+          <div data-only="custom">
+            <p class="hint" style="margin-top:0">Малюй форму: ліва кнопка миші додає клітинку, права — стирає.</p>
+            <canvas id="maskCanvas"></canvas>
+            <div class="row2" style="margin-bottom:13px"><button type="button" id="mask-clear">Очистити</button><button type="button" id="mask-fill">Заповнити все</button></div>
+          </div>
+        </div>
+        <div class="group">
+          <div data-not="polar"><div class="field"><label for="levels">Поверхів <b id="v-levels"></b></label><input type="range" id="levels" min="1" max="5" value="1"></div>
+            <p class="hint">Поверхи з'єднані шахтами з драбиною: з кожного поверху треба дійти до шахти нагору, вихід — на верхньому.</p></div>
+          <div class="field" data-not="polar"><label for="algo">Алгоритм генерації</label>
+            <select id="algo">
+              <option value="backtracker">Довгі звивисті коридори (пошук у глибину)</option>
+              <option value="prim">Багато розгалужень і коротких тупиків (Прима) — найзаплутаніший</option>
+              <option value="kruskal">Рівномірний, без вираженого напрямку (Крускала)</option>
+              <option value="mixed">Змішаний (дерево, що росте)</option>
+            </select></div>
+          <div class="field"><label for="loops">Петлі (додаткові проходи) <b id="v-loops"></b>%</label><input type="range" id="loops" min="0" max="40" value="10"></div>
+          <div class="field">
+            <label for="seed">Сід</label>
+            <div class="row2"><input type="text" id="seed" value="2026" class="code" spellcheck="false" autocomplete="off"><button type="button" id="reseed">🎲 Новий сід</button></div>
+          </div>
+          <p class="hint" data-only="polar">Вхід — у зовнішньому кільці, мета — кругла зала в центрі під куполом.</p>
+        </div>
+      </section>
+
+      <!-- ===== Деталі ===== -->
+      <section class="tabpanel" role="tabpanel" id="tp-detail" aria-labelledby="tab-detail" hidden>
+        <div class="group">
+          <h2>Арки в проходах</h2>
+          <div class="field"><label for="archShape">Форма</label>
+            <select id="archShape"><option value="round">Півкругла</option><option value="pointed">Стрілчаста (готична)</option><option value="segment">Сегментна (пласка дуга)</option><option value="flat">Пряма перемичка</option></select></div>
+          <div class="field"><label for="archChance">Арки над <b id="v-archChance"></b>% проходів</label><input type="range" id="archChance" min="0" max="100" value="100"></div>
+          <div class="chk"><input type="checkbox" id="jambs" checked><label for="jambs">Обрамлення арки й одвірки</label></div>
+        </div>
+        <div class="group">
+          <h2>Стеля</h2>
+          <div class="chk"><input type="checkbox" id="roof" checked><label for="roof">Дах (закритий лабіринт)</label></div>
+          <div class="field"><label for="vault">Склепіння</label>
+            <select id="vault"><option value="round">Півкругле</option><option value="pointed">Стрілчасте</option><option value="segment">Сегментне</option><option value="flat">Пласка стеля</option></select></div>
+          <div class="field"><label for="rise">Висота склепіння <b id="v-rise"></b> бл.</label><input type="range" id="rise" min="1" max="3" value="2"></div>
+          <div class="chk"><input type="checkbox" id="ribs"><label for="ribs">Нервюри на склепіннях</label></div>
+          <div class="chk"><input type="checkbox" id="beams"><label for="beams">Балки під пласкою стелею</label></div>
+          <div class="chk"><input type="checkbox" id="crenel"><label for="crenel">Зубці на стінах (коли немає даху)</label></div>
+        </div>
+        <div class="group">
+          <h2>Колони</h2>
+          <div class="field"><label for="colMode">Де ставити</label>
+            <select id="colMode"><option value="none">Без колон</option><option value="junction">На розвилках (у круглому — у центральній залі)</option><option value="all">У кожній клітинці</option></select></div>
+          <div class="field"><label for="colShape">Стовбур</label>
+            <select id="colShape"><option value="fluted">Круглий з канелюрами</option><option value="round">Круглий гладкий</option><option value="cluster">Пучок (готичний)</option><option value="square">Квадратний пілон</option></select></div>
+          <div class="field"><label for="colR">Радіус <b id="v-colR"></b> вокс.</label><input type="range" id="colR" min="3" max="8" value="5"></div>
+        </div>
+        <div class="group">
+          <h2>Оздоблення</h2>
+          <div class="chk"><input type="checkbox" id="cornice" checked><label for="cornice">Карниз під склепінням</label></div>
+          <div class="chk"><input type="checkbox" id="plinth" checked><label for="plinth">Плінтус уздовж стін</label></div>
+          <div class="chk"><input type="checkbox" id="niches" checked><label for="niches">Ніші в тупиках</label></div>
+          <div class="chk"><input type="checkbox" id="wallNiches"><label for="wallNiches">Поховальні ніші вздовж стін (крипта)</label></div>
+          <div class="field" style="margin-top:8px"><label for="floorPat">Візерунок підлоги</label>
+            <select id="floorPat"><option value="none">Однотонна</option><option value="checker">Шахівниця</option><option value="border">Бордюр уздовж стін</option><option value="path">Доріжка по центру</option></select></div>
+        </div>
+        <div class="group">
+          <h2>Печера й шахта</h2>
+          <div class="field"><label for="organic">Нерівні, природні стіни <b id="v-organic"></b>%</label><input type="range" id="organic" min="0" max="100" value="0"></div>
+          <div class="chk"><input type="checkbox" id="stalact"><label for="stalact">Сталактити й сталагміти</label></div>
+          <div class="chk"><input type="checkbox" id="supports"><label for="supports">Дерев'яні кріплення: стійки й верхняки, як у шахті</label></div>
+          <p class="hint">Стійки й сталактити беруть матеріал «Колони», верхняки — «Нервюри й балки». У круглому лабіринті стіни лишаються рівними.</p>
+        </div>
+        <div class="group" hidden>
+          <h2>Лази 1×1</h2>
+          <div class="field"><label for="crawl">Лази рівно 1×1 блок: <b id="v-crawl"></b>% з придатних проходів</label><input type="range" id="crawl" min="0" max="100" value="0"></div>
+          <p class="hint">Вимкнено. Персонаж у грі заввишки майже 2 блоки, тож крізь лаз 1×1 не пройти — його треба прорубати. Тому лази ставляться лише туди, де вони не перекривають єдиний шлях до виходу: на додаткових петлях і на входах у тупики-схованки (за ними — скриня чи ялинка).</p>
+        </div>
+        <div class="group">
+          <h2>Свято</h2>
+          <div class="chk"><input type="checkbox" id="festive"><label for="festive">Новорічне оздоблення: ялинки з подарунками в тупиках, гірлянди зі світними лампочками й цукерками під стелею, льодяники біля стін</label></div>
+          <p class="hint">Усе — чизлінг: ялинка, кулі, подарунки, льодяники, гірлянда. Лампочки гірлянди — зі світних творчих блоків, тож вони справді світять. Лише для лабіринтів на сітці (не для круглого).</p>
+        </div>
+        <div class="group">
+          <h2>Руйнування</h2>
+          <div class="field"><label for="ruin">Ступінь руйнування <b id="v-ruin"></b>%</label><input type="range" id="ruin" min="0" max="100" value="0"></div>
+          <p class="hint">Обвалені склепіння з купами уламків, зламані колони, щерблені верхи стін (коли немає даху).</p>
+        </div>
+      </section>
+
+      <!-- ===== Скрині ===== -->
+      <section class="tabpanel" role="tabpanel" id="tp-loot" aria-labelledby="tab-loot" hidden>
+        <div class="group">
+          <div class="chk"><input type="checkbox" id="chestOn" checked><label for="chestOn"><b>Скрині з лутом</b></label></div>
+          <div class="field" style="margin-top:8px"><label for="chestChance">Скриня в <b id="v-chestChance"></b>% тупиків</label><input type="range" id="chestChance" min="0" max="100" value="60"></div>
+          <div class="chk"><input type="checkbox" id="chestHalls"><label for="chestHalls">Також у залах на розвилках</label></div>
+          <div class="field" style="margin-top:8px"><label for="halls">Зали зі скарбами: <b id="v-halls"></b> на поверх</label><input type="range" id="halls" min="0" max="4" value="0"></div>
+          <p class="hint">Зала — квадрат 2×2 клітинки без внутрішніх стін; посередині 4 скрині з багатим лутом вибраного набору. Потрібна товщина стін від 2 блоків (у прямокутних формах).</p>
+          <div class="field" style="margin-top:8px"><label for="chestCorr">Скрині в коридорах: <b id="v-chestCorr"></b>% клітинок</label><input type="range" id="chestCorr" min="0" max="60" value="25"></div>
+          <div class="chk"><input type="checkbox" id="chestFinish" checked><label for="chestFinish">Скриня з нагородою на фініші (у круглому — у центральній залі)</label></div>
+          <div class="chk"><input type="checkbox" id="lootByFloor"><label for="lootByFloor">Лут кращає з поверхами (1-й — бронза, 2-й — до заліза, 3-й і вище — до сталі)</label></div>
+        </div>
+        <div class="group" id="lootSets"></div>
+      </section>
+
+      <!-- ===== Матеріали ===== -->
+      <section class="tabpanel" role="tabpanel" id="tp-mat" aria-labelledby="tab-mat" hidden>
+        <div class="group">
+          <div id="mats"></div>
+          <div class="field"><label for="altPct">Частка домішок у стінах <b id="v-altPct"></b>%</label><input type="range" id="altPct" min="0" max="80" value="0"></div>
+          <p class="hint">Натисни на квадратик, щоб вибрати блок із текстурою. Домішки — кілька кодів через кому: ними випадково замінюються окремі блоки стін.</p>
+        </div>
+      </section>
+
+      <!-- ===== Розміри ===== -->
+      <section class="tabpanel" role="tabpanel" id="tp-size" aria-labelledby="tab-size" hidden>
+        <div class="group">
+          <div class="field"><label for="corr">Ширина коридору <b id="v-corr"></b> бл.</label><input type="range" id="corr" min="1" max="5" value="3"></div>
+          <div class="field"><label for="wallT">Товщина стін <b id="v-wallT"></b> бл.</label><input type="range" id="wallT" min="1" max="3" value="1"></div>
+          <div class="field"><label for="height">Висота приміщень <b id="v-height"></b> бл.</label><input type="range" id="height" min="3" max="9" value="5"></div>
+          <p class="hint">Бажано, щоб схематика вклалася у 200 КБ — інакше з'явиться попередження. Найбільше місця займають чизльовані блоки: вигнуті стіни, колони, карнизи, нервюри.</p>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="bar">
+      <button type="button" class="primary" id="regen">↻ Новий лабіринт</button>
+      <span class="spacer"></span>
+      <span class="msg" id="selInfo"></span>
+    </div>
+    <div class="views">
+      <div class="view" id="mapWrap">
+        <canvas id="map"></canvas>
+        <div class="cap">Карта: клацни, щоб роздивитися ділянку в 3D</div>
+        <div class="levels" id="levelBar" hidden></div>
+      </div>
+      <div class="view" id="glWrap">
+        <canvas id="gl"></canvas>
+        <div class="cap">3D-фрагмент</div>
+        <div class="glbar">
+          <div class="seg" role="group" aria-label="Камера">
+            <button type="button" id="camOut" aria-pressed="true">Зовні</button>
+            <button type="button" id="camIn" aria-pressed="false">Зсередини</button>
+          </div>
+          <div class="seg" role="group" aria-label="Розмір фрагмента">
+            <button type="button" data-frag="1" aria-pressed="false">1</button>
+            <button type="button" data-frag="2" aria-pressed="true">2</button>
+            <button type="button" data-frag="3" aria-pressed="false">3</button>
+          </div>
+        </div>
+        <div class="texnote" id="texnote"></div>
+        <div class="clip"><label for="clipY">Зріз</label><input type="range" id="clipY" min="1" max="100" value="100"><span id="v-clipY"></span></div>
+        <div class="busy" id="busy" hidden>Будую фрагмент…</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">Розмір X × Y × Z</div><div class="v" id="st-size">—</div></div>
+      <div class="stat"><div class="k">Скринь</div><div class="v" id="st-chests">—</div></div>
+      <div class="stat"><div class="k">Чизльованих блоків</div><div class="v" id="st-chis">—</div></div>
+      <div class="stat" id="st-filebox"><div class="k">Файл (ліміт 200 КБ)</div><div class="v" id="st-file">—</div></div>
+    </div>
+    <div class="exportbar">
+      <div class="fname"><label for="fname">Файл</label><input type="text" id="fname" value="labyrinth" class="code" spellcheck="false" autocomplete="off"></div>
+      <button type="button" class="primary" id="export">⇩ .json для World Edit</button>
+      <div class="chk" style="grid-column:1/-1;margin:0"><input type="checkbox" id="fullChisel"><label for="fullChisel">Повний формат чизлінгу (як експортує сама гра) — у 2–3 рази більший файл; лише якщо компактний десь не спрацює</label></div>
+      <div class="msg" id="msg" aria-live="polite" style="grid-column:1/-1"></div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="loot-sets.js"></script>
+<script>
+'use strict';
+const $ = id=> document.getElementById(id);
+const B = 16;                                     // вокселів у блоці
+const LIMIT = 200*1024;                           // максимальний розмір схематики
+const VST = (()=>{ try{ return parent!==window && parent.VSTex ? parent.VSTex : null; }catch(e){ return null; } })();
+const norm = c=>{ c = String(c||'').trim(); return c && c.indexOf(':')<0 ? 'game:'+c : c; };
+
+// ================= СТИЛІ =================
+const PARTS = [
+  ['wall',  'Стіни'],
+  ['alt',   'Стіни — домішки (через кому)'],
+  ['trim',  'Арки, одвірки, карнизи'],
+  ['col',   'Колони'],
+  ['floor', 'Підлога'],
+  ['floor2','Підлога — візерунок'],
+  ['vault', 'Склепіння'],
+  ['rib',   'Нервюри й балки'],
+  ['roof',  'Дах'],
+  ['rubble','Уламки'],
+  ['ladder','Драбина в шахті між поверхами'],
+  ['tree',  'Ялинка (свято)'],
+  ['deco1', 'Прикраси: кулі, подарунки'],
+  ['deco2', 'Прикраси: зірка, стрічки'],
+  ['deco3', 'Прикраси: біле (смужки льодяників, сніг)'],
+  ['glow',  'Лампочки гірлянди — світні блоки (через кому)'],
+];
+const STYLES = {
+  gothic:{name:'Готика', desc:'Стрілчасті арки, нервюри, колони-пучки',
+    d:{archShape:'pointed',vault:'pointed',rise:2,ribs:true,beams:false,roof:true,crenel:false,colMode:'all',colShape:'cluster',colR:5,cornice:false,plinth:true,niches:true,floorPat:'checker',ruin:0,altPct:15,height:6,corr:3,wallT:1},
+    m:{wall:'game:stonebricks-limestone',alt:'game:agedstonebricks-limestone',trim:'game:rockpolished-limestone',col:'game:rockpolished-chalk',floor:'game:rockpolished-slate',floor2:'game:rockpolished-limestone',vault:'game:stonebricks-limestone',rib:'game:rockpolished-chalk',roof:'game:stonebricks-slate',rubble:'game:cobblestone-limestone'}},
+  antique:{name:'Антика', desc:'Півкруглі арки, колони з канелюрами, карнизи',
+    d:{archShape:'round',vault:'round',rise:2,ribs:false,beams:false,roof:true,crenel:false,colMode:'all',colShape:'fluted',colR:5,cornice:true,plinth:true,niches:true,floorPat:'checker',ruin:0,altPct:0,height:5,corr:3,wallT:1},
+    m:{wall:'game:plaster-plain',alt:'',trim:'game:rockpolished-whitemarble',col:'game:rockpolished-whitemarble',floor:'game:rockpolished-redmarble',floor2:'game:rockpolished-whitemarble',vault:'game:plaster-plain',rib:'game:rockpolished-whitemarble',roof:'game:stonebricks-travertine',rubble:'game:cobblestone-whitemarble'}},
+  ruins:{name:'Руїни', desc:'Обвали, уламки, мох і тріщини',
+    d:{archShape:'round',vault:'round',rise:2,ribs:false,beams:false,roof:true,crenel:false,colMode:'junction',colShape:'fluted',colR:5,cornice:true,plinth:false,niches:true,floorPat:'none',ruin:55,altPct:45,height:5,corr:3,wallT:1},
+    m:{wall:'game:stonebricks-sandstone',alt:'game:mossystonebricks-sandstone, game:crackedstonebricks-sandstone',trim:'game:agedstonebricks-sandstone',col:'game:rockpolished-sandstone',floor:'game:cobblestone-sandstone',floor2:'game:mossycobblestone-sandstone',vault:'game:stonebricks-sandstone',rib:'game:rockpolished-sandstone',roof:'game:stonebricks-sandstone',rubble:'game:drystone-sandstone'}},
+  fortress:{name:'Фортеця', desc:'Сегментні арки, пілони, зубці, балки',
+    d:{archShape:'segment',vault:'flat',rise:1,ribs:false,beams:true,roof:false,crenel:true,colMode:'junction',colShape:'square',colR:6,cornice:false,plinth:true,niches:true,floorPat:'path',ruin:0,altPct:25,height:5,corr:3,wallT:2},
+    m:{wall:'game:cobblestone-granite',alt:'game:drystone-granite',trim:'game:stonebricks-granite',col:'game:stonebricks-granite',floor:'game:drystone-granite',floor2:'game:cobblestone-granite',vault:'game:stonebricks-granite',rib:'game:planks-oak-ud',roof:'game:planks-oak-ud',rubble:'game:cobblestone-granite'}},
+  cave:{name:'Печера', desc:'Нерівні стіни з одного каменю, сталактити',
+    d:{archShape:'round',archChance:0,vault:'round',rise:2,ribs:false,beams:false,roof:true,crenel:false,colMode:'none',colShape:'round',colR:5,cornice:false,plinth:false,niches:false,floorPat:'none',ruin:20,altPct:0,height:5,corr:3,wallT:2,organic:75,stalact:true},
+    // стіни, склепіння й дах — один і той самий камінь, без домішок
+    m:{wall:'game:rock-granite',alt:'',trim:'game:rock-granite',col:'game:rock-granite',floor:'game:rock-granite',floor2:'game:rock-granite',vault:'game:rock-granite',rib:'game:rock-granite',roof:'game:rock-granite',rubble:'game:cobblestone-granite'}},
+  icecave:{name:'Новорічна крижана печера', desc:'Ходи у 2 блоки з криги, крижаний дах, ялинки, гірлянди, льодяники',
+    d:{archShape:'round',archChance:0,vault:'round',rise:1,ribs:false,beams:false,roof:true,crenel:false,colMode:'none',colShape:'round',colR:5,cornice:false,plinth:false,niches:false,floorPat:'none',ruin:0,altPct:0,height:4,corr:2,wallT:2,organic:30,stalact:true,festive:true,algo:'prim',crawl:0,halls:2},
+    m:{wall:'game:packedglacierice',alt:'',trim:'game:packedglacierice',col:'game:glacierice',floor:'game:packedglacierice',floor2:'game:glacierice',vault:'game:packedglacierice',rib:'game:glacierice',roof:'game:packedglacierice',rubble:'game:glacierice',
+       tree:'game:creativeblock-43',deco1:'game:creativeblock-32',deco2:'game:creativeblock-36',deco3:'game:creativeblock-79',glow:'game:creativeglow-32, game:creativeglow-37, game:creativeglow-42, game:creativeglow-52, game:creativeglow-57'}},
+};
+// значення, які стиль може не вказати — щоб перемикання стилів не лишало хвостів від попереднього
+const STYLE_BASE = {archChance:100, organic:0, stalact:false, supports:false, wallNiches:false, festive:false, algo:'backtracker', crawl:0, halls:0};
+const DETAIL_IDS = ['archShape','vault','rise','ribs','beams','roof','crenel','colMode','colShape','colR','cornice','plinth','niches','floorPat','ruin','altPct','height','corr','wallT','organic','stalact','supports','wallNiches','festive','algo','crawl','halls'];
+const SHAPES = [['rect','▭ Прямокутник'],['polar','◎ Круглий'],['disc','● Коло'],['ring','○ Кільце'],['polygon','⬡ Полігон'],['star','✦ Зірка'],['cross','✚ Хрест'],['heart','♥ Серце'],['lattice','▦ Решітка'],['custom','✎ Свій']];
+let styleKey = 'gothic', shapeKind = 'rect';
+
+// ================= ЛУТ: набори луту (спільний модуль loot-sets.js) =================
+// kind: 'deadend' — тупики, 'hall' — зали на розвилках, 'finish' — нагорода на фініші
+let LS = null;
+// rich — скриня зі скарбом у залі: той самий набір, але щедріше (більше предметів і найвищий рівень)
+function makeChest(level, rng, facing, kind, bonus, rich){
+  if(!LS) return null;
+  LS.setLevels(M.L);
+  const items = LS.roll(kind, level, rng, {rich});
+  return items.length ? {facing, items, kind} : null;
+}
+
+// ================= ПАРАМЕТРИ =================
+function readP(){
+  const v = id=> $(id).type==='checkbox' ? $(id).checked : ($(id).type==='range' ? +$(id).value : $(id).value);
+  const p = {};
+  ['cols','rows','rings','inner','corners','points','bar','levels','loops','seed','archChance','jambs','chestOn','chestChance','chestHalls','chestCorr','chestFinish','lootByFloor'].concat(DETAIL_IDS).forEach(id=> p[id] = v(id));
+  p.shape = shapeKind;
+  p.mat = {}; PARTS.forEach(([k])=> p.mat[k] = $('m-'+k).value.trim());
+  if(p.shape==='polar') p.levels = 1;
+  if(LS) LS.setLevels(p.levels);
+  ['cols','rows','rings','inner','corners','points','bar','levels','loops','archChance','rise','colR','ruin','altPct','height','corr','wallT','chestChance','chestCorr','organic','crawl','halls'].forEach(id=> $('v-'+id) && ($('v-'+id).textContent = p[id]));
+  return p;
+}
+
+// ================= ВИПАДКОВІСТЬ =================
+function mulberry32(a){ return function(){ a|=0; a=(a+0x6D2B79F5)|0; let t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
+function seedNum(s){ if(/^-?\d+$/.test(s)) return (+s)|0; let h=0; for(let i=0;i<s.length;i++) h=(Math.imul(31,h)+s.charCodeAt(i))|0; return h||1; }
+function hash3(x,y,z,s){ let h = Math.imul(x|0,374761393) ^ Math.imul(y|0,668265263) ^ Math.imul(z|0,2147483647) ^ Math.imul(s|0,1274126177); h = Math.imul(h^(h>>>13),1274126177); return ((h^(h>>>16))>>>0)/4294967296; }
+function noise2(x,z,sc,s){
+  const fx=x/sc, fz=z/sc, ix=Math.floor(fx), iz=Math.floor(fz), tx=fx-ix, tz=fz-iz;
+  const a=hash3(ix,0,iz,s), b=hash3(ix+1,0,iz,s), c=hash3(ix,0,iz+1,s), d=hash3(ix+1,0,iz+1,s);
+  const sx=tx*tx*(3-2*tx), sz=tz*tz*(3-2*tz);
+  return (a*(1-sx)+b*sx)*(1-sz)+(c*(1-sx)+d*sx)*sz;
+}
+
+function noise3(x,y,z,sc,s){ // плавний об'ємний шум 0..1 (для природних стін печери)
+  const fx=x/sc, fy=y/sc, fz=z/sc, ix=Math.floor(fx), iy=Math.floor(fy), iz=Math.floor(fz);
+  const sm = t=> t*t*(3-2*t), tx=sm(fx-ix), ty=sm(fy-iy), tz=sm(fz-iz);
+  const L = (a,b,t)=> a+(b-a)*t, h = (a,b,c)=> hash3(ix+a, iy+b, iz+c, s);
+  return L(L(L(h(0,0,0),h(1,0,0),tx), L(h(0,1,0),h(1,1,0),tx), ty), L(L(h(0,0,1),h(1,0,1),tx), L(h(0,1,1),h(1,1,1),tx), ty), tz);
+}
+// амплітуда зсуву природних стін, вокселі (не більше половини товщини стіни, щоб не пробити наскрізь)
+function orgAmp(){ const p = M.p; return p.organic>0 ? Math.min(p.organic/100*B*0.65, p.wallT*B/2-2) : 0; }
+
+// ================= ФОРМИ =================
+const LATTICE = ['.........##.........','.........##.........','.....##..##..##.....','.....##..##..##.....','.....##..##..##.....','.....##..##..##.....','.....##..##..##.....','.....##..##..##.....','.....##..##..##.....','.....##..##..##.....','.##################.','.##################.','.....##..##..##.....','.....##..##..##.....','...##############...','...##############...','.....##..##..##.....','.....##..##..##.....','.........##.........','.........##.........'];
+function latticeCov(cx, cy, cols, rows){
+  const N = LATTICE.length, x0=cx/cols*N, x1=(cx+1)/cols*N, y0=cy/rows*N, y1=(cy+1)/rows*N; let f=0;
+  for(let py=Math.floor(y0); py<Math.ceil(y1) && py<N; py++){ const wy=Math.min(y1,py+1)-Math.max(y0,py);
+    for(let px=Math.floor(x0); px<Math.ceil(x1) && px<N; px++){ if(LATTICE[py][px]==='#') f += wy*(Math.min(x1,px+1)-Math.max(x0,px)); } }
+  return f/((x1-x0)*(y1-y0));
+}
+let customMask = null, customDims = [0,0];
+function buildShapeMask(p){
+  const {cols, rows} = p, kind = p.shape;
+  if(kind==='custom'){ ensureCustom(cols, rows); return customMask.slice(); }
+  const mask = new Uint8Array(cols*rows);
+  for(let cy=0; cy<rows; cy++) for(let cx=0; cx<cols; cx++){
+    const u = (cx+0.5)/cols*2-1, v = (cy+0.5)/rows*2-1, r = Math.hypot(u,v);
+    let ins = true;
+    if(kind==='disc') ins = r<=1.02;
+    else if(kind==='ring') ins = r<=1.02 && r>=p.inner/100;
+    else if(kind==='polygon'){ const n=p.corners, seg=2*Math.PI/n; let rel=((Math.atan2(v,u)%seg)+seg)%seg; if(rel>seg/2) rel=seg-rel; ins = r <= Math.cos(Math.PI/n)/Math.cos(rel)+0.02; }
+    else if(kind==='star'){ const n=p.points, seg=2*Math.PI/n; let th=Math.atan2(v,u)-Math.PI/2; th=((th%seg)+seg)%seg; const h=seg/2, t=th<h ? th/h : 2-th/h; ins = r <= p.inner/100 + (1-p.inner/100)*(1-t) + 0.02; }
+    else if(kind==='cross') ins = Math.abs(u)<=p.bar/100 || Math.abs(v)<=p.bar/100;
+    else if(kind==='lattice') ins = latticeCov(cx,cy,cols,rows) >= 0.5;
+    else if(kind==='heart'){ const x=u*1.2, y=-v*1.2+0.35; ins = Math.pow(x*x+y*y-1,3) - x*x*y*y*y <= 0; }
+    mask[cy*cols+cx] = ins ? 1 : 0;
+  }
+  return mask;
+}
+// лишаємо тільки найбільшу зв'язну частину маски — інакше частина лабіринту була б недосяжна
+function keepLargest(mask, cols, rows){
+  const seen = new Int32Array(cols*rows).fill(-1); let best=-1, bestN=0, id=0;
+  for(let i=0;i<mask.length;i++){ if(!mask[i] || seen[i]>=0) continue;
+    const q=[i]; seen[i]=id; let n=0;
+    while(q.length){ const c=q.pop(); n++; const x=c%cols, y=(c/cols)|0;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+dx, ny=y+dy; if(nx<0||ny<0||nx>=cols||ny>=rows) continue; const j=ny*cols+nx; if(mask[j] && seen[j]<0){ seen[j]=id; q.push(j); } } }
+    if(n>bestN){ bestN=n; best=id; } id++; }
+  for(let i=0;i<mask.length;i++) mask[i] = seen[i]===best ? 1 : 0;
+  return bestN;
+}
+
+// лабіринт на клітинках маски; 0 — стіна, 1 — прохід, 2 — порожнеча поза формою
+function carveMasked(cols, rows, rng, loopPct, mask, algo){
+  const gw=cols*2+1, gh=rows*2+1, g=new Uint8Array(gw*gh);
+  const inM = (cx,cy)=> cx>=0&&cy>=0&&cx<cols&&cy<rows&&mask[cy*cols+cx]===1;
+  let start = null;
+  for(let i=0;i<mask.length && !start;i++) if(mask[i]) start=[i%cols,(i/cols)|0];
+  const dirs=[[1,0],[-1,0],[0,1],[0,-1]], loops = new Set();
+  const link = (cx,cy,nx,ny)=>{ g[(cy+ny+1)*gw+(cx+nx+1)]=1; g[(cy*2+1)*gw+cx*2+1]=1; g[(ny*2+1)*gw+nx*2+1]=1; };
+  if(algo==='kruskal'){
+    // Крускала: стіни між клітинками у випадковому порядку, з'єднуємо лише різні «острови»
+    const par = new Int32Array(cols*rows).map((_,i)=>i), find = i=>{ while(par[i]!==i){ par[i]=par[par[i]]; i=par[i]; } return i; };
+    const edges = [];
+    for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){ if(!inM(x,y)) continue; if(inM(x+1,y)) edges.push([x,y,x+1,y]); if(inM(x,y+1)) edges.push([x,y,x,y+1]); }
+    for(let i=edges.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [edges[i],edges[j]]=[edges[j],edges[i]]; }
+    for(const [ax,ay,bx,by] of edges){ const a=find(ay*cols+ax), b=find(by*cols+bx); if(a!==b){ par[a]=b; link(ax,ay,bx,by); } }
+  } else {
+    // «дерево, що росте»: остання клітинка — пошук у глибину (довгі коридори), випадкова — Прима (багато тупиків)
+    const seen = new Uint8Array(cols*rows), act=[start]; seen[start[1]*cols+start[0]]=1; g[(start[1]*2+1)*gw+start[0]*2+1]=1;
+    while(act.length){
+      const idx = algo==='prim' ? Math.floor(rng()*act.length) : algo==='mixed' ? (rng()<0.5 ? act.length-1 : Math.floor(rng()*act.length)) : act.length-1;
+      const [cx,cy] = act[idx], ord=[0,1,2,3];
+      for(let i=3;i>0;i--){ const j=Math.floor(rng()*(i+1)); [ord[i],ord[j]]=[ord[j],ord[i]]; }
+      let moved=false;
+      for(const o of ord){ const nx=cx+dirs[o][0], ny=cy+dirs[o][1];
+        if(!inM(nx,ny) || seen[ny*cols+nx]) continue;
+        seen[ny*cols+nx]=1; link(cx,cy,nx,ny); act.push([nx,ny]); moved=true; break; }
+      if(!moved){ act[idx] = act[act.length-1]; act.pop(); }
+    }
+  }
+  for(let y=1;y<gh-1;y++) for(let x=1;x<gw-1;x++){
+    if(!((x%2===0&&y%2===1)||(x%2===1&&y%2===0)) || g[y*gw+x]) continue;
+    const a = x%2===0 ? [x-1,y,x+1,y] : [x,y-1,x,y+1];
+    if(g[a[1]*gw+a[0]] && g[a[3]*gw+a[2]] && rng()*100 < loopPct){ g[y*gw+x]=1; loops.add(y*gw+x); }
+  }
+  // порожнеча: одиниці, яких не торкається жодна клітинка маски
+  for(let y=0;y<gh;y++) for(let x=0;x<gw;x++){
+    const xs = x%2 ? [(x-1)/2] : [x/2-1, x/2], ys = y%2 ? [(y-1)/2] : [y/2-1, y/2];
+    let t=false; for(const a of xs) for(const b of ys) if(inM(a,b)) t=true;
+    if(!t) g[y*gw+x]=2;
+  }
+  return {g, gw, gh, loops};
+}
+function bfsUnits(g, gw, gh, src){
+  const d = new Int32Array(gw*gh).fill(-1), q=[src]; d[src]=0;
+  for(let qi=0; qi<q.length; qi++){ const c=q[qi], x=c%gw, y=(c/gw)|0;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+dx, ny=y+dy; if(nx<0||ny<0||nx>=gw||ny>=gh) continue; const j=ny*gw+nx; if(g[j]===1 && d[j]<0){ d[j]=d[c]+1; q.push(j); } } }
+  return d;
+}
+// бічна стіна клітинки, за якою вже «назовні» (поза формою чи поза сіткою)
+function outsideSide(g, gw, gh, x, z){
+  for(const [dx,dz] of [[-1,0],[1,0],[0,-1],[0,1]]){
+    const bx=x+2*dx, bz=z+2*dz;
+    if(bx<0||bz<0||bx>=gw||bz>=gh || g[bz*gw+bx]===2) return [x+dx, z+dz];
+  }
+  return null;
+}
+
+// ================= МОДЕЛЬ: СІТКА =================
+let M = null, LV = null;     // модель і поточний поверх (для функцій вокселів)
+function buildModel(p){
+  const S = seedNum(p.seed);
+  if(p.shape==='polar') return buildPolar(p, S);
+  const usz = i=> (i%2===0 ? p.wallT : p.corr);
+  let mask = buildShapeMask(p);
+  if(keepLargest(mask, p.cols, p.rows) < 2) mask = new Uint8Array(p.cols*p.rows).fill(1);
+  const gw = p.cols*2+1, gh = p.rows*2+1;
+  const ux0=[0], uz0=[0];
+  for(let i=0;i<gw;i++) ux0.push(ux0[i]+usz(i));
+  for(let i=0;i<gh;i++) uz0.push(uz0[i]+usz(i));
+  const NX=ux0[gw], NZ=uz0[gh], H=p.height, L=Math.max(1,p.levels);
+  const top = p.roof || p.crenel;
+  const NY = L*(H+1) + (top ? 1 : 0);
+  const bxU=new Int16Array(NX), bzU=new Int16Array(NZ);
+  for(let i=0;i<gw;i++) for(let b=ux0[i]; b<ux0[i+1]; b++) bxU[b]=i;
+  for(let i=0;i<gh;i++) for(let b=uz0[i]; b<uz0[i+1]; b++) bzU[b]=i;
+  const Y0=B, Ytop=B*(1+H);
+  const vaultOn = p.roof && p.vault!=='flat';
+  const rise = vaultOn ? Math.min(p.rise*B, (H-2)*B) : 0;
+  M = {kind:'grid', p, S, gw, gh, ux0, uz0, NX, NY, NZ, H, L, Y0, Ytop, s:Ytop-rise, rise, vaultOn, bxU, bzU,
+       jamb: p.jambs ? 3 : 0, archCrown: vaultOn ? Ytop-rise-2 : Ytop-B, ruin:p.ruin/100, lv:[], arch:new Map()};
+  let prevShaft = null;
+  for(let l=0; l<L; l++){
+    const rng = mulberry32(S + l*0x9E3779B1);
+    const {g, loops} = carveMasked(p.cols, p.rows, rng, p.loops, mask, p.algo);
+    const val = (x,z)=> (x<0||z<0||x>=gw||z>=gh) ? 2 : g[z*gw+x];
+    const cells = []; for(let z=1; z<gh; z+=2) for(let x=1; x<gw; x+=2) if(g[z*gw+x]===1) cells.push([x,z]);
+    const isBoundary = c=> !!outsideSide(g,gw,gh,c[0],c[1]);
+    // вхід поверху
+    let entry;
+    if(l===0){
+      const d0 = bfsUnits(g,gw,gh, cells[0][1]*gw+cells[0][0]);
+      const bnd = cells.filter(isBoundary);
+      // для прямокутника — класичний вхід на заході
+      entry = p.shape==='rect' ? [1, 1] : bnd.reduce((a,c)=> d0[c[1]*gw+c[0]] > d0[a[1]*gw+a[0]] ? c : a, bnd[0]||cells[0]);
+      const side = p.shape==='rect' ? [0,1] : outsideSide(g,gw,gh,entry[0],entry[1]);
+      if(side) g[side[1]*gw+side[0]] = 1;
+    } else entry = prevShaft.cell;
+    const dist = bfsUnits(g,gw,gh, entry[1]*gw+entry[0]);
+    const dOf = c=> dist[c[1]*gw+c[0]];
+    let exit=null, shaft=null;
+    if(l===L-1){
+      const bnd = cells.filter(c=> isBoundary(c) && (c[0]!==entry[0]||c[1]!==entry[1]));
+      exit = p.shape==='rect' ? [gw-2, gh-2] : bnd.reduce((a,c)=> dOf(c)>dOf(a) ? c : a, bnd[0]||cells[cells.length-1]);
+      const side = p.shape==='rect' ? [gw-1, gh-2] : outsideSide(g,gw,gh,exit[0],exit[1]);
+      if(side) g[side[1]*gw+side[0]] = 1;
+    } else {
+      // шахта нагору — у найдальшій клітинці з північною стіною (до неї кріпиться драбина)
+      const cand = cells.filter(c=> val(c[0],c[1]-1)===0 && (c[0]!==entry[0]||c[1]!==entry[1]));
+      const c = cand.reduce((a,c)=> dOf(c)>dOf(a) ? c : a, cand[0]||cells[cells.length-1]);
+      shaft = {cell:c, bx: ux0[c[0]] + Math.floor(p.corr/2), bz: uz0[c[1]]};
+      exit = c;
+    }
+    // зали зі скарбами: квадрат 2×2 клітинки без внутрішніх стін, посередині (на місці стовпа стіни) — 4 скрині
+    const halls = [], hallUnits = new Map();
+    if(p.halls > 0 && p.wallT >= 2 && p.chestOn){
+      const rh = mulberry32(S ^ 0x4A11 ^ (l*92821));
+      const busy = c=> c && [entry, exit, prevShaft && prevShaft.cell, shaft && shaft.cell].some(e=> e && e[0]===c[0] && e[1]===c[1]);
+      const cand = [];
+      for(let z=1; z+2<gh; z+=2) for(let x=1; x+2<gw; x+=2){
+        let ok = true;
+        for(let dz=0; dz<=2 && ok; dz++) for(let dx=0; dx<=2 && ok; dx++){ if(g[(z+dz)*gw+x+dx]===2) ok = false; }
+        if(ok && [[x,z],[x+2,z],[x,z+2],[x+2,z+2]].some(busy)) ok = false;
+        if(ok) cand.push([x,z]);
+      }
+      for(let i=cand.length-1;i>0;i--){ const j = Math.floor(rh()*(i+1)); [cand[i],cand[j]] = [cand[j],cand[i]]; }
+      for(const [x,z] of cand){
+        if(halls.length >= p.halls) break;
+        // між залами — щонайменше одна клітинка
+        if(halls.some(h=> Math.abs(h.x-x) < 6 && Math.abs(h.z-z) < 6)) continue;
+        const h = {x, z, ox:ux0[x]*B, oz:uz0[z]*B, sx:(ux0[x+3]-ux0[x])*B, sz:(uz0[z+3]-uz0[z])*B};
+        for(let dz=0; dz<=2; dz++) for(let dx=0; dx<=2; dx++){ g[(z+dz)*gw+x+dx] = 1; hallUnits.set((z+dz)*gw+x+dx, h); }
+        halls.push(h);
+      }
+    }
+    const lv = {g, loops, entry, exit, shaft, arrive: prevShaft, U:new Array(gw*gh).fill(null), niche:new Map(), chests:new Map(), halls, hallUnits};
+    M.lv.push(lv); LV = lv;
+    buildUnits(lv, l);
+    prevShaft = shaft;
+  }
+  return M;
+}
+function buildUnits(lv, l){
+  const {p, gw, gh, ux0, uz0, S} = M, g = lv.g;
+  const val = (x,z)=> (x<0||z<0||x>=gw||z>=gh) ? 2 : g[z*gw+x];
+  const usz = i=> (i%2===0 ? p.wallT : p.corr);
+  const r2 = mulberry32(S ^ 0x5bd1e995 ^ (l*7919));
+  const ruin = M.ruin, U = lv.U;
+  const special = c=> c && ((lv.entry && c[0]===lv.entry[0] && c[1]===lv.entry[1]) || (lv.exit && c[0]===lv.exit[0] && c[1]===lv.exit[1]));
+  for(let z=0; z<gh; z++) for(let x=0; x<gw; x++){
+    if(val(x,z)!==1) continue;
+    const isCell = x%2===1 && z%2===1;
+    const u = {x, z, cell:isCell, ox:ux0[x]*B, oz:uz0[z]*B, sx:usz(x)*B, sz:usz(z)*B,
+      wN:val(x,z-1)===0, wS:val(x,z+1)===0, wW:val(x-1,z)===0, wE:val(x+1,z)===0};
+    if(isCell){
+      const oN=val(x,z-1)===1, oS=val(x,z+1)===1, oW=val(x-1,z)===1, oE=val(x+1,z)===1;
+      const ox = oW||oE, oz = oN||oS;
+      u.vaultAx = (ox&&oz) ? 'g' : ox ? 'x' : oz ? 'z' : 'g';
+      u.deg = oN+oS+oW+oE;
+      u.cols = p.corr>=2 && (p.colMode==='all' || (p.colMode==='junction' && u.deg>=3));   // у ходах в 1 блок колони заважали б пройти
+      const sp = special([x,z]);
+      u.collapsed = !sp && ruin>0 && r2() < ruin*0.4 && u.deg>0;
+      if(!sp && (u.collapsed || (ruin>0 && r2() < ruin*0.25))){
+        const R = Math.min(u.sx,u.sz)*(u.collapsed?0.48:0.3);
+        u.rubble = {cx:u.sx*(0.3+0.4*r2()), cz:u.sz*(0.3+0.4*r2()), R, h:(u.collapsed? 9+6*r2() : 4+3*r2())};
+      }
+      u.broken = [0,1,2,3].map(()=> ruin>0 && r2() < ruin*0.6 ? 0.15+0.6*r2() : 1);
+      if(p.stalact){                                 // сталактити зі стелі й сталагміти біля стін
+        u.stal = [];
+        const nUp = 2+Math.floor(r2()*3), nDown = p.corr>=2 ? 1+Math.floor(r2()*2) : 0;   // сталагміти лише там, де є місце обійти
+        for(let i=0;i<nUp;i++) u.stal.push({x:u.sx*(0.12+0.76*r2()), z:u.sz*(0.12+0.76*r2()), len:B*(0.5+1.3*r2()), r:2+3*r2(), up:false});
+        for(let i=0;i<nDown;i++){ const e = ()=> r2()<0.5 ? 0.08+0.18*r2() : 0.74+0.18*r2();
+          u.stal.push({x:u.sx*e(), z:u.sz*e(), len:B*(0.4+0.8*r2()), r:2+2.5*r2(), up:true}); }
+      }
+      if(u.deg===1){
+        const back = oN ? 'S' : oS ? 'N' : oW ? 'E' : 'W';      // глуха торцева стіна
+        u.back = back;
+        if(p.niches){
+          const nx = x + (back==='E'?1:back==='W'?-1:0), nz = z + (back==='S'?1:back==='N'?-1:0);
+          if(val(nx,nz)===0) lv.niche.set(nz*gw+nx, {side:back});
+        }
+      }
+    } else {
+      u.axis = (x%2===0) ? 'x' : 'z';
+      u.arch = r2()*100 < p.archChance;
+    }
+    const hall = lv.hallUnits && lv.hallUnits.get(z*gw+x);
+    if(hall){                                         // частина зали: без арок, сталагмітів і ніш, склепіння одне на всю залу
+      u.hall = hall; u.arch = false; u.rubble = null; u.collapsed = false;
+      if(u.stal) u.stal = u.stal.filter(st=> !st.up);
+    }
+    U[z*gw+x] = u;
+  }
+  // лази 1×1: петлі та входи в тупики (крім входу, виходу й шахт) — шлях до виходу лишається відкритим
+  if(false && p.crawl > 0){                     // лази 1×1 вимкнено на прохання
+    const rcw = mulberry32(S ^ 0x1C3A5 ^ (l*7907));
+    const keyCell = c=> c && U[c[1]*gw+c[0]];
+    const keep = new Set([keyCell(lv.entry), keyCell(lv.exit), lv.shaft && keyCell(lv.shaft.cell), lv.arrive && keyCell(lv.arrive.cell)]);
+    for(const u of U){
+      if(!u || u.cell) continue;
+      const a = u.axis==='x' ? [U[u.z*gw+u.x-1], U[u.z*gw+u.x+1]] : [U[(u.z-1)*gw+u.x], U[(u.z+1)*gw+u.x]];
+      if(!a[0] || !a[1] || !a[0].cell || !a[1].cell) continue;                  // прохід назовні — не чіпаємо
+      const pocket = a.some(c=> c.deg===1 && !keep.has(c));
+      if((lv.loops.has(u.z*gw+u.x) || pocket) && rcw()*100 < p.crawl){ u.crawl = true; u.arch = false; }
+    }
+  }
+  for(const u of U){ if(!u || !u.cell) continue;
+    u.archSides = [];
+    const chk = (dx,dz,side)=>{ const n = U[(u.z+dz)*gw+u.x+dx]; if(n && !n.cell && n.arch) u.archSides.push([side,n]); };
+    chk(0,-1,'N'); chk(0,1,'S'); chk(-1,0,'W'); chk(1,0,'E');
+  }
+  // скрині: у тупиках біля глухої стіни, за бажанням — у залах на розвилках і на фініші
+  if(!p.chestOn){ festiveUnits(lv, l); return; }
+  const rc = mulberry32(S ^ 0x2545F491 ^ (l*104729));
+  const FACE = {N:'south', S:'north', W:'east', E:'west'};   // скриня дивиться від стіни
+  // скриня стоїть просто в проході, впритул до глухої стіни (ніколи не в стіні), посередині неї;
+  // довкола стіна рівна й без бурульок, щоб скриню не «замурувало»
+  const place = (u, side, kind, bonus)=>{
+    const x0=ux0[u.x], x1=ux0[u.x+1]-1, z0=uz0[u.z], z1=uz0[u.z+1]-1, mx=x0+Math.floor((x1-x0)/2), mz=z0+Math.floor((z1-z0)/2);
+    const bx = side==='E' ? x1 : side==='W' ? x0 : mx;     // посередині глухої стіни — подалі від кутових колон
+    const bz = side==='S' ? z1 : side==='N' ? z0 : mz;
+    const ch = makeChest(l, rc, FACE[side], kind, bonus);
+    if(ch){
+      lv.chests.set(bx*4096+bz, ch); u.rubble = null; u.hasChest = true;
+      // вільна зона у вокселях клітинки: блок скрині, по блоку з боків і два блоки перед нею
+      const fx = side==='E' ? -1 : side==='W' ? 1 : 0, fz = side==='S' ? -1 : side==='N' ? 1 : 0;
+      const ax = [bx, bx + fx*2].sort((a,b)=>a-b), az = [bz, bz + fz*2].sort((a,b)=>a-b);
+      if(!fx){ ax[0]--; ax[1]++; } if(!fz){ az[0]--; az[1]++; }
+      u.clear = {x0: ax[0]*B - u.ox, x1: (ax[1]+1)*B - u.ox, z0: az[0]*B - u.oz, z1: (az[1]+1)*B - u.oz};
+      if(u.stal) u.stal = u.stal.filter(st=> !(st.x >= u.clear.x0-4 && st.x < u.clear.x1+4 && st.z >= u.clear.z0-4 && st.z < u.clear.z1+4));
+    }
+  };
+  // зали зі скарбами: 4 скрині спинками одна до одної посередині зали, кожна дивиться назовні; лут — багатий
+  for(const h of (lv.halls || [])){
+    const cx = ux0[h.x+1] + Math.floor((ux0[h.x+2]-ux0[h.x+1])/2) - 1, cz = uz0[h.z+1] + Math.floor((uz0[h.z+2]-uz0[h.z+1])/2) - 1;
+    for(const [dx,dz,face] of [[0,0,'north'],[1,0,'east'],[1,1,'south'],[0,1,'west']]){
+      const ch = makeChest(l, rc, face, 'treasure', 1, true);
+      if(ch) lv.chests.set((cx+dx)*4096 + cz+dz, ch);
+    }
+  }
+  for(const u of U){
+    if(!u || !u.cell || u.hall || special([u.x,u.z])) continue;
+    if(lv.shaft && lv.shaft.cell[0]===u.x && lv.shaft.cell[1]===u.z) continue;
+    if(lv.arrive && lv.arrive.cell[0]===u.x && lv.arrive.cell[1]===u.z) continue;
+    if(u.deg===1 && rc()*100 < p.chestChance) place(u, u.back, 'deadend', 1);
+    else if(p.chestHalls && u.deg===3 && rc()*100 < p.chestChance*0.5) place(u, u.wN?'N':u.wS?'S':u.wW?'W':'E', 'hall', 1);
+    else if(u.deg===2 && p.chestCorr > 0 && rc()*100 < p.chestCorr){            // скриня біля бічної стіни коридору
+      const ws = ['N','S','W','E'].filter(s=> u['w'+s]);
+      if(ws.length) place(u, ws[Math.floor(rc()*ws.length)], 'corridor', 1);
+    }
+  }
+  // нагорода на фініші: у клітинці виходу верхнього поверху, біля глухої стіни
+  if(p.chestFinish && l===M.L-1 && lv.exit){
+    const u = U[lv.exit[1]*gw+lv.exit[0]];
+    const side = u && (u.wN?'N':u.wS?'S':u.wE?'E':u.wW?'W':null);
+    if(side) place(u, side, 'finish', 1.5);
+  }
+  festiveUnits(lv, l);
+}
+// новорічне оздоблення: ялинки в тупиках без скринь, ліхтарики під стелею частини коридорів
+function festiveUnits(lv, l){
+  const {p, ux0, uz0, S} = M;
+  lv.lights = new Set();
+  if(!p.festive) return;
+  const rf = mulberry32(S ^ 0x7E57A1 ^ (l*15485863));
+  const special = u=> (lv.entry && u.x===lv.entry[0] && u.z===lv.entry[1]) || (lv.exit && u.x===lv.exit[0] && u.z===lv.exit[1])
+    || (lv.shaft && lv.shaft.cell[0]===u.x && lv.shaft.cell[1]===u.z) || (lv.arrive && lv.arrive.cell[0]===u.x && lv.arrive.cell[1]===u.z);
+  for(const u of lv.U){
+    if(!u || !u.cell || special(u)) continue;
+    if(u.deg===1 && !u.hasChest && rf() < 0.7){ u.tree = true; u.stal = null; u.rubble = null; continue; }
+    // льодяник біля глухої стіни: тростинка або на паличці
+    const walls = ['N','S','W','E'].filter(d=> u['w'+d]);
+    if(!u.hasChest && walls.length && rf() < 0.35){
+      u.candy = {side: walls[Math.floor(rf()*walls.length)], kind: rf() < 0.6 ? 'cane' : 'pop', flip: rf() < 0.5};
+      u.stal = null;
+    }
+  }
+}
+
+// профілі дуг: t — відстань від осі (0) до краю (1), повертає частку висоти
+function prof(kind, t){
+  if(t>=1) return 0; if(t<=0) t=0;
+  switch(kind){
+    case 'pointed': { const k=1.6; return Math.sqrt(k*k-(t+k-1)*(t+k-1)) / Math.sqrt(k*k-(k-1)*(k-1)); }
+    case 'segment': { const r=1.6, c=Math.sqrt(r*r-1); return (Math.sqrt(r*r-t*t)-c)/(r-c); }
+    case 'flat': return 1;
+    default: return Math.sqrt(1-t*t);
+  }
+}
+// геометрія арки для отвору ширини w (вокселів)
+function archGeom(w){
+  if(M.arch.has(w)) return M.arch.get(w);
+  const hw = Math.max(B*0.6, w/2 - M.jamb), shape = M.p.archShape;
+  let r = shape==='pointed' ? hw*1.25 : shape==='segment' ? hw*0.45 : shape==='flat' ? 0 : hw;
+  let crown = M.archCrown, spring = crown - r;
+  if(spring < M.Y0 + 2*B){ spring = M.Y0 + 2*B; r = Math.max(0, crown - spring); }
+  const a = {hw, r, spring, shape, w}; M.arch.set(w, a); return a;
+}
+function archY(a, c){ return a.spring + a.r*prof(a.shape, c/a.hw); }
+function colShapeHit(dx, dz, r, shape){
+  switch(shape){
+    case 'square': { const ax=Math.abs(dx), az=Math.abs(dz); return ax<r && az<r && ax+az < r*1.6; }
+    case 'cluster': {
+      const k=r*0.55, rr=r*0.5;
+      if(dx*dx+dz*dz < (r*0.62)*(r*0.62)) return true;
+      for(const [sx,sz] of [[k,k],[k,-k],[-k,k],[-k,-k]]){ const a=dx-sx, b=dz-sz; if(a*a+b*b<rr*rr) return true; }
+      return false; }
+    case 'fluted': { const d=Math.hypot(dx,dz); if(d>=r) return false; const th=Math.atan2(dz,dx); return d < r - (Math.cos(th*12)>0.45 ? 1.1 : 0); }
+    default: return dx*dx+dz*dz < r*r;
+  }
+}
+// колона: база, стовбур, капітель; повертає частину або 0
+function columnVox(dx, dz, Y, r, capTop, broken, X, Z){
+  const {Y0, p} = M;
+  if(Math.abs(dx) > r+3 || Math.abs(dz) > r+3) return 0;
+  const hTop = Y0 + (capTop-Y0)*broken + (broken<1 ? (hash3(X,0,Z,M.S)-0.5)*4 : 0);
+  if(Y >= hTop) return 0;
+  if(Y < Y0+3) return Math.max(Math.abs(dx),Math.abs(dz)) < r+2 ? TRIM : 0;
+  if(broken===1 && Y >= capTop-5){ const gg = r + 2*(Y-(capTop-5))/5; return Math.max(Math.abs(dx),Math.abs(dz)) < gg ? TRIM : 0; }
+  return colShapeHit(dx, dz, r, p.colShape) ? COL : 0;
+}
+
+// ================= ВОКСЕЛІ (СІТКА) =================
+const WALL=1, TRIM=2, COL=3, FLOOR=4, FLOOR2=5, VAULT=6, RIB=7, ROOF=8, RUB=9, LADDER=10, CHEST=11, TREE=12, DECO1=13, DECO2=14, DECO3=15, GLOW0=24, ALT0=40;
+const PART_KEY = ['', 'wall','trim','col','floor','floor2','vault','rib','roof','rubble','ladder','', 'tree','deco1','deco2','deco3'];
+// лампочки гірлянди: GLOW0+i — i-й код зі списку «Лампочки гірлянди»
+function glowList(){ const l = String(M.p.mat.glow||'').split(',').map(s=> norm(s)).filter(Boolean); return l.length ? l : ['game:creativeglow-37']; }
+const GLOW_RGB = {32:0xb52626,33:0xb54226,34:0xb55c26,35:0xb57726,36:0xb59126,37:0xb5ac26,38:0xa3b526,39:0x89b526,40:0x6db526,41:0x53b526,42:0x39b526,43:0x26b52f,44:0x26b54a,45:0x26b565,46:0x26b580,47:0x26b59a,48:0x26b5b5,49:0x269ab5,50:0x2680b5,51:0x2665b5,52:0x264ab5,53:0x262fb5,54:0x3926b5,55:0x5326b5,56:0x6d26b5,57:0x8926b5,58:0xa326b5,59:0xb526ac,79:0xd9d9d9};
+function altList(){ return M.p.mat.alt.split(',').map(s=> norm(s)).filter(Boolean); }
+function wallAlt(bx, by, bz, n){
+  if(!n || hash3(bx,by,bz,M.S^0x77)*100 >= M.p.altPct) return -1;
+  return Math.floor(hash3(bz,bx,by,M.S)*n);
+}
+function ceilAt(u, lx, lz){
+  const {s, rise, p} = M;
+  if(u.hall){                                        // зала — одне склепіння-купол на весь квадрат
+    const h = u.hall, X = u.ox+lx, Z = u.oz+lz;
+    const tx = Math.abs(X+0.5 - (h.ox+h.sx/2))/(h.sx/2), tz = Math.abs(Z+0.5 - (h.oz+h.sz/2))/(h.sz/2);
+    return Math.max(s + rise*prof(p.vault, tx), s + rise*prof(p.vault, tz));
+  }
+  const tz = Math.abs(lz+0.5-u.sz/2)/(u.sz/2), tx = Math.abs(lx+0.5-u.sx/2)/(u.sx/2);
+  const ax = u.cell ? u.vaultAx : u.axis;
+  const cx = s + rise*prof(p.vault, tz), cz = s + rise*prof(p.vault, tx);
+  return ax==='x' ? cx : ax==='z' ? cz : Math.max(cx, cz);
+}
+function voxOpen(u, lx, Y, lz){
+  const {p, Y0, Ytop, s} = M;
+  const X = u.ox+lx, Z = u.oz+lz;
+  if(Y >= Ytop){
+    if(!p.roof) return 0;
+    if(u.collapsed){ const e = Math.min(lx, lz, u.sx-1-lx, u.sz-1-lz); if(e > 2 + noise2(X,Z,5,M.S+7)*5) return 0; }
+    return ROOF;
+  }
+  if(u.rubble){
+    const r = u.rubble, d = Math.hypot(lx-r.cx, lz-r.cz)/r.R;
+    if(d<1 && Y < Y0 + r.h*(1-d*d) + (hash3(X,Y,Z,M.S)-0.5)*4) return RUB;
+  }
+  if(u.crawl){
+    // лаз 1×1: кругла нерівна дірка, вичизлена в кризі, по центру проходу; дно — на рівні підлоги
+    const w = u.axis==='x' ? u.sz : u.sx, c = (u.axis==='x' ? lz : lx) + 0.5 - w/2, h = Y + 0.5 - (Y0 + 7.5);
+    // трохи ширша за блок (≈1,3 бл.), заввишки ≈1 блок; краї злегка нерівні
+    const n = 1 + (noise3(X, Y, Z, 4, M.S+31) - 0.5)*0.22, hh = Y + 0.5 - (Y0 + 8);
+    return ((c*c)/(10.5*10.5) + (hh*hh)/(8.6*8.6) < n*n && Y >= Y0) ? 0 : WALL;
+  }
+  let dw = 99;
+  if(u.wN) dw = Math.min(dw, lz); if(u.wS) dw = Math.min(dw, u.sz-1-lz);
+  if(u.wW) dw = Math.min(dw, lx); if(u.wE) dw = Math.min(dw, u.sx-1-lx);
+  // природні стіни: межа між каменем і порожниною зсувається об'ємним шумом
+  const cl = u.clear, nearChest = cl && Y < Y0 + 3*B && lx >= cl.x0 && lx < cl.x1 && lz >= cl.z0 && lz < cl.z1;
+  const org = nearChest ? 0 : orgAmp();             // біля скрині стіна рівна — нічого її не перекриває
+  let f = 0;
+  if(org){
+    f = org*(noise3(X,Y,Z,9,M.S+21)*2-1);
+    if(dw < -f) return WALL;
+    if(Y < Y0 + org*0.3*noise2(X,Z,7,M.S+5)) return FLOOR;
+  }
+  if(!u.cell && u.arch){
+    const a = archGeom(u.axis==='x' ? u.sz : u.sx);
+    const c = Math.abs((u.axis==='x' ? lz : lx)+0.5 - a.w/2);
+    if(c > a.hw) return (p.jambs && Y < a.spring+3) ? TRIM : WALL;
+    const ya = archY(a, c);
+    if(Y >= ya) return (p.jambs && Y < ya+3) ? TRIM : WALL;
+  }
+  const cy = (p.roof && M.vaultOn) ? ceilAt(u, lx, lz) : Ytop;
+  if(p.roof && !u.collapsed){
+    if(Y >= cy + f*0.7) return VAULT;
+    if(u.stal) for(const st of u.stal){
+      const d = Math.hypot(lx-st.x, lz-st.z); if(d >= st.r) continue;
+      const len = Math.min(st.len, cy - Y0 - 2*B - 1);      // бурулька не опускається нижче 2 блоків над підлогою
+      if(!st.up && len > 0 && Y >= cy + Math.min(0,f*0.7) - len*(1-d/st.r)) return COL;
+    }
+    if(p.supports){                                  // кріплення: рами через кожні 3 блоки вздовж коридору
+      const ax = u.cell ? u.vaultAx : u.axis;
+      if(ax!=='g' && ((ax==='x' ? X : Z) % (3*B)) < 3){
+        const side = ax==='x' ? Math.min(u.wN ? lz : 99, u.wS ? u.sz-1-lz : 99) : Math.min(u.wW ? lx : 99, u.wE ? u.sx-1-lx : 99);
+        if(side < 3) return COL;
+        if(Y >= cy-3) return RIB;
+      }
+    }
+    if(p.ribs && M.vaultOn && Y >= cy-3 && u.cell){
+      if(u.vaultAx==='g' && u.sx===u.sz && (Math.abs(lx-lz)<1.6 || Math.abs(lx+lz+1-u.sx)<1.6)) return RIB;
+      if((!u.wW && lx<2) || (!u.wE && lx>=u.sx-2) || (!u.wN && lz<2) || (!u.wS && lz>=u.sz-2)) return RIB;
+    }
+    if(p.beams && !M.vaultOn && Y >= Ytop-5){
+      const ax = u.cell ? u.vaultAx : u.axis;
+      if(((ax==='x'||ax==='g') && ((X % (2*B)) < 4)) || ((ax==='z'||ax==='g') && ((Z % (2*B)) < 4))) return RIB;
+    }
+  }
+  // dw+f — відстань до справжньої (рельєфної) поверхні стіни: гірлянда огинає горби й западини
+  if(p.festive){ const fv = festiveVox(u, lx, Y, lz, X, Z, cy, dw + f); if(fv) return fv; }
+  if(u.cell){
+    if(p.jambs) for(const [side, pass] of u.archSides){
+      const depth = side==='N' ? lz : side==='S' ? u.sz-1-lz : side==='W' ? lx : u.sx-1-lx;
+      if(depth >= 2) continue;
+      const a = archGeom(pass.axis==='x' ? pass.sz : pass.sx);
+      const c = Math.abs((side==='N'||side==='S' ? lx : lz)+0.5 - a.w/2);
+      if(c > a.hw && c < a.hw+3 && Y < a.spring) return TRIM;
+      if(c <= a.hw+2){ const ya = archY(a, Math.min(c, a.hw)); if(Y >= ya && Y < ya+3) return TRIM; }
+    }
+    if(u.cols){
+      const r = Math.min(p.colR, u.sx/4), ci = r*0.55;
+      const capTop = p.roof ? (M.vaultOn ? s : Ytop) : Ytop;
+      const corners = [[ci,ci],[u.sx-ci,ci],[ci,u.sz-ci],[u.sx-ci,u.sz-ci]];
+      for(let k=0;k<4;k++){
+        const v = columnVox(lx+0.5-corners[k][0], lz+0.5-corners[k][1], Y, r, capTop, u.broken[k], X, Z);
+        if(v) return v;
+      }
+    }
+  }
+  if(u.stal) for(const st of u.stal){
+    if(!st.up) continue; const d = Math.hypot(lx-st.x, lz-st.z);
+    if(d < st.r && Y < Y0 + st.len*(1-d/st.r)) return COL;
+  }
+  return trimBands(dw, Y, u.collapsed);
+}
+// висота дроту гірлянди (воксель)
+function garlandY(){ return Math.floor((M.vaultOn ? M.s : M.Ytop) - 3); }
+// ялинка з кулями, зіркою й подарунками; гірлянда з кулями вздовж стін під стелею
+function festiveVox(u, lx, Y, lz, X, Z, cy, dw){
+  const {Y0} = M;
+  if(u.tree){
+    const cx = u.sx/2, cz = u.sz/2, dx = lx+0.5-cx, dz = lz+0.5-cz, r = Math.hypot(dx, dz);
+    const top = Math.min(cy, M.Ytop) - 2, base = Y0 + 3, Rm = Math.min(u.sx, u.sz)/2 - 1.5;
+    if(Y >= top-4 && Y < top+1 && Math.abs(dx)+Math.abs(dz)+Math.abs(Y-(top-2)) < 3) return DECO2;      // зірка
+    if(Y >= Y0 && Y < base && r < 1.6) return TREE;                                                    // стовбур
+    if(Y >= base && Y < top-3){
+      const t = (Y-base)/(top-3-base), tier = (t*3)%1, R = Rm*(1-t*0.85)*(0.55+0.45*(1-tier));
+      if(r < R){
+        if(r > R-1.6){ const h = hash3(Math.floor(X/3), Math.floor(Y/3), Math.floor(Z/3), M.S+99);
+          if(h < 0.08) return DECO1; if(h < 0.13) return DECO2;
+          if(h < 0.22) return GLOW0 + Math.floor(h*97) % glowList().length;     // світні вогники на ялинці
+          if(tier > 0.82) return DECO3; }                                      // сніг на краях ярусів
+        return TREE;
+      }
+    }
+    // подарунки в кутах біля підніжжя
+    if(Y < Y0+5) for(const [px,pz] of [[2,2],[u.sx-7,u.sz-7]]){
+      if(lx>=px && lx<px+5 && lz>=pz && lz<pz+5){ return (lx-px===2 || lz-pz===2 || Y===Y0+4) ? DECO2 : DECO1; }
+    }
+  }
+  if(u.candy){ const cv = candyVox(u, lx, Y, lz); if(cv) return cv; }
+  // гірлянда: тонкий зелений дріт, що лежить на рельєфній стіні (dw — відстань до її поверхні), легкий провис
+  // кожні 2 блоки; під дротом через кожні 8 вокселів — світна лампочка 2×2×2, посередині прольоту — цукерка на нитці
+  if(dw < 2 && !u.collapsed){
+    // уздовж якої стіни йдемо: найближча глуха сторона (N/S — вздовж X, W/E — вздовж Z)
+    let best = 99, along = X;
+    if(u.wN && lz < best){ best = lz; along = X; } if(u.wS && u.sz-1-lz < best){ best = u.sz-1-lz; along = X; }
+    if(u.wW && lx < best){ best = lx; along = Z; } if(u.wE && u.sx-1-lx < best){ best = u.sx-1-lx; along = Z; }
+    return garlandVox(along, Y, dw);
+  }
+  return 0;
+}
+// гірлянда на стіні: along — координата вздовж стіни, dw — відстань від поверхні стіни (0 — впритул)
+function garlandVox(along, Y, dw){
+  if(dw >= 2) return 0;
+  {
+    const ph = ((along % 32)+32)%32;
+    const wy = garlandY() - Math.round(1.6*Math.sin(Math.PI*ph/32));          // висота дроту (ціле число)
+    const onWall = dw < 1.5;                                                    // шар вокселів, що торкається стіни
+    if(onWall && Y === wy) return TREE;                                         // дріт — 1 воксель заввишки
+    if(onWall && Y === wy+1 && (ph === 0 || ph === 31)) return TREE;            // гачок на кінцях прольоту
+    const b8 = ((along % 8)+8)%8;
+    const inCandy = ph >= 13 && ph <= 18;
+    if(!inCandy && (b8===3 || b8===4) && (Y===wy-1 || Y===wy-2)){                 // лампочка
+      const n = glowList().length; return GLOW0 + (Math.floor(along/8) % n + n) % n;
+    }
+    if(inCandy){
+      if(onWall && Y === wy-1 && (ph===15 || ph===16)) return DECO3;              // нитка
+      if(Y === wy-2 || Y === wy-3){
+        if(ph >= 14 && ph <= 17) return (Math.floor(along/32)%2) ? DECO1 : DECO2; // тільце цукерки 4×2×2
+        if((ph === 13 || ph === 18) && onWall) return DECO3;                      // «хвостики» обгортки
+      }
+    }
+  }
+  return 0;
+}
+// льодяники біля стіни: тростинка з гачком (у площині стіни) або кругла на паличці; смужки червоно-білі
+function candyVox(u, lx, Y, lz){
+  const {Y0} = M, c = u.candy;
+  const n = c.side==='N'||c.side==='S';                      // уздовж якої осі стоїть стіна
+  const d = c.side==='N' ? lz : c.side==='S' ? u.sz-1-lz : c.side==='W' ? lx : u.sx-1-lx;   // відстань від стіни
+  const a = (n ? lx : lz) + 0.5 - (n ? u.sx : u.sz)/2;       // уздовж стіни, від центру
+  const h = Y - Y0;
+  if(d > 4.5) return 0;
+  const dd = d - 2;                                           // вісь льодяника — 2 вокселі від стіни
+  if(c.kind==='cane'){
+    const sgn = c.flip ? -1 : 1, ax = a + sgn*2.5;
+    if(h >= 0 && h < 18 && ax*ax + dd*dd < 2.4) return (Math.floor((h + ax)/2.5) % 2) ? DECO3 : DECO1;
+    // гачок: півкільце радіуса 3 у площині стіни
+    const ty = h-18, tx = ax - sgn*3, rr = Math.hypot(tx, ty);
+    if(ty >= 0 && Math.abs(rr-3) < 1.3 && Math.abs(dd) < 1.4) return (Math.floor((Math.atan2(ty, tx)*3))%2) ? DECO3 : DECO1;
+  } else {
+    if(h >= 0 && h < 12 && a*a + dd*dd < 0.9) return DECO3;            // паличка
+    const ty = h-16, r = Math.hypot(a, ty);
+    if(r < 5 && Math.abs(dd) < 1.2){ const ang = Math.atan2(ty, a); return ((Math.floor(r*0.9 + ang*1.6) % 2)+2)%2 ? DECO3 : DECO1; }   // спіраль
+  }
+  return 0;
+}
+// карниз під склепінням і плінтус уздовж стін
+function trimBands(dw, Y, collapsed){
+  const {p, Y0, Ytop, s} = M;
+  if(dw >= 4) return 0;
+  if(p.cornice && p.roof && !collapsed){ const top = M.vaultOn ? s : Ytop; if(Y < top && Y >= top-6 && dw < 1 + 3*(Y-(top-6))/6) return TRIM; }
+  if(p.plinth && Y < Y0+4 && dw < 2) return TRIM;
+  return 0;
+}
+function crenelVox(X, Y, Z){
+  const {Ytop} = M;
+  if((Math.floor(X/B)+Math.floor(Z/B))%2) return 0;
+  const ex = Math.min(X%B, B-1-X%B, Z%B, B-1-Z%B);
+  if(Y-Ytop >= 13 && ex < Y-Ytop-12) return 0;
+  if(M.ruin>0 && Y-Ytop > 16*(1-M.ruin) * noise2(X,Z,20,M.S+3)*1.4) return 0;
+  return WALL;
+}
+function ruinTop(X, Y, Z){
+  const dmg = Math.max(0, noise2(X,Z,22,M.S+11)-0.45)/0.55 * M.ruin * 2.2*B + (hash3(X,Y,Z,M.S)-0.5)*2;
+  return Y >= M.Ytop - dmg;
+}
+function voxWall(ux, uz, lx, Y, lz){
+  const {p, Y0, Ytop, gw} = M;
+  const X = M.ux0[ux]*B+lx, Z = M.uz0[uz]*B+lz;
+  if(Y >= Ytop){ if(p.roof) return ROOF; return p.crenel ? crenelVox(X,Y,Z) : 0; }
+  if(!p.roof && M.ruin>0 && ruinTop(X,Y,Z)) return 0;
+  const org = orgAmp();
+  if(org || p.wallNiches){
+    // відстань до граней, за якими відкрита порожнина
+    const sx = (M.ux0[ux+1]-M.ux0[ux])*B, sz = (M.uz0[uz+1]-M.uz0[uz])*B, g = LV.g, gh = M.gh;
+    const op = (x,z)=> x>=0 && z>=0 && x<gw && z<gh && g[z*gw+x]===1;
+    let dO = 99, along = 0;
+    if(op(ux-1,uz) && lx < dO){ dO = lx; along = Z; }
+    if(op(ux+1,uz) && sx-1-lx < dO){ dO = sx-1-lx; along = Z; }
+    if(op(ux,uz-1) && lz < dO){ dO = lz; along = X; }
+    if(op(ux,uz+1) && sz-1-lz < dO){ dO = sz-1-lz; along = X; }
+    if(dO < 99){
+      if(org){
+        const fw = org*(noise3(X,Y,Z,9,M.S+21)*2-1);
+        if(dO <= fw) return p.festive && Y < Ytop ? garlandVox(along, Y, fw - dO) : 0;   // заглибина в стіні — гірлянда йде й по ній
+      }
+      if(p.wallNiches && dO < 5 && Y < M.s-2){        // поховальні ніші двома ярусами
+        const a = along % (2*B), yy = Y - Y0;
+        if(a >= 11 && a < 22 && ((yy>=6 && yy<15) || (yy>=22 && yy<31))) return 0;
+      }
+    }
+  }
+  const n = LV.niche.get(uz*gw+ux);
+  if(n){
+    const sx = (M.ux0[ux+1]-M.ux0[ux])*B, sz = (M.uz0[uz+1]-M.uz0[uz])*B;
+    const depth = n.side==='E' ? lx : n.side==='W' ? sx-1-lx : n.side==='S' ? lz : sz-1-lz;
+    const nd = Math.min(6, (n.side==='E'||n.side==='W' ? sx : sz) - 5);
+    if(depth < nd){
+      const w = (n.side==='E'||n.side==='W') ? sz : sx, c = Math.abs((n.side==='E'||n.side==='W' ? lz : lx)+0.5 - w/2);
+      const slit = p.colShape==='square', hw = slit ? 2 : w*0.24;
+      if(c < hw){
+        const bot = Y0 + (slit ? B : 8), sp = slit ? Y0+B*2.6 : Math.min(M.s, Ytop) - B*0.8 - hw;
+        const kind = p.archShape==='flat' ? 'segment' : p.archShape;
+        if(Y >= bot && Y < sp + hw*(kind==='pointed'?1.25:1)*prof(kind, c/hw)) return 0;
+      }
+    }
+  }
+  return WALL;
+}
+function floorPart(bx, bz, ux, uz){
+  const {p, bzU, bxU, gw} = M, g = LV.g;
+  if(p.floorPat==='checker') return (bx+bz)%2 ? FLOOR2 : FLOOR;
+  if(p.floorPat==='border'){
+    const w = (x,z)=> x<0||z<0||x>=M.NX||z>=M.NZ || g[bzU[z]*gw+bxU[x]]!==1;
+    return (w(bx-1,bz)||w(bx+1,bz)||w(bx,bz-1)||w(bx,bz+1)) ? FLOOR2 : FLOOR;
+  }
+  if(p.floorPat==='path'){
+    const u = LV.U[uz*gw+ux], lx = bx-M.ux0[ux], lz = bz-M.uz0[uz], cx = (M.ux0[ux+1]-M.ux0[ux]-1)/2, cz = (M.uz0[uz+1]-M.uz0[uz]-1)/2;
+    const onX = Math.abs(lz-cz) < 0.6 && (u.cell ? (!u.wW||!u.wE) || lx===Math.round(cx) : u.axis==='x');
+    const onZ = Math.abs(lx-cx) < 0.6 && (u.cell ? (!u.wN||!u.wS) || lz===Math.round(cz) : u.axis==='z');
+    return (onX||onZ) ? FLOOR2 : FLOOR;
+  }
+  return FLOOR;
+}
+
+// Блок (bx,by,bz): -1 порожньо, номер частини — суцільний блок, 0 — чизльований (воксели в out)
+function blockVox(bx, by, bz, out){ return M.kind==='polar' ? polarBlock(bx, by, bz, out) : gridBlock(bx, by, bz, out); }
+function levelOf(by){ const h = M.H+1; const l = Math.min(M.L-1, Math.floor(by/h)); return [l, by - l*h]; }
+function gridBlock(bx, by, bz, out){
+  const {p, bxU, bzU, gw, H} = M;
+  const [l, lby] = levelOf(by); LV = M.lv[l];
+  const ux = bxU[bx], uz = bzU[bz], v = LV.g[uz*gw+ux];
+  if(v===2) return -1;
+  const key = bx*4096+bz;
+  if(LV.shaft && LV.shaft.bx===bx && LV.shaft.bz===bz && lby>=1 && lby<=H) return LADDER;
+  if(lby===0){
+    if(LV.arrive && LV.arrive.bx===bx && LV.arrive.bz===bz) return LADDER;
+    return v===1 ? floorPart(bx, bz, ux, uz) : WALL;
+  }
+  if(lby===1 && LV.chests.has(key)) return CHEST;
+  const isOpen = v===1;
+  if(!isOpen){
+    // природні стіни й поховальні ніші зачіпають лише блоки стіни, що межують з порожниною
+    const touch = (p.organic>0 || p.wallNiches) && [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz])=>{ const x=bx+dx, z=bz+dz;
+      return x>=0 && z>=0 && x<M.NX && z<M.NZ && LV.g[bzU[z]*gw+bxU[x]]===1; });
+    if(lby<=H && !touch && !LV.niche.has(uz*gw+ux) && !(!p.roof && M.ruin>0 && lby >= H-2)) return WALL;
+    if(lby>H && p.roof) return ROOF;
+  } else if(lby>H){
+    if(!p.roof) return -1;
+    if(!LV.U[uz*gw+ux].collapsed) return ROOF;
+  }
+  const u = isOpen ? LV.U[uz*gw+ux] : null;
+  const lx0 = (bx - M.ux0[ux])*B, lz0 = (bz - M.uz0[uz])*B, Yb = lby*B;
+  let first = -1, same = true;
+  for(let y=0;y<B;y++) for(let z=0;z<B;z++) for(let x=0;x<B;x++){
+    const vv = isOpen ? voxOpen(u, lx0+x, Yb+y, lz0+z) : voxWall(ux, uz, lx0+x, Yb+y, lz0+z);
+    out[(y*16+z)*16+x] = vv;
+    if(first<0) first = vv; else if(vv!==first) same = false;
+  }
+  if(same) return first===0 ? -1 : first;
+  return 0;
+}
+
+// ================= МОДЕЛЬ: КРУГЛИЙ (вигнуті стіни) =================
+// Центр — кругла зала під куполом (мета). Кожне кільце: спершу кругова стіна, потім коридор.
+function buildPolar(p, S){
+  const rng = mulberry32(S);
+  const C = p.corr*B, Wt = p.wallT*B, T = C+Wt, R = p.rings;
+  const hallR = Math.max(2.5, p.corr+1)*B;
+  const counts = [1];
+  for(let k=1; k<=R; k++){
+    const mid = hallR + (k-1)*T + Wt + C/2;
+    let n = k===1 ? Math.max(4, 2**Math.round(Math.log2(2*Math.PI*mid/(T*1.5)))) : counts[k-1];
+    if(k>1 && 2*Math.PI*mid/(n*2) >= T*1.25) n *= 2;
+    counts.push(n);
+  }
+  // лабіринт на графі кілець (як у круглому генераторі)
+  const openCW = counts.map(c=> new Uint8Array(c)), openIn = counts.map(c=> new Uint8Array(c)), vis = counts.map(c=> new Uint8Array(c));
+  const parent = (k,s)=> Math.floor(s/(counts[k]/counts[k-1]));
+  const st=[[0,0]]; vis[0][0]=1;
+  while(st.length){
+    const [k,s] = st[st.length-1], n = counts[k], nb = [];
+    if(n>1){ nb.push(['ccw',k,(s-1+n)%n]); nb.push(['cw',k,(s+1)%n]); }
+    if(k>0) nb.push(['in',k-1,parent(k,s)]);
+    if(k<R){ const ra = counts[k+1]/n; for(let c=0;c<ra;c++) nb.push(['out',k+1,s*ra+c]); }
+    for(let i=nb.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [nb[i],nb[j]]=[nb[j],nb[i]]; }
+    let moved=false;
+    for(const [t,nk,ns] of nb){ if(vis[nk][ns]) continue; vis[nk][ns]=1;
+      if(t==='cw') openCW[k][s]=1; else if(t==='ccw') openCW[k][ns]=1; else if(t==='in') openIn[k][s]=1; else openIn[nk][ns]=1;
+      st.push([nk,ns]); moved=true; break; }
+    if(!moved) st.pop();
+  }
+  for(let k=1;k<=R;k++){ const n=counts[k];
+    for(let s=0;s<n;s++){ if(n>1 && !openCW[k][s] && rng()*100<p.loops) openCW[k][s]=1; if(!openIn[k][s] && rng()*100<p.loops*0.6) openIn[k][s]=1; } }
+  const entrySector = Math.floor(rng()*counts[R]);
+  const Rout = hallR + R*T, Rmax = Rout + Wt;
+  const N = Math.ceil(2*Rmax/B) + 2;
+  const H = p.height, top = p.roof || p.crenel;
+  const Y0=B, Ytop=B*(1+H), vaultOn = p.roof && p.vault!=='flat';
+  const rise = vaultOn ? Math.min(p.rise*B, (H-2)*B) : 0;
+  M = {kind:'polar', p, S, NX:N, NZ:N, NY:1+H+(top?1:0), H, L:1, Y0, Ytop, s:Ytop-rise, rise, vaultOn,
+       jamb: p.jambs?3:0, archCrown: vaultOn ? Ytop-rise-2 : Ytop-B, ruin:p.ruin/100, arch:new Map(),
+       C, Wt, T, R, hallR, Rout, Rmax, counts, openCW, openIn, entrySector, cx:N*B/2, cz:N*B/2, cells:[], chests:new Map()};
+  // властивості клітинок: арка у вхідному отворі, обвал, уламки, скриня
+  const r2 = mulberry32(S ^ 0x5bd1e995), ruin = M.ruin;
+  for(let k=0;k<=R;k++){ M.cells.push([]);
+    for(let s=0;s<counts[k];s++){
+      const n = counts[k];
+      let deg = 0;
+      if(k>0){ if(n>1){ deg += openCW[k][s] + openCW[k][(s-1+n)%n]; } deg += openIn[k][s]; if(k<R){ const ra=counts[k+1]/n; for(let c=0;c<ra;c++) deg += openIn[k+1][s*ra+c]; } }
+      if(k===R && s===entrySector) deg++;
+      const c = {k, s, deg, arch: r2()*100 < p.archChance};
+      const special = k===0 || (k===R && s===entrySector);
+      c.collapsed = !special && ruin>0 && r2() < ruin*0.35;
+      if(!special && (c.collapsed || (ruin>0 && r2()<ruin*0.25))) c.rubble = {R: C*(c.collapsed?0.45:0.3), h: c.collapsed ? 9+6*r2() : 4+3*r2()};
+      M.cells[k].push(c);
+    }
+  }
+  // колони навколо зали
+  const nCol = Math.max(6, Math.round(2*Math.PI*hallR*0.62/(3.6*B)));
+  M.hallCols = (p.colMode!=='none') ? Array.from({length:nCol}, (_,i)=>({a:(i+0.5)/nCol*2*Math.PI, broken: ruin>0 && r2()<ruin*0.6 ? 0.15+0.6*r2() : 1})) : [];
+  // скрині в тупиках
+  if(p.chestOn){
+    const rc = mulberry32(S ^ 0x2545F491);
+    for(let k=1;k<=R;k++) for(const c of M.cells[k]){
+      if(k===R && c.s===entrySector) continue;
+      const hall = p.chestHalls && c.deg>=3 && rc()*100 < p.chestChance*0.5;
+      const dead = c.deg===1 && rc()*100 < p.chestChance;
+      const corr = !dead && !hall && c.deg===2 && p.chestCorr > 0 && rc()*100 < p.chestCorr;
+      if(!dead && !hall && !corr) continue;
+      // у коридорі — впритул до зовнішньої стіни кільця, щоб не перегороджувати прохід
+      const th = (c.s+0.5)/counts[k]*2*Math.PI, mr = hallR + (k-1)*T + Wt + (corr ? C - B/2 : C/2);
+      const bx = Math.floor((M.cx + Math.cos(th)*mr)/B), bz = Math.floor((M.cz + Math.sin(th)*mr)/B);
+      // дивиться до центру — туди, звідки найчастіше приходиш
+      const fx = -Math.cos(th), fz = -Math.sin(th);
+      const facing = Math.abs(fx)>Math.abs(fz) ? (fx>0?'east':'west') : (fz>0?'south':'north');
+      const ch = makeChest(0, rc, facing, hall ? 'hall' : corr ? 'corridor' : 'deadend', 1);
+      if(ch){ M.chests.set(bx*4096+bz, ch); c.rubble = null; }
+    }
+    // нагорода в центрі зали під куполом
+    if(p.chestFinish){ const ch = makeChest(0, rc, 'south', 'finish', 1.5); if(ch) M.chests.set(Math.floor(M.cx/B)*4096+Math.floor(M.cz/B), ch); }
+  }
+  return M;
+}
+const TAU = Math.PI*2;
+const angDiff = (a,b)=>{ let d = Math.abs(a-b)%TAU; return d>Math.PI ? TAU-d : d; };
+// класи точки плану
+const P_VOID=0, P_WALL=1, P_RING=2, P_PASS=3, P_HALL=4, P_GATE=5;
+const PA = {cls:0, k:0, s:0, r:0, th:0, q:0, arc:0};
+function polarAt(X, Z){
+  const m = M, dx = X-m.cx, dz = Z-m.cz, r = Math.hypot(dx,dz);
+  let th = Math.atan2(dz,dx); if(th<0) th += TAU;
+  PA.r = r; PA.th = th;
+  if(r < m.hallR){ PA.k=0; PA.s=0; return PA.cls = P_HALL; }
+  if(r >= m.Rmax) return PA.cls = P_VOID;
+  if(r >= m.Rout){                                   // зовнішня стіна з брамою-входом
+    const n = m.counts[m.R], s = Math.floor(th/TAU*n) % n;
+    PA.k = m.R; PA.s = s; PA.q = r - m.Rout; PA.arc = r*angDiff(th, (s+0.5)/n*TAU);
+    return PA.cls = (s===m.entrySector && PA.arc < m.C/2) ? P_GATE : P_WALL;
+  }
+  const k = Math.floor((r - m.hallR)/m.T) + 1, q = r - (m.hallR + (k-1)*m.T), n = m.counts[k];
+  const s = Math.floor(th/TAU*n) % n;
+  PA.k = k; PA.s = s; PA.q = q; PA.arc = r*angDiff(th, (s+0.5)/n*TAU);
+  if(q < m.Wt) return PA.cls = (m.openIn[k][s] && PA.arc < m.C/2) ? P_PASS : P_WALL;
+  if(n>1){
+    const d0 = r*angDiff(th, s/n*TAU), d1 = r*angDiff(th, (s+1)/n*TAU);
+    if(d0 < m.Wt/2 && !m.openCW[k][(s-1+n)%n]) return PA.cls = P_WALL;
+    if(d1 < m.Wt/2 && !m.openCW[k][s]) return PA.cls = P_WALL;
+  }
+  return PA.cls = P_RING;
+}
+// відстань до найближчої стіни (для карниза й плінтуса), вокселі
+function polarWallDist(){
+  const m = M, {cls, k, s, r, th, q} = PA;
+  let dw = 99;
+  if(cls===P_HALL){
+    const n = m.counts[1], s1 = Math.floor(th/TAU*n)%n;
+    if(!(m.openIn[1][s1] && r*angDiff(th,(s1+0.5)/n*TAU) < m.C/2)) dw = m.hallR - r;
+    return dw;
+  }
+  if(cls!==P_RING) return dw;
+  const n = m.counts[k];
+  if(!(m.openIn[k][s] && PA.arc < m.C/2)) dw = Math.min(dw, q - m.Wt);
+  if(k < m.R){ const n2 = m.counts[k+1], s2 = Math.floor(th/TAU*n2)%n2;
+    if(!(m.openIn[k+1][s2] && r*angDiff(th,(s2+0.5)/n2*TAU) < m.C/2)) dw = Math.min(dw, m.T - q); }
+  else if(!(s===m.entrySector && PA.arc < m.C/2)) dw = Math.min(dw, m.T - q);
+  if(n>1){
+    if(!m.openCW[k][(s-1+n)%n]) dw = Math.min(dw, r*angDiff(th, s/n*TAU) - m.Wt/2);
+    if(!m.openCW[k][s]) dw = Math.min(dw, r*angDiff(th, (s+1)/n*TAU) - m.Wt/2);
+  }
+  return dw;
+}
+// профіль стовпчика вокселів (X,Z) — рахуємо раз на стовпчик, далі лише перевіряємо висоту
+function polarColumn(X, Z){
+  const m = M, p = m.p, cls = polarAt(X, Z), o = {cls, ceil:m.Ytop, rib:false, dw:99, arch:null, cell:null, col:null};
+  if(cls===P_VOID || cls===P_WALL) return o;
+  const cell = m.cells[PA.k] ? m.cells[PA.k][PA.s] : null; o.cell = cell;
+  if(cls===P_PASS || cls===P_GATE){
+    const c = cls===P_GATE ? m.cells[m.R][m.entrySector] : cell;
+    if(c && c.arch) o.arch = {a: archGeom(m.C), c: PA.arc};
+    if(m.vaultOn) o.ceil = m.s + m.rise*prof(p.vault, PA.arc/(m.C/2));
+    return o;
+  }
+  if(cls===P_HALL){
+    if(m.vaultOn) o.ceil = m.s + m.rise*prof(p.vault, PA.r/m.hallR);
+    if(p.ribs) for(const c of m.hallCols){ if(PA.r*angDiff(PA.th, c.a) < 1.6 && PA.r > m.hallR*0.35){ o.rib = true; break; } }
+    o.dw = polarWallDist();
+    const cr = m.hallR*0.62, rr = Math.min(p.colR, m.hallR/5);
+    for(const c of m.hallCols){
+      const dx = X - (m.cx + Math.cos(c.a)*cr), dz = Z - (m.cz + Math.sin(c.a)*cr);
+      if(Math.abs(dx)<rr+3 && Math.abs(dz)<rr+3){ o.col = {dx, dz, r:rr, broken:c.broken}; break; }
+    }
+    return o;
+  }
+  // коридор кільця: бочкове склепіння вздовж кільця
+  const t = Math.abs(PA.q - (m.Wt + m.C/2))/(m.C/2);
+  if(m.vaultOn) o.ceil = m.s + m.rise*prof(p.vault, t);
+  if(p.ribs && m.vaultOn){ const n = m.counts[PA.k];
+    if(n>1 && ((m.openCW[PA.k][(PA.s-1+n)%n] && PA.r*angDiff(PA.th, PA.s/n*TAU) < 2) || (m.openCW[PA.k][PA.s] && PA.r*angDiff(PA.th,(PA.s+1)/n*TAU) < 2))) o.rib = true; }
+  if(p.beams && !m.vaultOn && ((PA.th*(m.hallR + (PA.k-1)*m.T + m.Wt + m.C/2)) % (2*B)) < 4) o.rib = true;
+  o.dw = polarWallDist();
+  if(cell && cell.rubble){
+    const th = (PA.s+0.5)/m.counts[PA.k]*TAU, mr = m.hallR + (PA.k-1)*m.T + m.Wt + m.C/2;
+    o.rub = {d: Math.hypot(X - (m.cx+Math.cos(th)*mr), Z - (m.cz+Math.sin(th)*mr))/cell.rubble.R, h: cell.rubble.h};
+  }
+  return o;
+}
+function polarVox(o, X, Y, Z){
+  const m = M, p = m.p;
+  if(o.cls===P_VOID) return 0;
+  if(o.cls===P_WALL){
+    if(Y >= m.Ytop){ if(p.roof) return ROOF; return p.crenel ? crenelVox(X,Y,Z) : 0; }
+    if(!p.roof && m.ruin>0 && ruinTop(X,Y,Z)) return 0;
+    return WALL;
+  }
+  const collapsed = o.cell && o.cell.collapsed;
+  if(Y >= m.Ytop) return (p.roof && !collapsed) ? ROOF : 0;
+  if(o.rub && o.rub.d<1 && Y < m.Y0 + o.rub.h*(1-o.rub.d*o.rub.d) + (hash3(X,Y,Z,m.S)-0.5)*4) return RUB;
+  if(o.arch){
+    const a = o.arch.a, c = o.arch.c;
+    if(c > a.hw) return (p.jambs && Y < a.spring+3) ? TRIM : WALL;
+    const ya = archY(a, c);
+    if(Y >= ya) return (p.jambs && Y < ya+3) ? TRIM : WALL;
+  }
+  if(p.roof && !collapsed){
+    if(Y >= o.ceil) return VAULT;
+    if(o.rib && Y >= o.ceil-3) return RIB;
+  }
+  if(o.col){ const capTop = p.roof ? (m.vaultOn ? m.s : m.Ytop) : m.Ytop; const v = columnVox(o.col.dx, o.col.dz, Y, o.col.r, capTop, o.col.broken, X, Z); if(v) return v; }
+  return trimBands(o.dw, Y, collapsed);
+}
+const colCache = new Array(256);
+function polarBlock(bx, by, bz, out){
+  const m = M, p = m.p, key = bx*4096+bz;
+  // швидка класифікація за 9 точками блока
+  let cw = 0, cv = 0;
+  for(const [ox,oz] of [[0.5,0.5],[8,0.5],[15.5,0.5],[0.5,8],[8,8],[15.5,8],[0.5,15.5],[8,15.5],[15.5,15.5]]){
+    const c = polarAt(bx*B+ox, bz*B+oz); if(c===P_WALL) cw++; else if(c===P_VOID) cv++;
+  }
+  if(cv===9) return -1;
+  if(by===0){
+    const c = polarAt(bx*B+8, bz*B+8);
+    if(c===P_VOID) return -1;
+    if(c===P_WALL) return WALL;
+    if(p.floorPat==='checker') return (bx+bz)%2 ? FLOOR2 : FLOOR;
+    if(p.floorPat==='path') return (c===P_RING && Math.abs(PA.q - (m.Wt+m.C/2)) < B*0.6) || c===P_PASS || c===P_GATE ? FLOOR2 : FLOOR;
+    if(p.floorPat==='border') return (c===P_RING||c===P_HALL) && polarWallDist() < B ? FLOOR2 : FLOOR;
+    return FLOOR;
+  }
+  if(by===1 && m.chests.has(key)) return CHEST;
+  if(cw===9 && by<=m.H && !(!p.roof && m.ruin>0 && by>=m.H-2)) return WALL;
+  if(cw===9 && by>m.H && p.roof) return ROOF;
+  for(let z=0;z<B;z++) for(let x=0;x<B;x++) colCache[z*16+x] = polarColumn(bx*B+x+0.5, bz*B+z+0.5);
+  let first = -1, same = true;
+  for(let y=0;y<B;y++){ const Y = by*B+y;
+    for(let z=0;z<B;z++) for(let x=0;x<B;x++){
+      const v = polarVox(colCache[z*16+x], bx*B+x, Y, bz*B+z);
+      out[(y*16+z)*16+x] = v;
+      if(first<0) first = v; else if(v!==first) same = false;
+    } }
+  if(same) return first===0 ? -1 : first;
+  return 0;
+}
+
+// ================= КАРТА =================
+let sel = null, fragR = 2, selLevel = 0;
+function chestsOf(l){ return M.kind==='polar' ? M.chests : M.lv[l].chests; }
+function drawMap(){
+  const cv = $('map'), wrap = $('mapWrap');
+  const W = wrap.clientWidth, Hh = wrap.clientHeight, dpr = window.devicePixelRatio||1;
+  cv.width = Math.round(W*dpr); cv.height = Math.round(Hh*dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,Hh);
+  const {NX, NZ} = M;
+  const pad = 28, k = Math.max(0.5, Math.min((W-pad*2)/NX, (Hh-pad*2-14)/NZ));
+  const ox = Math.round((W-NX*k)/2), oz = Math.round((Hh-NZ*k)/2)+7;
+  M.view = {k, ox, oz};
+  if(M.kind==='polar') drawPolarMap(ctx, k, ox, oz); else drawGridMap(ctx, k, ox, oz);
+  ctx.fillStyle = '#7d4fc2';
+  for(const key of chestsOf(selLevel).keys()){ const bx = Math.floor(key/4096), bz = key%4096;
+    ctx.beginPath(); ctx.arc(ox+(bx+0.5)*k, oz+(bz+0.5)*k, Math.max(2, k*0.42), 0, 7); ctx.fill(); }
+  if(sel){
+    const f = fragBounds();
+    ctx.strokeStyle = '#d4a657'; ctx.lineWidth = 2.5; ctx.setLineDash([6,4]);
+    ctx.strokeRect(ox+f.bx0*k, oz+f.bz0*k, (f.bx1-f.bx0)*k, (f.bz1-f.bz0)*k); ctx.setLineDash([]);
+  }
+}
+function drawGridMap(ctx, k, ox, oz){
+  const {gw, gh, ux0, uz0} = M, lv = M.lv[selLevel], g = lv.g, U = lv.U;
+  const rect = (x,z,c)=>{ ctx.fillStyle=c; ctx.fillRect(ox+ux0[x]*k, oz+uz0[z]*k, (ux0[x+1]-ux0[x])*k+0.5, (uz0[z+1]-uz0[z])*k+0.5); };
+  for(let z=0; z<gh; z++) for(let x=0; x<gw; x++){
+    const v = g[z*gw+x]; if(v===2) continue;
+    if(v===0){ rect(x,z,'#4a463c'); continue; }
+    const u = U[z*gw+x];
+    rect(x,z, u.collapsed ? '#b79c78' : '#ece3cf');
+    const X0 = ox+ux0[x]*k, Z0 = oz+uz0[z]*k, w = (ux0[x+1]-ux0[x])*k, h = (uz0[z+1]-uz0[z])*k;
+    if(u.rubble){ ctx.fillStyle = '#8b7355'; ctx.beginPath(); ctx.arc(X0+u.rubble.cx/B*k, Z0+u.rubble.cz/B*k, Math.max(1.5,u.rubble.R/B*k*0.6), 0, 7); ctx.fill(); }
+    if(!u.cell && u.arch){
+      ctx.strokeStyle = '#b07a3c'; ctx.lineWidth = Math.max(1, k*0.18); ctx.beginPath();
+      if(u.axis==='x'){ ctx.moveTo(X0+w/2, Z0+h*0.15); ctx.lineTo(X0+w/2, Z0+h*0.85); } else { ctx.moveTo(X0+w*0.15, Z0+h/2); ctx.lineTo(X0+w*0.85, Z0+h/2); }
+      ctx.stroke();
+    }
+    if(u.crawl){ ctx.fillStyle = '#6b5a45'; ctx.fillRect(X0+w*0.2, Z0+h*0.2, w*0.6, h*0.6); }
+    if(u.cell && u.cols){ ctx.fillStyle = '#7a6a55'; const r = Math.max(1.2, k*0.16);
+      for(const [a,b] of [[0.12,0.12],[0.88,0.12],[0.12,0.88],[0.88,0.88]]){ ctx.beginPath(); ctx.arc(X0+w*a, Z0+h*b, r, 0, 7); ctx.fill(); } }
+  }
+  for(const [key, n] of lv.niche){
+    const x = key%gw, z = (key/gw)|0, X0 = ox+ux0[x]*k, Z0 = oz+uz0[z]*k, w = (ux0[x+1]-ux0[x])*k, h = (uz0[z+1]-uz0[z])*k;
+    ctx.fillStyle = '#8a6b4a';
+    if(n.side==='E') ctx.fillRect(X0, Z0+h*0.3, w*0.35, h*0.4);
+    if(n.side==='W') ctx.fillRect(X0+w*0.65, Z0+h*0.3, w*0.35, h*0.4);
+    if(n.side==='S') ctx.fillRect(X0+w*0.3, Z0, w*0.4, h*0.35);
+    if(n.side==='N') ctx.fillRect(X0+w*0.3, Z0+h*0.65, w*0.4, h*0.35);
+  }
+  const blk = (b, c)=>{ ctx.fillStyle = c; ctx.fillRect(ox+b.bx*k, oz+b.bz*k, k, k); };
+  if(selLevel===0) rect(lv.entry[0], lv.entry[1], 'rgba(124,148,85,.55)');
+  if(selLevel===M.L-1) rect(lv.exit[0], lv.exit[1], 'rgba(201,85,46,.55)');
+  if(lv.shaft) blk(lv.shaft, '#e0902e');
+  if(lv.arrive) blk(lv.arrive, '#4ab0e0');
+  for(const u of lv.U){ if(!u || !u.candy) continue; ctx.fillStyle = '#e04050'; ctx.beginPath();
+    ctx.arc(ox+(M.ux0[u.x]+M.ux0[u.x+1])/2*k, oz+(M.uz0[u.z]+M.uz0[u.z+1])/2*k, Math.max(1.5,k*0.25), 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#2f7d3a';
+  for(const u of lv.U){ if(!u || !u.tree) continue; const cx = ox+(M.ux0[u.x]+M.ux0[u.x+1])/2*k, cz = oz+(M.uz0[u.z]+M.uz0[u.z+1])/2*k, r = Math.max(2.5, k*0.45);
+    ctx.beginPath(); ctx.moveTo(cx, cz-r); ctx.lineTo(cx+r*0.8, cz+r*0.7); ctx.lineTo(cx-r*0.8, cz+r*0.7); ctx.closePath(); ctx.fill(); }
+}
+function drawPolarMap(ctx, k, ox, oz){
+  const {NX, NZ} = M;
+  const COL = {[P_WALL]:'#4a463c', [P_RING]:'#ece3cf', [P_PASS]:'#ece3cf', [P_HALL]:'#e6d3a8', [P_GATE]:'#7c9455'};
+  const step = Math.max(1, Math.floor(1/k)), sub = k>=3 ? 2 : 1;          // на дрібній карті — грубіше
+  for(let bz=0; bz<NZ; bz+=step) for(let bx=0; bx<NX; bx+=step){
+    for(let sz=0; sz<sub; sz++) for(let sx=0; sx<sub; sx++){
+      const c = polarAt((bx+(sx+0.5)/sub)*B, (bz+(sz+0.5)/sub)*B); if(c===P_VOID) continue;
+      let col = COL[c]; if((c===P_RING||c===P_PASS) && PA.k>0 && M.cells[PA.k][PA.s] && M.cells[PA.k][PA.s].collapsed) col = '#b79c78';
+      ctx.fillStyle = col; ctx.fillRect(ox+(bx+sx/sub)*k, oz+(bz+sz/sub)*k, k*step/sub+0.5, k*step/sub+0.5);
+    }
+  }
+}
+function fragBounds(){
+  const half = fragR*(M.p.corr+M.p.wallT) + Math.ceil(M.p.corr/2);
+  return {bx0:Math.max(0, sel.bx-half), bx1:Math.min(M.NX, sel.bx+half+1), bz0:Math.max(0, sel.bz-half), bz1:Math.min(M.NZ, sel.bz+half+1)};
+}
+function snapSel(bx, bz){
+  if(M.kind==='grid'){ const ux = M.bxU[bx], uz = M.bzU[bz]; if(M.lv[selLevel].g[uz*M.gw+ux]===2) return null;
+    return {bx: Math.floor((M.ux0[ux]+M.ux0[ux+1]-1)/2), bz: Math.floor((M.uz0[uz]+M.uz0[uz+1]-1)/2)}; }
+  const c = polarAt(bx*B+8, bz*B+8);
+  if(c===P_VOID) return null;
+  if(c===P_HALL) return {bx: Math.floor(M.cx/B), bz: Math.floor(M.cz/B)};
+  if(c===P_RING){ const th = (PA.s+0.5)/M.counts[PA.k]*TAU, mr = M.hallR + (PA.k-1)*M.T + M.Wt + M.C/2;
+    return {bx: Math.floor((M.cx+Math.cos(th)*mr)/B), bz: Math.floor((M.cz+Math.sin(th)*mr)/B)}; }
+  return {bx, bz};
+}
+$('map').addEventListener('click', e=>{
+  const r = $('map').getBoundingClientRect(), v = M.view;
+  const bx = Math.floor((e.clientX-r.left-v.ox)/v.k), bz = Math.floor((e.clientY-r.top-v.oz)/v.k);
+  if(bx<0||bz<0||bx>=M.NX||bz>=M.NZ) return;
+  const s = snapSel(bx, bz); if(!s) return;
+  sel = s; drawMap(); scheduleFrag(true);
+});
+function renderLevelBar(){
+  const bar = $('levelBar'); bar.hidden = M.L<2; bar.innerHTML = '';
+  if(M.L<2) return;
+  const lab = document.createElement('span'); lab.textContent = 'Поверх'; bar.appendChild(lab);
+  for(let i=0;i<M.L;i++){ const b = document.createElement('button'); b.type='button'; b.textContent = i+1;
+    b.setAttribute('aria-pressed', String(i===selLevel)); b.addEventListener('click', ()=>{ selLevel = i; renderLevelBar(); drawMap(); scheduleFrag(true); }); bar.appendChild(b); }
+}
+
+// ================= 3D =================
+const gl = $('gl');
+const R3 = new THREE.WebGLRenderer({canvas:gl, antialias:true});
+R3.setPixelRatio(Math.min(2, window.devicePixelRatio||1));
+R3.outputEncoding = THREE.sRGBEncoding;
+R3.setClearColor(0x2a221a);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, 0.5, 20000);
+const grp = new THREE.Group(); scene.add(grp);
+let rotY = 0.75, rotX = 0.62, dist = 400, target = new THREE.Vector3(), camMode = 'out', insideTarget = new THREE.Vector3();
+const FALLBACK = {1:0x8d8576,2:0xc9bfa5,3:0xd8d0bc,4:0x6f665a,5:0xb3a68a,6:0x9a917f,7:0xd7cdb6,8:0x5e5547,9:0x7d7366,10:0xa0703c,11:0x7a4f28,12:0x2f6b3a,13:0xc0392b,14:0xd4a017,15:0xf2c14e};
+const texCache = new Map();
+function partCode(part){
+  if(part>=GLOW0 && part<ALT0){ const l = glowList(); return l[(part-GLOW0) % l.length]; }
+  const k = PART_KEY[part]; return k ? (M.p.mat[k] || M.p.mat.wall) : '';
+}
+function fallbackColor(code, part){
+  const m = /creativeglow-(\d+)/.exec(code||''); if(m && GLOW_RGB[m[1]]) return GLOW_RGB[m[1]];
+  return FALLBACK[part] || 0x888888;
+}
+function materialFor(code, part){
+  const key = code+'|'+part;
+  if(texCache.has(key)) return texCache.get(key);
+  const mat = new THREE.MeshBasicMaterial({color:new THREE.Color(fallbackColor(code, part)).convertSRGBToLinear(), vertexColors:true, side:THREE.DoubleSide});
+  texCache.set(key, mat);
+  if(VST && VST.ready() && code){
+    VST.urlForCode(code).then(url=>{
+      if(!url) return;
+      new THREE.TextureLoader().load(url, t=>{
+        t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestMipmapLinearFilter;
+        t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding;
+        mat.map = t; mat.color.set(0xffffff); mat.needsUpdate = true; render();
+      });
+    });
+  }
+  return mat;
+}
+function resize3(){ const w = gl.clientWidth, h = gl.clientHeight; if(!w||!h) return; R3.setSize(w, h, false); cam.aspect = w/h; cam.fov = camMode==='in' ? 78 : 50; cam.updateProjectionMatrix(); }
+function render(){
+  resize3();
+  const t = camMode==='in' ? insideTarget : target, d = camMode==='in' ? 2 : dist;
+  cam.position.set(t.x+Math.sin(rotY)*Math.cos(rotX)*d, t.y+Math.sin(rotX)*d, t.z+Math.cos(rotY)*Math.cos(rotX)*d);
+  cam.lookAt(t);
+  R3.render(scene, cam);
+}
+(function(){
+  let drag = null;
+  gl.addEventListener('pointerdown', e=>{ drag = {x:e.clientX, y:e.clientY, b:e.button||(e.shiftKey?2:0)}; gl.setPointerCapture(e.pointerId); gl.style.cursor='grabbing'; });
+  gl.addEventListener('pointermove', e=>{
+    if(!drag) return;
+    const dx = e.clientX-drag.x, dy = e.clientY-drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    if(drag.b===2 && camMode==='out'){
+      const s = dist/600, right = new THREE.Vector3(Math.cos(rotY),0,-Math.sin(rotY)), fwd = new THREE.Vector3(Math.sin(rotY),0,Math.cos(rotY));
+      target.addScaledVector(right, -dx*s).addScaledVector(fwd, -dy*s);
+    } else { const sg = camMode==='in' ? -1 : 1; rotY -= dx*0.008*sg; rotX = Math.max(-1.45, Math.min(1.5, rotX + dy*0.008*sg)); }
+    render();
+  });
+  const end = ()=>{ drag = null; gl.style.cursor='grab'; };
+  gl.addEventListener('pointerup', end); gl.addEventListener('pointercancel', end);
+  gl.addEventListener('contextmenu', e=> e.preventDefault());
+  gl.addEventListener('wheel', e=>{ e.preventDefault(); if(camMode==='out'){ dist = Math.max(30, Math.min(8000, dist*(e.deltaY>0?1.12:0.89))); render(); } }, {passive:false});
+})();
+function setCam(m){
+  camMode = m; $('camOut').setAttribute('aria-pressed', String(m==='out')); $('camIn').setAttribute('aria-pressed', String(m==='in'));
+  rotX = m==='in' ? -0.05 : 0.62; $('clipY').disabled = m==='in';
+  scheduleFrag(false);
+}
+$('camOut').addEventListener('click', ()=> setCam('out'));
+$('camIn').addEventListener('click', ()=> setCam('in'));
+document.querySelectorAll('[data-frag]').forEach(b=> b.addEventListener('click', ()=>{
+  fragR = +b.dataset.frag; document.querySelectorAll('[data-frag]').forEach(x=> x.setAttribute('aria-pressed', String(x===b)));
+  drawMap(); scheduleFrag(true);
+}));
+
+function mesh(vol, dims){
+  const out = new Map(), get = (x,y,z)=> vol[(y*dims[2]+z)*dims[0]+x], SH = [0.78, 1.0, 0.86];
+  for(let d=0; d<3; d++){
+    const u=(d+1)%3, v=(d+2)%3, x=[0,0,0], q=[0,0,0]; q[d]=1;
+    const mask = new Int32Array(dims[u]*dims[v]);
+    for(x[d]=-1; x[d]<dims[d];){
+      let n=0;
+      for(x[v]=0; x[v]<dims[v]; x[v]++) for(x[u]=0; x[u]<dims[u]; x[u]++){
+        const a = x[d]>=0 ? get(x[0],x[1],x[2]) : 0, b = x[d]<dims[d]-1 ? get(x[0]+q[0],x[1]+q[1],x[2]+q[2]) : 0;
+        mask[n++] = (!!a===!!b) ? 0 : (a ? a : -b);
+      }
+      x[d]++; n=0;
+      for(let j=0; j<dims[v]; j++) for(let i=0; i<dims[u];){
+        const c = mask[n]; if(!c){ i++; n++; continue; }
+        let w=1; while(i+w<dims[u] && mask[n+w]===c) w++;
+        let h=1, ok=true;
+        for(; j+h<dims[v]; h++){ for(let kk=0;kk<w;kk++) if(mask[n+kk+h*dims[u]]!==c){ ok=false; break; } if(!ok) break; }
+        x[u]=i; x[v]=j;
+        const du=[0,0,0], dv=[0,0,0]; du[u]=w; dv[v]=h;
+        const part = Math.abs(c);
+        if(!out.has(part)) out.set(part, {pos:[], uv:[], col:[], idx:[]});
+        const o = out.get(part), base = o.pos.length/3;
+        const P = [[x[0],x[1],x[2]],[x[0]+du[0],x[1]+du[1],x[2]+du[2]],[x[0]+du[0]+dv[0],x[1]+du[1]+dv[1],x[2]+du[2]+dv[2]],[x[0]+dv[0],x[1]+dv[1],x[2]+dv[2]]];
+        const shade = d===1 ? (c>0 ? 1.0 : 0.55) : SH[d]*(c>0?1:0.92);
+        for(const pt of P){ o.pos.push(pt[0],pt[1],pt[2]); const U = d===0 ? pt[2] : pt[0], V = d===1 ? pt[2] : pt[1]; o.uv.push(U/B, V/B); o.col.push(shade,shade,shade); }
+        if(c>0) o.idx.push(base,base+1,base+2, base,base+2,base+3); else o.idx.push(base,base+2,base+1, base,base+3,base+2);
+        for(let l=0;l<h;l++) for(let kk=0;kk<w;kk++) mask[n+kk+l*dims[u]]=0;
+        i+=w; n+=w;
+      }
+    }
+  }
+  return out;
+}
+let fragTimer = 0;
+function scheduleFrag(resetCam){ clearTimeout(fragTimer); $('busy').hidden = false; fragTimer = setTimeout(()=> buildFrag(resetCam), 30); }
+function buildFrag(resetCam){
+  if(!sel) return;
+  const f = fragBounds(), H = M.H;
+  const base = selLevel*(H+1), topL = selLevel===M.L-1;
+  const by0 = base, by1 = Math.min(M.NY, base + H + 1 + (topL ? (M.NY - M.L*(H+1)) : 1));
+  const nx = f.bx1-f.bx0, nz = f.bz1-f.bz0, ny = by1-by0;
+  const dims = [nx*B, ny*B, nz*B];
+  const vol = new Uint8Array(dims[0]*dims[1]*dims[2]), tmp = new Uint8Array(4096);
+  if(resetCam) $('clipY').value = Math.min(100, Math.ceil((M.p.roof ? M.s : M.Ytop + B) / dims[1] * 100));
+  const clip = camMode==='in' ? dims[1] : Math.round(+$('clipY').value/100 * dims[1]);
+  const alts = altList();
+  for(let by=by0; by<by1; by++) for(let bz=f.bz0; bz<f.bz1; bz++) for(let bx=f.bx0; bx<f.bx1; bx++){
+    let r = blockVox(bx, by, bz, tmp);
+    if(r===-1) continue;
+    const ai = wallAlt(bx, by, bz, alts.length), wallPart = ai<0 ? WALL : ALT0+ai;
+    if(r===WALL) r = wallPart;
+    const X0 = (bx-f.bx0)*B, Z0 = (bz-f.bz0)*B, Y0 = (by-by0)*B;
+    for(let y=0;y<B;y++){
+      if(Y0+y >= clip) break;
+      for(let z=0;z<B;z++){
+        const row = ((Y0+y)*dims[2]+Z0+z)*dims[0]+X0;
+        if(r===CHEST){ if(y<14 && z>0 && z<15) vol.fill(CHEST, row+1, row+15); }
+        else if(r===LADDER){ if(z<2) vol.fill(LADDER, row+1, row+15); }
+        else if(r>0) vol.fill(r, row, row+B);
+        else for(let x=0;x<B;x++){ const v = tmp[(y*16+z)*16+x]; vol[row+x] = v===WALL ? wallPart : v; }
+      }
+    }
+  }
+  const parts = mesh(vol, dims);
+  grp.children.slice().forEach(c=>{ grp.remove(c); c.geometry.dispose(); });
+  for(const [part, o] of parts){
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(o.pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(o.uv, 2));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(o.col, 3));
+    geo.setIndex(o.idx);
+    const code = part>=ALT0 ? alts[part-ALT0] : part===CHEST ? '' : partCode(part);
+    grp.add(new THREE.Mesh(geo, materialFor(code, part>=ALT0 ? WALL : part)));
+  }
+  grp.position.set(-dims[0]/2, 0, -dims[2]/2);
+  if(resetCam){ target.set(0, M.Y0 + (H*B)/2, 0); dist = Math.max(dims[0], dims[2])*1.5; }
+  insideTarget.set((sel.bx+0.5-f.bx0)*B - dims[0]/2, M.Y0 + 1.6*B, (sel.bz+0.5-f.bz0)*B - dims[2]/2);
+  $('busy').hidden = true;
+  $('v-clipY').textContent = clip>=dims[1] ? 'усе' : (clip/B).toFixed(1)+' бл.';
+  $('selInfo').textContent = describeSel();
+  render();
+}
+function describeSel(){
+  if(M.kind==='polar'){ const c = polarAt(sel.bx*B+8, sel.bz*B+8);
+    return c===P_HALL ? 'Центральна зала' : c===P_RING ? (M.cells[PA.k][PA.s].deg===1 ? 'Тупик' : 'Коридор кільця '+PA.k) : c===P_PASS||c===P_GATE ? 'Прохід' : 'Стіна'; }
+  const ux = M.bxU[sel.bx], uz = M.bzU[sel.bz], u = M.lv[selLevel].U[uz*M.gw+ux];
+  const lvTxt = M.L>1 ? 'Поверх '+(selLevel+1)+': ' : '';
+  return lvTxt + (u ? (u.cell ? (u.deg>=3 ? 'розвилка' : u.deg===1 ? 'тупик' : 'коридор') : (u.arch ? 'прохід з аркою' : 'прохід')) : 'стіна');
+}
+$('clipY').addEventListener('input', ()=> scheduleFrag(false));
+window.addEventListener('resize', ()=>{ drawMap(); render(); });
+function texNote(){
+  const el = $('texnote');
+  if(!VST){ el.textContent = 'Текстури доступні, коли сторінка відкрита в Майстерні.'; return; }
+  if(VST.ready()){ el.textContent = ''; return; }
+  el.innerHTML = 'Без текстур: <a id="tnc">підключи теку гри</a>, щоб бачити справжні блоки.';
+  $('tnc').addEventListener('click', ()=> VST.connect());
+}
+if(VST) VST.onChange(()=>{ texCache.clear(); texNote(); paintSwatches(); if(sel) buildFrag(false); });
+
+// ================= UI =================
+function paintSwatches(){
+  PARTS.forEach(([k])=>{
+    const inp = $('m-'+k), sw = $('sw-'+k), nm = $('nm-'+k);
+    const code = inp.value.split(',')[0].trim(), info = VST && code ? VST.info(code) : null;
+    nm.textContent = code ? (info ? info.n : (VST ? 'немає в каталозі будівельних блоків — перевір код' : code)) : (k==='alt' ? 'без домішок' : 'як стіни');
+    sw.style.backgroundImage = '';
+    sw.style.backgroundColor = '#'+(FALLBACK[PART_KEY.indexOf(k)]||0x6a5843).toString(16).padStart(6,'0');
+    if(VST && code) VST.urlForCode(code).then(u=>{ if(u) sw.style.backgroundImage = 'url("'+u+'")'; });
+  });
+}
+function renderMats(){
+  const box = $('mats'); box.innerHTML = '';
+  PARTS.forEach(([k, label])=>{
+    const d = document.createElement('div'); d.className = 'mat';
+    d.innerHTML = '<button type="button" class="sw" id="sw-'+k+'" aria-label="Вибрати блок: '+label+'"></button>'+
+      '<label for="m-'+k+'">'+label+'</label><input type="text" id="m-'+k+'" class="code" spellcheck="false" autocomplete="off"><div class="nm" id="nm-'+k+'"></div>';
+    box.appendChild(d);
+    $('m-'+k).addEventListener('input', ()=>{ paintSwatches(); changed(false); });
+    $('sw-'+k).addEventListener('click', async ()=>{
+      if(!VST){ alert('Вибір із текстурами працює, коли сторінка відкрита в Майстерні.'); return; }
+      const inp = $('m-'+k), cur = k==='alt' ? (inp.value.split(',').pop()||'').trim() : inp.value;
+      const v = await VST.pick({value:cur, title:label}); if(!v) return;
+      if(k==='alt'){ const list = inp.value.split(',').map(s=>s.trim()).filter(Boolean); if(!list.includes(v)) list.push(v); inp.value = list.join(', '); }
+      else inp.value = v;
+      paintSwatches(); changed(false);
+    });
+  });
+  $('m-ladder').value = 'game:ladder-wood-north';
+}
+function renderLoot(){
+  if(!window.LootSets){ $('lootSets').innerHTML = '<p class="hint">Набори луту доступні в Майстерні.</p>'; return; }
+  LS = LootSets.create({mount:$('lootSets'), storageKey:'vsArchLootSets.v1', onChange:()=> changed(false), kinds:[
+    {key:'deadend', label:'Тупики', def:'common'},
+    {key:'hall', label:'Зали на розвилках', def:'common'},
+    {key:'corridor', label:'Коридори', def:'common'},
+    {key:'treasure', label:'Зали зі скарбами', def:'rich'},
+    {key:'finish', label:'Нагорода на фініші', def:'rich'},
+  ]});
+}
+function renderStyles(){
+  const box = $('styles'); box.innerHTML = '';
+  for(const [k, st] of Object.entries(STYLES)){
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'style'; b.dataset.k = k;
+    b.innerHTML = '<b>'+st.name+'</b><span>'+st.desc+'</span>';
+    b.setAttribute('aria-pressed', String(k===styleKey)); b.addEventListener('click', ()=> applyStyle(k)); box.appendChild(b);
+  }
+}
+function applyStyle(k){
+  styleKey = k; const st = STYLES[k];
+  for(const [id, v] of Object.entries(Object.assign({}, STYLE_BASE, st.d))){ const el = $(id); if(el.type==='checkbox') el.checked = v; else el.value = v; }
+  const FESTIVE_DEF = {tree:'game:creativeblock-43', deco1:'game:creativeblock-32', deco2:'game:creativeblock-36', deco3:'game:creativeblock-79', glow:'game:creativeglow-32, game:creativeglow-37, game:creativeglow-42, game:creativeglow-52, game:creativeglow-57'};
+  PARTS.forEach(([p])=>{ if(p!=='ladder') $('m-'+p).value = st.m[p] || FESTIVE_DEF[p] || ''; });
+  document.querySelectorAll('.style').forEach(b=> b.setAttribute('aria-pressed', String(b.dataset.k===k)));
+  paintSwatches(); changed(true);
+}
+function renderShapes(){
+  const box = $('shapes'); box.innerHTML = '';
+  for(const [k, label] of SHAPES){ const b = document.createElement('button'); b.type='button'; b.className='pick'; b.textContent = label; b.dataset.s = k;
+    b.addEventListener('click', ()=> setShape(k)); box.appendChild(b); }
+}
+function setShape(k){
+  shapeKind = k;
+  document.querySelectorAll('#shapes .pick').forEach(b=> b.setAttribute('aria-pressed', String(b.dataset.s===k)));
+  document.querySelectorAll('[data-only]').forEach(el=> el.hidden = !el.dataset.only.split(' ').includes(k));
+  document.querySelectorAll('[data-not]').forEach(el=> el.hidden = el.dataset.not.split(' ').includes(k));
+  if(k==='custom') drawMask();
+  sel = null; selLevel = 0; changed(true);
+}
+
+// ----- свій малюнок -----
+function ensureCustom(cols, rows){
+  if(customMask && customDims[0]===cols && customDims[1]===rows) return;
+  const old = customMask, [oc, or] = customDims, m = new Uint8Array(cols*rows);
+  for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
+    if(old){ const sx = Math.floor((x+0.5)/cols*oc), sy = Math.floor((y+0.5)/rows*or); m[y*cols+x] = old[sy*oc+sx]; }
+    else { const u=(x+0.5)/cols*2-1, v=(y+0.5)/rows*2-1; m[y*cols+x] = (Math.abs(u)<0.9 && Math.abs(v)<0.9 && !(Math.abs(u)<0.35 && Math.abs(v)<0.35)) ? 1 : 0; }
+  }
+  customMask = m; customDims = [cols, rows];
+}
+function drawMask(){
+  const cols = +$('cols').value, rows = +$('rows').value; ensureCustom(cols, rows);
+  const cv = $('maskCanvas'), s = Math.max(4, Math.floor(300/Math.max(cols,rows)));
+  cv.width = cols*s; cv.height = rows*s;
+  const ctx = cv.getContext('2d'); ctx.fillStyle = '#17120d'; ctx.fillRect(0,0,cv.width,cv.height);
+  for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){ ctx.fillStyle = customMask[y*cols+x] ? '#d4a657' : '#2a221a'; ctx.fillRect(x*s+0.5, y*s+0.5, s-1, s-1); }
+}
+(function(){
+  const cv = $('maskCanvas'); let painting = -1;
+  const paint = e=>{ const r = cv.getBoundingClientRect(), [cols, rows] = customDims;
+    const x = Math.floor((e.clientX-r.left)/r.width*cols), y = Math.floor((e.clientY-r.top)/r.height*rows);
+    if(x<0||y<0||x>=cols||y>=rows) return; customMask[y*cols+x] = painting; drawMask(); };
+  cv.addEventListener('contextmenu', e=> e.preventDefault());
+  cv.addEventListener('pointerdown', e=>{ painting = e.button===2 ? 0 : 1; cv.setPointerCapture(e.pointerId); paint(e); });
+  cv.addEventListener('pointermove', e=>{ if(painting>=0) paint(e); });
+  cv.addEventListener('pointerup', ()=>{ if(painting>=0){ painting = -1; changed(false); } });
+  $('mask-clear').addEventListener('click', ()=>{ customMask.fill(0); drawMask(); changed(false); });
+  $('mask-fill').addEventListener('click', ()=>{ customMask.fill(1); drawMask(); changed(false); });
+})();
+
+// ================= ОНОВЛЕННЯ =================
+let mapTimer = 0, estTimer = 0;
+function changed(resetCam){
+  clearTimeout(mapTimer);
+  mapTimer = setTimeout(()=>{
+    const p = readP();
+    if(p.shape==='custom') drawMask();
+    buildModel(p);
+    if(selLevel >= M.L) selLevel = 0;
+    if(!sel || sel.bx>=M.NX || sel.bz>=M.NZ || resetCam) sel = pickDefaultSel();
+    renderLevelBar(); drawMap(); updateStats(); scheduleFrag(resetCam);
+  }, 60);
+}
+function pickDefaultSel(){
+  if(M.kind==='polar') return {bx: Math.floor(M.cx/B), bz: Math.floor(M.cz/B)};
+  let best = null, bd = 1e9;
+  for(const u of M.lv[selLevel].U){ if(!u || !u.cell) continue;
+    const d = Math.hypot(u.x-M.gw/2, u.z-M.gh/2) - (u.deg>=3 ? 4 : 0); if(d<bd){ bd=d; best=u; } }
+  return best ? snapSel(M.ux0[best.x], M.uz0[best.z]) : {bx:1, bz:1};
+}
+function updateStats(){
+  $('st-size').textContent = M.NX+' × '+M.NY+' × '+M.NZ;
+  let nc = 0; for(let l=0;l<M.L;l++) nc += chestsOf(l).size;
+  $('st-chests').textContent = nc;
+  $('st-chis').textContent = '…'; $('st-file').textContent = 'рахую…';
+  $('st-filebox').classList.remove('warn','good');
+  clearTimeout(estTimer); estTimer = setTimeout(estimate, 250);
+}
+
+// ================= ЕКСПОРТ =================
+function ascii85Encode(bytes){const out=[];let i=0;const n=bytes.length;
+ const enc=(b0,b1,b2,b3,take)=>{let v=((b0*16777216)+(b1*65536)+(b2*256)+b3)>>>0;const c=new Array(5);for(let k=4;k>=0;k--){c[k]=String.fromCharCode((v%85)+33);v=Math.floor(v/85)}return c.slice(0,take).join('')};
+ while(i+4<=n){const a=bytes[i],b=bytes[i+1],c=bytes[i+2],d=bytes[i+3];out.push(a===0&&b===0&&c===0&&d===0?'z':enc(a,b,c,d,5));i+=4}
+ const r=n-i;if(r>0){const t=[0,0,0,0];for(let k=0;k<r;k++)t[k]=bytes[i+k];out.push(enc(t[0],t[1],t[2],t[3],r+1))}
+ return out.join('')}
+// чизльований блок (формат воксельного конструктора)
+class TW{constructor(){this.b=[]}
+ u8(v){this.b.push(v&255)}
+ i32(v){v=v|0;this.b.push(v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255)}
+ str(s){const u=new TextEncoder().encode(s);let n=u.length;while(n>=128){this.u8((n&127)|128);n>>=7}this.u8(n);for(const x of u)this.b.push(x)}
+ int(k,v){this.u8(1);this.str(k);this.i32(v)}
+ string(k,v){this.u8(5);this.str(k);this.str(v)}
+ ints(k,a){this.u8(11);this.str(k);this.i32(a.length);for(const v of a)this.i32(v)}
+ bytes(k,a){this.u8(8);this.str(k);this.b.push(a.length&255,(a.length>>8)&255);for(const v of a)this.u8(v)}}
+const pk=(x1,y1,z1,x2,y2,z2,m)=>((x1|(y1<<4)|(z1<<8)|(x2<<12)|(y2<<16)|(z2<<20))|(m<<24))>>>0;
+function cover(g,flat){const used=new Uint8Array(4096),out=[],I=(x,y,z)=>(y*16+z)*16+x;
+ for(let y=0;y<16;y++)for(let z=0;z<16;z++)for(let x=0;x<16;x++){const m=g[I(x,y,z)];if(!m||used[I(x,y,z)])continue;
+  const ok=(xa,xb,za,zb,ya,yb)=>{for(let yy=ya;yy<=yb;yy++)for(let zz=za;zz<=zb;zz++)for(let xx=xa;xx<=xb;xx++){const i=I(xx,yy,zz);if(g[i]!==m||used[i])return false}return true};
+  let x2=x;while(x2<15&&ok(x2+1,x2+1,z,z,y,y))x2++;
+  let z2=z;while(z2<15&&ok(x,x2,z2+1,z2+1,y,y))z2++;
+  let y2=y;if(!flat)while(y2<15&&ok(x,x2,z,z2,y2+1,y2+1))y2++;
+  for(let yy=y;yy<=y2;yy++)for(let zz=z;zz<=z2;zz++)for(let xx=x;xx<=x2;xx++)used[I(xx,yy,zz)]=1;
+  out.push(pk(x,y,z,x2,y2,z2,m-1))}
+ return out}
+// Те саме жадібне розбиття на прямокутні шматки, але з довільним порядком осей.
+// Пробуємо всі 6 порядків і беремо найкоротший — форма та сама, лише записана меншою кількістю шматків.
+const AXIS_ORDERS = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+function coverOrder(g, ord){
+  const used = new Uint8Array(4096), out = [], I = c=> (c[1]*16+c[2])*16+c[0];
+  const [a,b,c] = ord, p = [0,0,0], q = [0,0,0];
+  const ok = (lo, hi)=>{ for(q[1]=lo[1];q[1]<=hi[1];q[1]++) for(q[2]=lo[2];q[2]<=hi[2];q[2]++) for(q[0]=lo[0];q[0]<=hi[0];q[0]++){ const i=I(q); if(g[i]!==ok.m||used[i]) return false; } return true; };
+  for(p[c]=0;p[c]<16;p[c]++) for(p[b]=0;p[b]<16;p[b]++) for(p[a]=0;p[a]<16;p[a]++){
+    const i0 = I(p), m = g[i0]; if(!m || used[i0]) continue;
+    ok.m = m;
+    const lo = p.slice(), hi = p.slice();
+    for(const ax of ord){
+      while(hi[ax]<15){ const l2 = lo.slice(), h2 = hi.slice(); l2[ax] = h2[ax] = hi[ax]+1; if(!ok(l2, h2)) break; hi[ax]++; }
+    }
+    for(q[1]=lo[1];q[1]<=hi[1];q[1]++) for(q[2]=lo[2];q[2]<=hi[2];q[2]++) for(q[0]=lo[0];q[0]<=hi[0];q[0]++) used[I(q)] = 1;
+    out.push(pk(lo[0],lo[1],lo[2],hi[0],hi[1],hi[2],m-1));
+  }
+  return out;
+}
+function coverBest(g){
+  let best = null;
+  for(const o of AXIS_ORDERS){ const r = coverOrder(g, o); if(!best || r.length < best.length) best = r; }
+  return best;
+}
+// Компактний чизльований блок: лише матеріали й форма. Перевірено в грі 1.22.7 (імпорт World Edit):
+// координати гра підставляє сама, а прапорці граней, тіні й сніг перераховує під час завантаження.
+function chiselEntityCompact(mats, cub){ const w = new TW(); w.ints('materials', mats); w.ints('cuboids', cub); w.u8(0); return ascii85Encode(w.b); }
+function topMask(g){const t=new Uint8Array(4096);for(let y=0;y<16;y++)for(let z=0;z<16;z++)for(let x=0;x<16;x++){const i=(y*16+z)*16+x;if(g[i]&&(y===15||!g[i+256]))t[i]=g[i]}return t}
+const ROT=368640;
+function chiselEntity(o){const w=new TW();
+ w.int('posx',0);w.int('posy',0);w.int('posz',0);w.string('blockCode','chiseledblock');
+ w.ints('snowcuboids',o.snow);w.ints('materials',o.mats);w.int('decorRot',0);w.int('rotation',ROT);w.ints('cuboids',o.cub);
+ w.bytes('emitSideAo',[o.ao]);w.bytes('sideSolid',[o.solid]);w.bytes('sideAlmostSolid',[o.almost]);w.string('blockName',o.name||'');
+ w.ints('availMaterialQuantities',o.qty);w.u8(0);return ascii85Encode(w.b)}
+// скриня (формат генератора лабіринтів, звірений з ігровим експортом)
+class VsTreeWriter{
+  constructor(){ this.bytes = []; }
+  u8(v){ this.bytes.push(v & 0xFF); }
+  i32(v){ v = v|0; this.bytes.push(v&0xFF, (v>>>8)&0xFF, (v>>>16)&0xFF, (v>>>24)&0xFF); }
+  str(s){ const u = new TextEncoder().encode(s); this.u8(u.length); for(const b of u) this.bytes.push(b); }
+  entryInt(k, v){ this.u8(1); this.str(k); this.i32(v); }
+  entryString(k, v){ this.u8(5); this.str(k); this.str(v); }
+  startCompound(k){ this.u8(6); this.str(k); }
+  endCompound(){ this.u8(0); }
+  // cls: 0 — блок (id з BlockCodes), 1 — предмет (id з ItemCodes)
+  itemSlot(slot, id, qty, cls){ this.u8(7); this.str(slot); this.u8(0); this.i32(cls); this.i32(id); this.i32(qty); this.u8(0); }
+}
+// Картини, колоди, дошки, камінь тощо — у грі це блоки: у скрині їх треба записувати як блоки,
+// інакше гра під час імпорту відкидає такі слоти
+const BLOCK_LOOT = /^game:(painting|log|logsection|debarkedlog|planks|rock|rockpolished|cobblestone|stonebricks|drystone|plaster|clayshingleblock|glass|lantern|torch|chest|barrel|ladder|candle|flowerpot)-/;
+const isBlockCode = c=> BLOCK_LOOT.test(c) || !!(VST && VST.info(c));
+function chestEntity(code, items){
+  const w = new VsTreeWriter();
+  w.entryInt('posx',0); w.entryInt('posy',0); w.entryInt('posz',0); w.entryString('blockCode', code);
+  w.startCompound('inventory'); w.entryInt('qslots', 16); w.startCompound('slots');
+  items.slice(0,16).forEach((it,i)=> w.itemSlot(String(i), it.localId, it.qty, it.cls));   // слоти рахуються з 0
+  w.endCompound(); w.endCompound(); w.endCompound();
+  return ascii85Encode(w.bytes);
+}
+
+// Спільне для експорту й оцінки розміру: кодує один блок
+function makeEncoder(){
+  const p = M.p, codes = [], items = [], itemId = new Map(), fullChisel = $('fullChisel').checked;
+  const idOf = c=>{ c = norm(c); let i = codes.indexOf(c); if(i<0){ codes.push(c); i = codes.length-1; } return 2+i; };
+  const part2code = {}; PART_KEY.forEach((k,i)=>{ if(k) part2code[i] = norm(p.mat[k] || (k==='ladder' ? 'game:ladder-wood-north' : p.mat.wall)); });
+  glowList().forEach((c,i)=> part2code[GLOW0+i] = c);
+  const alts = altList();
+  const wallId = (bx,by,bz)=>{ const ai = wallAlt(bx,by,bz,alts.length); return idOf(ai<0 ? part2code[WALL] : alts[ai]); };
+  const g = new Uint8Array(4096);
+  function enc(bx, by, bz){
+    const r = blockVox(bx, by, bz, g);
+    if(r===-1) return null;
+    const packed = bx + bz*1024 + by*1048576;
+    if(r===CHEST){
+      const [l] = M.kind==='polar' ? [0] : levelOf(by), ch = chestsOf(l).get(bx*4096+bz), code = 'game:chest-'+ch.facing;
+      const res = ch.items.map(it=>{
+        if(isBlockCode(it.code)) return {localId:idOf(it.code), qty:it.qty, cls:0};
+        if(!itemId.has(it.code)){ itemId.set(it.code, items.length+1); items.push(it.code); }
+        return {localId:itemId.get(it.code), qty:it.qty, cls:1};
+      });
+      return [packed, idOf(code), chestEntity(code.replace(/^game:/,''), res)];
+    }
+    if(r>0) return [packed, r===WALL ? wallId(bx,by,bz) : idOf(part2code[r]), null];
+    const ids = new Map(), loc = [], qty = [], wid = wallId(bx,by,bz);
+    for(let n=0;n<4096;n++){ const v = g[n]; if(!v) continue;
+      const bid = v===WALL ? wid : idOf(part2code[v]);
+      let li = ids.get(bid); if(li===undefined){ loc.push(bid); qty.push(0); li = loc.length; ids.set(bid, li); }
+      g[n] = li; qty[li-1]++; }
+    if(!fullChisel) return [packed, 1, chiselEntityCompact(loc, coverBest(g))];
+    const fc=[0,0,0,0,0,0];
+    for(let y=0;y<16;y++)for(let z=0;z<16;z++)for(let x=0;x<16;x++){ if(!g[(y*16+z)*16+x]) continue; if(z===0)fc[0]++; if(x===15)fc[1]++; if(z===15)fc[2]++; if(x===0)fc[3]++; if(y===15)fc[4]++; if(y===0)fc[5]++; }
+    let solid=0, almost=0; fc.forEach((c,n)=>{ if(c===256) solid|=1<<n; if(c>=218) almost|=1<<n; });
+    return [packed, 1, chiselEntity({snow:cover(topMask(g),true), mats:loc, cub:cover(g,false), ao:almost, solid, almost, qty})];
+  }
+  return {enc, codes, items};
+}
+// байти, які рядок займе в JSON: індекс, ідентифікатор і, для сутностей, ключ із рядком
+function rowBytes(r){ const k = String(r[0]).length; return k + 1 + String(r[1]).length + 1 + (r[2] ? k + 6 + r[2].length : 0); }
+
+// Оцінка розміру: вибірка блоків + точний облік скринь
+function estimate(){
+  const {NX, NY, NZ} = M, total = NX*NY*NZ, n = Math.min(total, 1400);
+  const E = makeEncoder(), rnd = mulberry32(M.S ^ 0x1234567);
+  let bytes = 0, chis = 0;
+  for(let i=0;i<n;i++){
+    const idx = n===total ? i : Math.floor(rnd()*total);
+    const bx = idx % NX, bz = Math.floor(idx/NX) % NZ, by = Math.floor(idx/(NX*NZ));
+    const r = E.enc(bx, by, bz); if(!r) continue;
+    if(r[2] && r[1]===1) chis++;
+    if(!(r[2] && r[1]!==1)) bytes += rowBytes(r);          // скрині рахуємо окремо, точно
+  }
+  let est = bytes * total/n, chests = 0;
+  for(let l=0;l<M.L;l++) for(const [key, ch] of chestsOf(l)){
+    chests++; est += 30 + ch.items.length*14 + 240;
+  }
+  est += 400 + E.codes.length*48 + 40*14;
+  const kb = Math.round(est/1024), chisEst = Math.round(chis*total/n);
+  $('st-chis').textContent = '≈ '+chisEst.toLocaleString('uk-UA');
+  $('st-file').textContent = '≈ '+kb+' КБ';
+  const over = est > LIMIT, near = est > LIMIT*0.85;
+  $('st-filebox').classList.toggle('warn', over); $('st-filebox').classList.toggle('good', !near);
+  $('export').disabled = Math.max(NX,NY,NZ) > 1024;
+  const msg = $('msg');
+  if(over){ msg.classList.add('bad'); msg.textContent = 'Увага: схематика вийде приблизно '+kb+' КБ — більше за 200 КБ. Зберегти можна, але щоб зменшити, зменш лабіринт (клітинки, кільця, поверхи) або вимкни частину прикрас: карниз, плінтус, нервюри, колони.'; }
+  else if(msg.classList.contains('bad') || /приблизно/.test(msg.textContent)){ msg.classList.remove('bad'); msg.textContent = near ? 'Близько до ліміту 200 КБ — точний розмір перевіриться під час експорту.' : ''; }
+}
+
+async function doExport(){
+  const btn = $('export'), msg = $('msg'); btn.disabled = true; msg.classList.remove('bad');
+  try{
+    const {NX, NY, NZ} = M, E = makeEncoder(), rows = [];
+    let nChis = 0, nChest = 0;
+    for(let by=0; by<NY; by++) for(let bz=0; bz<NZ; bz++){
+      for(let bx=0; bx<NX; bx++){ const r = E.enc(bx, by, bz); if(!r) continue; rows.push(r); if(r[2]){ if(r[1]===1) nChis++; else nChest++; } }
+      if((bz & 7)===0){ msg.textContent = 'Будую схематику… '+Math.round((by*NZ+bz+1)/(NY*NZ)*100)+'%'; await new Promise(r=>setTimeout(r)); }
+    }
+    rows.sort((a,b)=> a[0]-b[0]);
+    const BlockCodes = {'1':'game:chiseledblock'}; E.codes.forEach((c,i)=> BlockCodes[String(2+i)] = c);
+    const ItemCodes = {}; E.items.forEach((c,i)=> ItemCodes[String(i+1)] = c);
+    const BlockEntities = {}; rows.forEach(r=>{ if(r[2]) BlockEntities[String(r[0])] = r[2]; });
+    const sch = {GameVersion:'1.22.7', SizeX:NX, SizeY:NY, SizeZ:NZ, BlockCodes, ItemCodes, Indices:rows.map(r=>r[0]), BlockIds:rows.map(r=>r[1]), DecorIndices:[], DecorIds:[], BlockEntities, Entities:[]};
+    const json = JSON.stringify(sch), size = new Blob([json]).size, kb = Math.round(size/1024);
+    $('st-chis').textContent = nChis.toLocaleString('uk-UA'); $('st-file').textContent = kb+' КБ';
+    $('st-filebox').classList.toggle('warn', size>LIMIT); $('st-filebox').classList.toggle('good', size<=LIMIT);
+    const base = ($('fname').value.trim() || 'labyrinth').replace(/[^\w\-]+/g,'_');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], {type:'application/json'})); a.download = base+'.json'; a.click();
+    setTimeout(()=> URL.revokeObjectURL(a.href), 4000);
+    const unknown = E.codes.filter(c=> VST && !VST.info(c) && !/^game:(chest|ladder)-/.test(c));
+    msg.classList.toggle('bad', size > LIMIT);
+    msg.textContent = (size > LIMIT ? 'Увага: файл більший за 200 КБ. ' : '') + base+'.json — '+kb+' КБ, '+NX+'×'+NY+'×'+NZ+' блоків, скринь: '+nChest+'. Поклади файл у теку WorldEdit (VintagestoryData), стань у північно-західному нижньому куті, познач його командами /we 1 і /we 2 та виконай /we imp '+base+'.'
+      + (unknown.length ? ' Перевір коди, яких немає в каталозі: '+unknown.join(', ')+'.' : '');
+  }catch(e){ msg.classList.add('bad'); msg.textContent = 'Не вдалося зібрати схематику: '+e.message; }
+  btn.disabled = false;
+}
+$('export').addEventListener('click', doExport);
+$('fullChisel').addEventListener('input', ()=> updateStats());
+
+document.querySelectorAll('#tp-maze input, #tp-detail input, #tp-detail select, #tp-size input, #tp-loot input').forEach(el=>{
+  if(el.closest('#lootSets')) return;
+  el.addEventListener('input', ()=>{ if(el.id==='cols'||el.id==='rows'){ if(shapeKind==='custom') drawMask(); } changed(false); });
+});
+$('altPct').addEventListener('input', ()=> changed(false));
+$('reseed').addEventListener('click', ()=>{ $('seed').value = Math.floor(Math.random()*1e6); changed(true); });
+$('regen').addEventListener('click', ()=>{ $('seed').value = Math.floor(Math.random()*1e6); changed(true); });
+(function(){
+  const tabs = Array.from(document.querySelectorAll('.tab'));
+  const select = (t, f)=>{ tabs.forEach(x=>{ const on = x===t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on?0:-1; $(x.getAttribute('aria-controls')).hidden = !on; }); if(f) t.focus(); };
+  tabs.forEach((t,i)=>{ t.addEventListener('click', ()=> select(t));
+    t.addEventListener('keydown', e=>{ const j = e.key==='ArrowRight' ? (i+1)%tabs.length : e.key==='ArrowLeft' ? (i-1+tabs.length)%tabs.length : -1; if(j>=0){ e.preventDefault(); select(tabs[j], true); } }); });
+})();
+
+// ================= СТАРТ =================
+renderStyles(); renderMats(); renderLoot(); renderShapes(); texNote();
+document.querySelectorAll('#shapes .pick').forEach(b=> b.setAttribute('aria-pressed', String(b.dataset.s===shapeKind)));
+document.querySelectorAll('[data-only]').forEach(el=> el.hidden = !el.dataset.only.split(' ').includes(shapeKind));
+document.querySelectorAll('[data-not]').forEach(el=> el.hidden = el.dataset.not.split(' ').includes(shapeKind));
+applyStyle('gothic');
+new ResizeObserver(()=>{ if(M){ drawMap(); render(); } }).observe($('mapWrap'));
+new ResizeObserver(()=> render()).observe($('glWrap'));
+</script>
+</body>
+</html>

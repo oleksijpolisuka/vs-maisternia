@@ -1,0 +1,2877 @@
+{
+ "catalog": {
+  "version": "1.22.7",
+  "items": [
+   {
+    "c": "game:rock-andesite",
+    "n": "Андезит",
+    "g": "Камінь",
+    "t": "block/stone/rock/andesite1"
+   },
+   {
+    "c": "game:rock-chalk",
+    "n": "Крейда",
+    "g": "Камінь",
+    "t": "block/stone/rock/chalk1"
+   },
+   {
+    "c": "game:rock-chert",
+    "n": "Флінт",
+    "g": "Камінь",
+    "t": "block/stone/rock/chert1"
+   },
+   {
+    "c": "game:rock-conglomerate",
+    "n": "Конгломерат",
+    "g": "Камінь",
+    "t": "block/stone/rock/conglomerate1"
+   },
+   {
+    "c": "game:rock-limestone",
+    "n": "Вапняк",
+    "g": "Камінь",
+    "t": "block/stone/rock/limestone1"
+   },
+   {
+    "c": "game:rock-claystone",
+    "n": "Аргіліт",
+    "g": "Камінь",
+    "t": "block/stone/rock/claystone1"
+   },
+   {
+    "c": "game:rock-granite",
+    "n": "Граніт",
+    "g": "Камінь",
+    "t": "block/stone/rock/granite1"
+   },
+   {
+    "c": "game:rock-sandstone",
+    "n": "Пісковик",
+    "g": "Камінь",
+    "t": "block/stone/rock/sandstone1"
+   },
+   {
+    "c": "game:rock-shale",
+    "n": "Глинистий сланець",
+    "g": "Камінь",
+    "t": "block/stone/rock/shale1"
+   },
+   {
+    "c": "game:rock-basalt",
+    "n": "Базальт",
+    "g": "Камінь",
+    "t": "block/stone/rock/basalt1"
+   },
+   {
+    "c": "game:rock-peridotite",
+    "n": "Перидотит",
+    "g": "Камінь",
+    "t": "block/stone/rock/peridotite1"
+   },
+   {
+    "c": "game:rock-phyllite",
+    "n": "Філіт",
+    "g": "Камінь",
+    "t": "block/stone/rock/phyllite1"
+   },
+   {
+    "c": "game:rock-slate",
+    "n": "Шифер",
+    "g": "Камінь",
+    "t": "block/stone/rock/slate1"
+   },
+   {
+    "c": "game:rock-obsidian",
+    "n": "Обсидіан",
+    "g": "Камінь",
+    "t": "block/stone/rock/obsidian1"
+   },
+   {
+    "c": "game:rock-kimberlite",
+    "n": "Кімберліт",
+    "g": "Камінь",
+    "t": "block/stone/rock/kimberlite1"
+   },
+   {
+    "c": "game:rock-scoria",
+    "n": "Шлак",
+    "g": "Камінь",
+    "t": "block/stone/rock/scoria1"
+   },
+   {
+    "c": "game:rock-tuff",
+    "n": "Вулканічно-туфовий камінь",
+    "g": "Камінь",
+    "t": "block/stone/rock/tuff1"
+   },
+   {
+    "c": "game:rock-bauxite",
+    "n": "Боксит",
+    "g": "Камінь",
+    "t": "block/stone/rock/bauxite1"
+   },
+   {
+    "c": "game:rock-halite",
+    "n": "Галіт",
+    "g": "Камінь",
+    "t": "block/stone/rock/halite1"
+   },
+   {
+    "c": "game:rock-suevite",
+    "n": "Зювіт",
+    "g": "Камінь",
+    "t": "block/stone/rock/suevite1"
+   },
+   {
+    "c": "game:rock-whitemarble",
+    "n": "Білий мармур",
+    "g": "Камінь",
+    "t": "block/stone/rock/whitemarble1"
+   },
+   {
+    "c": "game:rock-redmarble",
+    "n": "Рожевий мармур",
+    "g": "Камінь",
+    "t": "block/stone/rock/redmarble1"
+   },
+   {
+    "c": "game:rock-greenmarble",
+    "n": "Зелений мармур",
+    "g": "Камінь",
+    "t": "block/stone/rock/greenmarble1"
+   },
+   {
+    "c": "game:rock-travertine",
+    "n": "Травертиновий камінь",
+    "g": "Камінь",
+    "t": "block/stone/rock/travertine1"
+   },
+   {
+    "c": "game:rockpolished-andesite",
+    "n": "Полірований андезит",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/andesite"
+   },
+   {
+    "c": "game:rockpolished-chalk",
+    "n": "Полірована крейда",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/chalk"
+   },
+   {
+    "c": "game:rockpolished-chert",
+    "n": "Полірований флінт",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/chert"
+   },
+   {
+    "c": "game:rockpolished-conglomerate",
+    "n": "Полірований конгломерат",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/conglomerate"
+   },
+   {
+    "c": "game:rockpolished-limestone",
+    "n": "Полірований вапняк",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/limestone"
+   },
+   {
+    "c": "game:rockpolished-claystone",
+    "n": "Полірований аргіліт",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/claystone"
+   },
+   {
+    "c": "game:rockpolished-granite",
+    "n": "Полірований граніт",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/granite"
+   },
+   {
+    "c": "game:rockpolished-sandstone",
+    "n": "Полірований пісковик",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/sandstone"
+   },
+   {
+    "c": "game:rockpolished-shale",
+    "n": "Полірований глинистий-сланець",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/shale"
+   },
+   {
+    "c": "game:rockpolished-basalt",
+    "n": "Полірований базальт",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/basalt"
+   },
+   {
+    "c": "game:rockpolished-peridotite",
+    "n": "Полірований перидотит",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/peridotite"
+   },
+   {
+    "c": "game:rockpolished-phyllite",
+    "n": "Полірований філіт",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/phyllite"
+   },
+   {
+    "c": "game:rockpolished-slate",
+    "n": "Полірований шифер",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/slate"
+   },
+   {
+    "c": "game:rockpolished-bauxite",
+    "n": "Полірований боксит",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/bauxite"
+   },
+   {
+    "c": "game:rockpolished-whitemarble",
+    "n": "Полірований білий мармур",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/whitemarble"
+   },
+   {
+    "c": "game:rockpolished-greenmarble",
+    "n": "Полірований зелений мармур",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/greenmarble"
+   },
+   {
+    "c": "game:rockpolished-redmarble",
+    "n": "Полірований рожевий мармур",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/redmarble"
+   },
+   {
+    "c": "game:rockpolished-suevite",
+    "n": "Полірований зювіт",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/suevite"
+   },
+   {
+    "c": "game:mossyrockpolished-whitemarble",
+    "n": "Моховий полірований камінь (Білий мармур)",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/whitemarble"
+   },
+   {
+    "c": "game:mossyrockpolished-greenmarble",
+    "n": "Моховий полірований камінь (Зелений мармур)",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/greenmarble"
+   },
+   {
+    "c": "game:mossyrockpolished-redmarble",
+    "n": "Моховий полірований камінь (Рожевий кремовий мармур)",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/redmarble"
+   },
+   {
+    "c": "game:mossyrockpolished-andesite",
+    "n": "Моховий полірований камінь (Андезит)",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/andesite"
+   },
+   {
+    "c": "game:mossyrockpolished-chalk",
+    "n": "Моховий полірований камінь (Крейда)",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/chalk"
+   },
+   {
+    "c": "game:mossyrockpolished-chert",
+    "n": "Моховий полірований камінь (Кремінь)",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/chert"
+   },
+   {
+    "c": "game:mossyrockpolished-conglomerate",
+    "n": "Моховий полірований камінь (Конгломерат)",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/conglomerate"
+   },
+   {
+    "c": "game:mossyrockpolished-limestone",
+    "n": "Моховий полірований камінь (Вапняк)-застаріло",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/limestone"
+   },
+   {
+    "c": "game:mossyrockpolished-claystone",
+    "n": "Моховий полірований камінь (Аргіліт)-застаріло",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/claystone"
+   },
+   {
+    "c": "game:mossyrockpolished-granite",
+    "n": "Моховий полірований камінь (Граніт)",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/granite"
+   },
+   {
+    "c": "game:mossyrockpolished-sandstone",
+    "n": "Моховий полірований камінь (Пісковик)-застаріло",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/sandstone"
+   },
+   {
+    "c": "game:mossyrockpolished-shale",
+    "n": "Моховий полірований камінь (Сланець)",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/shale"
+   },
+   {
+    "c": "game:mossyrockpolished-basalt",
+    "n": "Моховий полірований камінь (Базальт)",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/basalt"
+   },
+   {
+    "c": "game:mossyrockpolished-peridotite",
+    "n": "Моховий полірований камінь (Перидот)",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/peridotite"
+   },
+   {
+    "c": "game:mossyrockpolished-phyllite",
+    "n": "Моховий полірований камінь (Філіт)",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/phyllite"
+   },
+   {
+    "c": "game:mossyrockpolished-slate",
+    "n": "Моховий полірований камінь (Шифер)-застаріло",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/slate"
+   },
+   {
+    "c": "game:mossyrockpolished-bauxite",
+    "n": "Моховий полірований камінь (Боксит)",
+    "g": "Полірований камінь",
+    "t": "block/stone/polishedrock/bauxite"
+   },
+   {
+    "c": "game:stonebricks-andesite",
+    "n": "Кладка тесаного андезиту",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/andesite1"
+   },
+   {
+    "c": "game:stonebricks-chalk",
+    "n": "Кладка тесаної крейди",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/chalk1"
+   },
+   {
+    "c": "game:stonebricks-chert",
+    "n": "Кладка тесаного флінту",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/chert1"
+   },
+   {
+    "c": "game:stonebricks-conglomerate",
+    "n": "Кладка тесаного конгломерату",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/conglomerate1"
+   },
+   {
+    "c": "game:stonebricks-limestone",
+    "n": "Кладка тесаного вапняку",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/limestone1"
+   },
+   {
+    "c": "game:stonebricks-claystone",
+    "n": "Кладка тесаного аргіліту",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/claystone1"
+   },
+   {
+    "c": "game:stonebricks-granite",
+    "n": "Кладка тесаного граніту",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/granite1"
+   },
+   {
+    "c": "game:stonebricks-sandstone",
+    "n": "Кладка тесаного пісковику",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/sandstone1"
+   },
+   {
+    "c": "game:stonebricks-shale",
+    "n": "Кладка тесаного глинистого сланцю",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/shale1"
+   },
+   {
+    "c": "game:stonebricks-basalt",
+    "n": "Кладка тесаного базальту",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/basalt1"
+   },
+   {
+    "c": "game:stonebricks-peridotite",
+    "n": "Кладка тесаного перидотиту",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/peridotite1"
+   },
+   {
+    "c": "game:stonebricks-phyllite",
+    "n": "Кладка тесаного філіту",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/phyllite1"
+   },
+   {
+    "c": "game:stonebricks-slate",
+    "n": "Кладка тесаного шиферу",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/slate1"
+   },
+   {
+    "c": "game:stonebricks-bauxite",
+    "n": "Кладка тесаного бокситу",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/bauxite1"
+   },
+   {
+    "c": "game:stonebricks-suevite",
+    "n": "Зювітовий тесаний камінь",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/suevite1"
+   },
+   {
+    "c": "game:stonebricks-travertine",
+    "n": "Кладка тесаного травертину",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/travertine1"
+   },
+   {
+    "c": "game:agedstonebricks-andesite",
+    "n": "Старовинна багатокутна андезитова кладка",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/agedbrick/andesite1"
+   },
+   {
+    "c": "game:agedstonebricks-chalk",
+    "n": "Старовинна багатокутна крейдяна кладка",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/agedbrick/chalk1"
+   },
+   {
+    "c": "game:agedstonebricks-chert",
+    "n": "Старовинна багатокутна флінтова кладка",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/agedbrick/chert1"
+   },
+   {
+    "c": "game:agedstonebricks-conglomerate",
+    "n": "Старовинна багатокутна конгломератна кладка",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/agedbrick/conglomerate1"
+   },
+   {
+    "c": "game:agedstonebricks-limestone",
+    "n": "Старовинна багатокутна вапнякова кладка",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/agedbrick/limestone1"
+   },
+   {
+    "c": "game:agedstonebricks-claystone",
+    "n": "Старовинна багатокутна аргілітова кладка",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/agedbrick/claystone1"
+   },
+   {
+    "c": "game:agedstonebricks-granite",
+    "n": "Старовинна багатокутна гранітна кладка",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/agedbrick/granite1"
+   },
+   {
+    "c": "game:agedstonebricks-sandstone",
+    "n": "Старовинна багатокутна пісковикова кладка",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/agedbrick/sandstone1"
+   },
+   {
+    "c": "game:agedstonebricks-shale",
+    "n": "Старовинна багатокутна сланцева кладка",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/agedbrick/shale1"
+   },
+   {
+    "c": "game:agedstonebricks-basalt",
+    "n": "Старовинна багатокутна базальтова кладка",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/agedbrick/basalt1"
+   },
+   {
+    "c": "game:agedstonebricks-peridotite",
+    "n": "Старовинна багатокутна перидотитова кладка",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/agedbrick/peridotite1"
+   },
+   {
+    "c": "game:agedstonebricks-phyllite",
+    "n": "Старовинна багатокутна філітова кладка",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/agedbrick/phyllite1"
+   },
+   {
+    "c": "game:agedstonebricks-slate",
+    "n": "Старовинна багатокутна шиферна кладка",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/agedbrick/slate1"
+   },
+   {
+    "c": "game:agedstonebricks-bauxite",
+    "n": "Старовинна багатокутна бокситова кладка",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/agedbrick/bauxite1"
+   },
+   {
+    "c": "game:agedstonebricks-travertine",
+    "n": "Старовинна багатокутна травертинова кладка",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/agedbrick/travertine1"
+   },
+   {
+    "c": "game:crackedstonebricks-andesite",
+    "n": "Потріскана кладка тесаного андезиту",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/crackedbrick/andesite1"
+   },
+   {
+    "c": "game:crackedstonebricks-chalk",
+    "n": "Потріскана кладка тесаної крейди",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/crackedbrick/chalk1"
+   },
+   {
+    "c": "game:crackedstonebricks-chert",
+    "n": "Потріскана кладка тесаного флінту",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/crackedbrick/chert1"
+   },
+   {
+    "c": "game:crackedstonebricks-conglomerate",
+    "n": "Потріскана кладка тесаного конгломерату",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/crackedbrick/conglomerate1"
+   },
+   {
+    "c": "game:crackedstonebricks-limestone",
+    "n": "Потріскана кладка тесаного вапняку",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/crackedbrick/limestone1"
+   },
+   {
+    "c": "game:crackedstonebricks-claystone",
+    "n": "Потріскана кладка тесаного аргіліту",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/crackedbrick/claystone1"
+   },
+   {
+    "c": "game:crackedstonebricks-granite",
+    "n": "Потріскана кладка тесаного граніту",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/crackedbrick/granite1"
+   },
+   {
+    "c": "game:crackedstonebricks-sandstone",
+    "n": "Потріскана кладка тесаного пісковику",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/crackedbrick/sandstone1"
+   },
+   {
+    "c": "game:crackedstonebricks-shale",
+    "n": "Потріскана кладка тесаного глинистого сланцю",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/crackedbrick/shale1"
+   },
+   {
+    "c": "game:crackedstonebricks-basalt",
+    "n": "Потріскана кладка тесаного базальту",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/crackedbrick/basalt1"
+   },
+   {
+    "c": "game:crackedstonebricks-peridotite",
+    "n": "Потріскана кладка тесаного перидотиту",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/crackedbrick/peridotite1"
+   },
+   {
+    "c": "game:crackedstonebricks-phyllite",
+    "n": "Потріскана кладка тесаного філіту",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/crackedbrick/phyllite1"
+   },
+   {
+    "c": "game:crackedstonebricks-slate",
+    "n": "Потріскана кладка тесаного шиферу",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/crackedbrick/slate1"
+   },
+   {
+    "c": "game:crackedstonebricks-bauxite",
+    "n": "Потріскана кладка тесаного бокситу",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/crackedbrick/bauxite1"
+   },
+   {
+    "c": "game:mossystonebricks-andesite",
+    "n": "Покрита мохом андезитова кладка (застаріло)",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/andesite1"
+   },
+   {
+    "c": "game:mossystonebricks-chalk",
+    "n": "Покрита мохом крейдяна кладка (застаріло)",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/chalk1"
+   },
+   {
+    "c": "game:mossystonebricks-chert",
+    "n": "Покрита мохом флінтова кладка (застаріло)",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/chert1"
+   },
+   {
+    "c": "game:mossystonebricks-conglomerate",
+    "n": "Покрита мохом конгломератна кладка (застаріло)",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/conglomerate1"
+   },
+   {
+    "c": "game:mossystonebricks-limestone",
+    "n": "Покрита мохом вапнякова кладка (застаріло)",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/limestone1"
+   },
+   {
+    "c": "game:mossystonebricks-claystone",
+    "n": "Покрита мохом аргілітова кладка (застаріло)",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/claystone1"
+   },
+   {
+    "c": "game:mossystonebricks-granite",
+    "n": "Покрита мохом гранітна кладка (застаріло)",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/granite1"
+   },
+   {
+    "c": "game:mossystonebricks-sandstone",
+    "n": "Покрита мохом пісковикова кладка (застаріло)",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/sandstone1"
+   },
+   {
+    "c": "game:mossystonebricks-shale",
+    "n": "Покрита мохом глинисто-сланцева кладка (застаріло)",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/shale1"
+   },
+   {
+    "c": "game:mossystonebricks-basalt",
+    "n": "Покрита мохом базальтова кладка (застаріло)",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/basalt1"
+   },
+   {
+    "c": "game:mossystonebricks-peridotite",
+    "n": "Покрита мохом перидотитова кладка (застаріло)",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/peridotite1"
+   },
+   {
+    "c": "game:mossystonebricks-phyllite",
+    "n": "Покрита мохом філітова кладка (застаріло)",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/phyllite1"
+   },
+   {
+    "c": "game:mossystonebricks-slate",
+    "n": "Покрита мохом шиферна кладка (застаріло)",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/slate1"
+   },
+   {
+    "c": "game:mossystonebricks-bauxite",
+    "n": "Покрита мохом бокситова кладка (застаріло)",
+    "g": "Кам'яна цегла",
+    "t": "block/stone/brick/bauxite1"
+   },
+   {
+    "c": "game:cobblestone-andesite",
+    "n": "Андезитовий бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/andesite1"
+   },
+   {
+    "c": "game:cobblestone-chalk",
+    "n": "Крейдяний бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/chalk1"
+   },
+   {
+    "c": "game:cobblestone-chert",
+    "n": "Флінтовий бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/chert1"
+   },
+   {
+    "c": "game:cobblestone-conglomerate",
+    "n": "Конгломератний бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/conglomerate1"
+   },
+   {
+    "c": "game:cobblestone-limestone",
+    "n": "Вапняковий бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/limestone1"
+   },
+   {
+    "c": "game:cobblestone-claystone",
+    "n": "Аргілітовий бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/claystone1"
+   },
+   {
+    "c": "game:cobblestone-granite",
+    "n": "Гранітний бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/granite1"
+   },
+   {
+    "c": "game:cobblestone-sandstone",
+    "n": "Пісковиковий бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/sandstone1"
+   },
+   {
+    "c": "game:cobblestone-shale",
+    "n": "Глинисто-сланцевий бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/shale1"
+   },
+   {
+    "c": "game:cobblestone-basalt",
+    "n": "Базальтовий бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/basalt1"
+   },
+   {
+    "c": "game:cobblestone-peridotite",
+    "n": "Перидотитовий бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/peridotite1"
+   },
+   {
+    "c": "game:cobblestone-phyllite",
+    "n": "Філітовий бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/phyllite1"
+   },
+   {
+    "c": "game:cobblestone-slate",
+    "n": "Шиферний бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/slate1"
+   },
+   {
+    "c": "game:cobblestone-obsidian",
+    "n": "Обсидіановий бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/obsidian1"
+   },
+   {
+    "c": "game:cobblestone-kimberlite",
+    "n": "Кімберлітовий бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/kimberlite1"
+   },
+   {
+    "c": "game:cobblestone-bauxite",
+    "n": "Бокситовий бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/bauxite1"
+   },
+   {
+    "c": "game:cobblestone-suevite",
+    "n": "Зювітовий бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/suevite1"
+   },
+   {
+    "c": "game:cobblestone-whitemarble",
+    "n": "Біломармуровий бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/whitemarble1"
+   },
+   {
+    "c": "game:cobblestone-redmarble",
+    "n": "Рожевомармуровий бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/redmarble1"
+   },
+   {
+    "c": "game:cobblestone-greenmarble",
+    "n": "Зеленомармуровий бут",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/greenmarble1"
+   },
+   {
+    "c": "game:mossycobblestone-andesite",
+    "n": "Моховий бут (Андезит)-застаріло",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/andesite1"
+   },
+   {
+    "c": "game:mossycobblestone-chalk",
+    "n": "Моховий бут (Крейда)",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/chalk1"
+   },
+   {
+    "c": "game:mossycobblestone-chert",
+    "n": "Флінтовий мур покритий мохом-застаріло",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/chert1"
+   },
+   {
+    "c": "game:mossycobblestone-conglomerate",
+    "n": "Моховий бут (Конгломерат)-застаріло",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/conglomerate1"
+   },
+   {
+    "c": "game:mossycobblestone-limestone",
+    "n": "Моховий бут (Вапняк)-застаріло",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/limestone1"
+   },
+   {
+    "c": "game:mossycobblestone-claystone",
+    "n": "Моховий бут (Аргіліт)-застаріло",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/claystone1"
+   },
+   {
+    "c": "game:mossycobblestone-granite",
+    "n": "Моховий бут (Граніт)-застаріло",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/granite1"
+   },
+   {
+    "c": "game:mossycobblestone-sandstone",
+    "n": "Моховий бут (Пісковик)-застаріло",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/sandstone1"
+   },
+   {
+    "c": "game:mossycobblestone-shale",
+    "n": "Моховий бут (Сланець)-застаріло",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/shale1"
+   },
+   {
+    "c": "game:mossycobblestone-basalt",
+    "n": "Моховий бут (Базальт)-застаріло",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/basalt1"
+   },
+   {
+    "c": "game:mossycobblestone-peridotite",
+    "n": "Моховий бут (Перидотит)-застаріло",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/peridotite1"
+   },
+   {
+    "c": "game:mossycobblestone-phyllite",
+    "n": "Моховий бут (Філіт)-застаріло",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/phyllite1"
+   },
+   {
+    "c": "game:mossycobblestone-slate",
+    "n": "Моховий бут (Шифер)-застаріло",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/slate1"
+   },
+   {
+    "c": "game:mossycobblestone-bauxite",
+    "n": "Моховий бут (Боксит)-застаріло",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobblestone/bauxite1"
+   },
+   {
+    "c": "game:cobbleskull-andesite",
+    "n": "Андезитовий бут із черепами",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobbleskull/andesite"
+   },
+   {
+    "c": "game:cobbleskull-chalk",
+    "n": "Крейдовий бут із черепами",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobbleskull/chalk"
+   },
+   {
+    "c": "game:cobbleskull-chert",
+    "n": "Флінтовий бут із черепами",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobbleskull/chert"
+   },
+   {
+    "c": "game:cobbleskull-conglomerate",
+    "n": "Конгломератний бут із черепами",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobbleskull/conglomerate"
+   },
+   {
+    "c": "game:cobbleskull-limestone",
+    "n": "Вапняковий бут із черепами",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobbleskull/limestone"
+   },
+   {
+    "c": "game:cobbleskull-claystone",
+    "n": "Аргілітовий бут із черепами",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobbleskull/claystone"
+   },
+   {
+    "c": "game:cobbleskull-granite",
+    "n": "Гранітний бут із черепами",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobbleskull/granite"
+   },
+   {
+    "c": "game:cobbleskull-sandstone",
+    "n": "Пісковиковий бут із черепами",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobbleskull/sandstone"
+   },
+   {
+    "c": "game:cobbleskull-shale",
+    "n": "Глинисто-сланцевий бут із черепами",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobbleskull/shale"
+   },
+   {
+    "c": "game:cobbleskull-basalt",
+    "n": "Базальтовий бут із черепами",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobbleskull/basalt"
+   },
+   {
+    "c": "game:cobbleskull-peridotite",
+    "n": "Перидотитовий бут із черепами",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobbleskull/peridotite"
+   },
+   {
+    "c": "game:cobbleskull-phyllite",
+    "n": "Філітовий бут із черепами",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobbleskull/phyllite"
+   },
+   {
+    "c": "game:cobbleskull-slate",
+    "n": "Шиферний бут із черепами",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobbleskull/slate"
+   },
+   {
+    "c": "game:cobbleskull-bauxite",
+    "n": "Бокситовий бут із черепами",
+    "g": "Бруківка й мур",
+    "t": "block/stone/cobbleskull/bauxite"
+   },
+   {
+    "c": "game:drystone-andesite",
+    "n": "Суха кладка андезиту",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/andesite1"
+   },
+   {
+    "c": "game:drystone-chalk",
+    "n": "Суха кладка крейди",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/chalk1"
+   },
+   {
+    "c": "game:drystone-chert",
+    "n": "Суха кладка флінту",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/chert1"
+   },
+   {
+    "c": "game:drystone-conglomerate",
+    "n": "Суха кладка конгломерату",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/conglomerate1"
+   },
+   {
+    "c": "game:drystone-limestone",
+    "n": "Суха кладка вапняку",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/limestone1"
+   },
+   {
+    "c": "game:drystone-claystone",
+    "n": "Суха кладка аргіліту",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/claystone1"
+   },
+   {
+    "c": "game:drystone-granite",
+    "n": "Суха кладка граніту",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/granite1"
+   },
+   {
+    "c": "game:drystone-sandstone",
+    "n": "Суха кладка пісковику",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/sandstone1"
+   },
+   {
+    "c": "game:drystone-shale",
+    "n": "Суха кладка глинистого сланцю",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/shale1"
+   },
+   {
+    "c": "game:drystone-basalt",
+    "n": "Суха кладка базальту",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/basalt1"
+   },
+   {
+    "c": "game:drystone-peridotite",
+    "n": "Суха кладка перидотиту",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/peridotite1"
+   },
+   {
+    "c": "game:drystone-phyllite",
+    "n": "Суха кладка філіту",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/phyllite1"
+   },
+   {
+    "c": "game:drystone-slate",
+    "n": "Суха кладка шиферу",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/slate1"
+   },
+   {
+    "c": "game:drystone-obsidian",
+    "n": "Суха кладка обсидіану",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/obsidian1"
+   },
+   {
+    "c": "game:drystone-kimberlite",
+    "n": "Суха кладка кімберліту",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/kimberlite1"
+   },
+   {
+    "c": "game:drystone-scoria",
+    "n": "Суха кладка вулканічного шлаку",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/scoria1"
+   },
+   {
+    "c": "game:drystone-tuff",
+    "n": "Суха кладка вулканічного туфу",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/tuff1"
+   },
+   {
+    "c": "game:drystone-bauxite",
+    "n": "Суха кладка бокситу",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/bauxite1"
+   },
+   {
+    "c": "game:drystone-halite",
+    "n": "Суха кладка галіту",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/halite1"
+   },
+   {
+    "c": "game:drystone-suevite",
+    "n": "Суха кладка зювіту",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/suevite1"
+   },
+   {
+    "c": "game:drystone-whitemarble",
+    "n": "Суха кладка білого мармуру",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/whitemarble1"
+   },
+   {
+    "c": "game:drystone-redmarble",
+    "n": "Суха кладка рожевого мармуру",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/redmarble1"
+   },
+   {
+    "c": "game:drystone-greenmarble",
+    "n": "Суха кладка зеленого мармуру",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/greenmarble1"
+   },
+   {
+    "c": "game:drystone-mixed",
+    "n": "Насухо складений мішаний мур",
+    "g": "Бруківка й мур",
+    "t": "block/stone/drystone/mixed1"
+   },
+   {
+    "c": "game:tile-2x2-plain-travertine",
+    "n": "Травертинова плитка",
+    "g": "Плитка й штукатурка",
+    "t": "block/stone/tiles/travertine1"
+   },
+   {
+    "c": "game:plaster-plain",
+    "n": "Тиньк",
+    "g": "Плитка й штукатурка",
+    "t": "block/stone/plaster/plain"
+   },
+   {
+    "c": "game:plaster-square",
+    "n": "Обрамлений тиньк",
+    "g": "Плитка й штукатурка",
+    "t": "block/stone/plaster/square"
+   },
+   {
+    "c": "game:plaster-diagonal-ud",
+    "n": "Діагонально обрамлений тиньк",
+    "g": "Плитка й штукатурка",
+    "t": "block/stone/plaster/diagonal"
+   },
+   {
+    "c": "game:plaster-stripes-ud",
+    "n": "Горизонтально обрамлений тиньк",
+    "g": "Плитка й штукатурка",
+    "t": "block/stone/plaster/stripes"
+   },
+   {
+    "c": "game:clayshingleblock-black",
+    "n": "Черепичний блок із чорної кераміки",
+    "g": "Глина",
+    "t": "block/clay/shingles/black"
+   },
+   {
+    "c": "game:clayshingleblock-brown",
+    "n": "Черепичний блок із коричневої кераміки",
+    "g": "Глина",
+    "t": "block/clay/shingles/brown"
+   },
+   {
+    "c": "game:clayshingleblock-cream",
+    "n": "Черепичний блок із кремової кераміки",
+    "g": "Глина",
+    "t": "block/clay/shingles/cream"
+   },
+   {
+    "c": "game:clayshingleblock-fire",
+    "n": "Черепичний блок із вогнетривкої кераміки",
+    "g": "Глина",
+    "t": "block/clay/shingles/fire"
+   },
+   {
+    "c": "game:clayshingleblock-gray",
+    "n": "Черепичний блок із сірої кераміки",
+    "g": "Глина",
+    "t": "block/clay/shingles/gray"
+   },
+   {
+    "c": "game:clayshingleblock-orange",
+    "n": "Черепичний блок із помаранчевої кераміки",
+    "g": "Глина",
+    "t": "block/clay/shingles/orange"
+   },
+   {
+    "c": "game:clayshingleblock-red",
+    "n": "Черепичний блок із червоної кераміки",
+    "g": "Глина",
+    "t": "block/clay/shingles/red"
+   },
+   {
+    "c": "game:clayshingleblock-tan",
+    "n": "Черепичний блок із бежевої кераміки",
+    "g": "Глина",
+    "t": "block/clay/shingles/tan"
+   },
+   {
+    "c": "game:planks-birch-ud",
+    "n": "Дошки з берези",
+    "g": "Дерево",
+    "t": "block/wood/planks/birch1"
+   },
+   {
+    "c": "game:planks-oak-ud",
+    "n": "Дошки з дуба",
+    "g": "Дерево",
+    "t": "block/wood/planks/oak1"
+   },
+   {
+    "c": "game:planks-maple-ud",
+    "n": "Дошки з клена",
+    "g": "Дерево",
+    "t": "block/wood/planks/maple1"
+   },
+   {
+    "c": "game:planks-pine-ud",
+    "n": "Дошки із сосни",
+    "g": "Дерево",
+    "t": "block/wood/planks/pine1"
+   },
+   {
+    "c": "game:planks-acacia-ud",
+    "n": "Дошки з акації",
+    "g": "Дерево",
+    "t": "block/wood/planks/acacia1"
+   },
+   {
+    "c": "game:planks-kapok-ud",
+    "n": "Дошки з капка",
+    "g": "Дерево",
+    "t": "block/wood/planks/kapok1"
+   },
+   {
+    "c": "game:planks-baldcypress-ud",
+    "n": "Дошки з болотного кипариса",
+    "g": "Дерево",
+    "t": "block/wood/planks/baldcypress1"
+   },
+   {
+    "c": "game:planks-larch-ud",
+    "n": "Дошки з модрини",
+    "g": "Дерево",
+    "t": "block/wood/planks/larch1"
+   },
+   {
+    "c": "game:planks-redwood-ud",
+    "n": "Дошки із секвої",
+    "g": "Дерево",
+    "t": "block/wood/planks/redwood1"
+   },
+   {
+    "c": "game:planks-ebony-ud",
+    "n": "Дошки з гебану",
+    "g": "Дерево",
+    "t": "block/wood/planks/ebony1"
+   },
+   {
+    "c": "game:planks-walnut-ud",
+    "n": "Дошки з волоського горіха",
+    "g": "Дерево",
+    "t": "block/wood/planks/walnut1"
+   },
+   {
+    "c": "game:planks-purpleheart-ud",
+    "n": "Дошки з амаранту",
+    "g": "Дерево",
+    "t": "block/wood/planks/purpleheart1"
+   },
+   {
+    "c": "game:planks-aged-ud",
+    "n": "Дошки зі стародавнього дерева",
+    "g": "Дерево",
+    "t": "block/wood/planks/aged/aged1"
+   },
+   {
+    "c": "game:planks-veryaged-ud",
+    "n": "Стародавні дерев'яні дошки",
+    "g": "Дерево",
+    "t": "block/wood/planks/aged/veryaged1"
+   },
+   {
+    "c": "game:debarkedlog-birch-ud",
+    "n": "Окорована колода берези",
+    "g": "Дерево",
+    "t": "block/wood/debarked/birch"
+   },
+   {
+    "c": "game:debarkedlog-oak-ud",
+    "n": "Окорована колода дуба",
+    "g": "Дерево",
+    "t": "block/wood/debarked/oak"
+   },
+   {
+    "c": "game:debarkedlog-maple-ud",
+    "n": "Окорована колода клена",
+    "g": "Дерево",
+    "t": "block/wood/debarked/maple"
+   },
+   {
+    "c": "game:debarkedlog-pine-ud",
+    "n": "Окорована колода сосни",
+    "g": "Дерево",
+    "t": "block/wood/debarked/pine"
+   },
+   {
+    "c": "game:debarkedlog-acacia-ud",
+    "n": "Окорована колода акації",
+    "g": "Дерево",
+    "t": "block/wood/debarked/acacia"
+   },
+   {
+    "c": "game:debarkedlog-kapok-ud",
+    "n": "Окорована колода капка",
+    "g": "Дерево",
+    "t": "block/wood/debarked/kapok"
+   },
+   {
+    "c": "game:debarkedlog-baldcypress-ud",
+    "n": "Окорована колода болотяного кипариса",
+    "g": "Дерево",
+    "t": "block/wood/debarked/baldcypress"
+   },
+   {
+    "c": "game:debarkedlog-larch-ud",
+    "n": "Окорована колода модрини",
+    "g": "Дерево",
+    "t": "block/wood/debarked/larch"
+   },
+   {
+    "c": "game:debarkedlog-redwood-ud",
+    "n": "Окорована колода секвої",
+    "g": "Дерево",
+    "t": "block/wood/debarked/redwood"
+   },
+   {
+    "c": "game:debarkedlog-ebony-ud",
+    "n": "Окорована колода гебану",
+    "g": "Дерево",
+    "t": "block/wood/debarked/ebony"
+   },
+   {
+    "c": "game:debarkedlog-walnut-ud",
+    "n": "Окорована колода волоського горіха",
+    "g": "Дерево",
+    "t": "block/wood/debarked/walnut"
+   },
+   {
+    "c": "game:debarkedlog-purpleheart-ud",
+    "n": "Окорована колода амаранту",
+    "g": "Дерево",
+    "t": "block/wood/debarked/purpleheart"
+   },
+   {
+    "c": "game:debarkedlog-aged-ud",
+    "n": "Окорована колода стародавнього дерева",
+    "g": "Дерево",
+    "t": "block/wood/debarked/aged"
+   },
+   {
+    "c": "game:glacierice",
+    "n": "Льодовикова крига",
+    "g": "Крига й сніг",
+    "t": "block/liquid/ice/glacier1"
+   },
+   {
+    "c": "game:packedglacierice",
+    "n": "Щільна льодовикова крига",
+    "g": "Крига й сніг",
+    "t": "block/liquid/ice/packedglacier1"
+   },
+   {
+    "c": "game:lakeice",
+    "n": "Озерна крига",
+    "g": "Крига й сніг",
+    "t": "block/liquid/ice/lake1"
+   },
+   {
+    "c": "game:snowblock",
+    "n": "Сніговий блок",
+    "g": "Крига й сніг",
+    "t": "block/liquid/snow/normal1"
+   },
+   {
+    "c": "game:creativeblock-0",
+    "n": "Творчий блок №0",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col0"
+   },
+   {
+    "c": "game:creativeblock-1",
+    "n": "Творчий блок №1",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col1"
+   },
+   {
+    "c": "game:creativeblock-2",
+    "n": "Творчий блок №2",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col2"
+   },
+   {
+    "c": "game:creativeblock-3",
+    "n": "Творчий блок №3",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col3"
+   },
+   {
+    "c": "game:creativeblock-4",
+    "n": "Творчий блок №4",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col4"
+   },
+   {
+    "c": "game:creativeblock-5",
+    "n": "Творчий блок №5",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col5"
+   },
+   {
+    "c": "game:creativeblock-6",
+    "n": "Творчий блок №6",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col6"
+   },
+   {
+    "c": "game:creativeblock-7",
+    "n": "Творчий блок №7",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col7"
+   },
+   {
+    "c": "game:creativeblock-8",
+    "n": "Творчий блок №8",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col8"
+   },
+   {
+    "c": "game:creativeblock-9",
+    "n": "Творчий блок №9",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col9"
+   },
+   {
+    "c": "game:creativeblock-10",
+    "n": "Творчий блок №10",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col10"
+   },
+   {
+    "c": "game:creativeblock-11",
+    "n": "Творчий блок №11",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col11"
+   },
+   {
+    "c": "game:creativeblock-12",
+    "n": "Творчий блок №12",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col12"
+   },
+   {
+    "c": "game:creativeblock-13",
+    "n": "Творчий блок №13",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col13"
+   },
+   {
+    "c": "game:creativeblock-14",
+    "n": "Творчий блок №14",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col14"
+   },
+   {
+    "c": "game:creativeblock-15",
+    "n": "Творчий блок №15",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col15"
+   },
+   {
+    "c": "game:creativeblock-16",
+    "n": "Творчий блок №16",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col16"
+   },
+   {
+    "c": "game:creativeblock-17",
+    "n": "Творчий блок №17",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col17"
+   },
+   {
+    "c": "game:creativeblock-18",
+    "n": "Творчий блок №18",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col18"
+   },
+   {
+    "c": "game:creativeblock-19",
+    "n": "Творчий блок №19",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col19"
+   },
+   {
+    "c": "game:creativeblock-20",
+    "n": "Творчий блок №20",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col20"
+   },
+   {
+    "c": "game:creativeblock-21",
+    "n": "Творчий блок №21",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col21"
+   },
+   {
+    "c": "game:creativeblock-22",
+    "n": "Творчий блок №22",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col22"
+   },
+   {
+    "c": "game:creativeblock-23",
+    "n": "Творчий блок №23",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col23"
+   },
+   {
+    "c": "game:creativeblock-24",
+    "n": "Творчий блок №24",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col24"
+   },
+   {
+    "c": "game:creativeblock-25",
+    "n": "Творчий блок №25",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col25"
+   },
+   {
+    "c": "game:creativeblock-26",
+    "n": "Творчий блок №26",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col26"
+   },
+   {
+    "c": "game:creativeblock-27",
+    "n": "Творчий блок №27",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col27"
+   },
+   {
+    "c": "game:creativeblock-28",
+    "n": "Творчий блок №28",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col28"
+   },
+   {
+    "c": "game:creativeblock-29",
+    "n": "Творчий блок №29",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col29"
+   },
+   {
+    "c": "game:creativeblock-30",
+    "n": "Творчий блок №30",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col30"
+   },
+   {
+    "c": "game:creativeblock-31",
+    "n": "Творчий блок №31",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col31"
+   },
+   {
+    "c": "game:creativeblock-32",
+    "n": "Творчий блок №32",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col32"
+   },
+   {
+    "c": "game:creativeblock-33",
+    "n": "Творчий блок №33",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col33"
+   },
+   {
+    "c": "game:creativeblock-34",
+    "n": "Творчий блок №34",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col34"
+   },
+   {
+    "c": "game:creativeblock-35",
+    "n": "Творчий блок №35",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col35"
+   },
+   {
+    "c": "game:creativeblock-36",
+    "n": "Творчий блок №36",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col36"
+   },
+   {
+    "c": "game:creativeblock-37",
+    "n": "Творчий блок №37",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col37"
+   },
+   {
+    "c": "game:creativeblock-38",
+    "n": "Творчий блок №38",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col38"
+   },
+   {
+    "c": "game:creativeblock-39",
+    "n": "Творчий блок №39",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col39"
+   },
+   {
+    "c": "game:creativeblock-40",
+    "n": "Творчий блок №40",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col40"
+   },
+   {
+    "c": "game:creativeblock-41",
+    "n": "Творчий блок №41",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col41"
+   },
+   {
+    "c": "game:creativeblock-42",
+    "n": "Творчий блок №42",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col42"
+   },
+   {
+    "c": "game:creativeblock-43",
+    "n": "Творчий блок №43",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col43"
+   },
+   {
+    "c": "game:creativeblock-44",
+    "n": "Творчий блок №44",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col44"
+   },
+   {
+    "c": "game:creativeblock-45",
+    "n": "Творчий блок №45",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col45"
+   },
+   {
+    "c": "game:creativeblock-46",
+    "n": "Творчий блок №46",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col46"
+   },
+   {
+    "c": "game:creativeblock-47",
+    "n": "Творчий блок №47",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col47"
+   },
+   {
+    "c": "game:creativeblock-48",
+    "n": "Творчий блок №48",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col48"
+   },
+   {
+    "c": "game:creativeblock-49",
+    "n": "Творчий блок №49",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col49"
+   },
+   {
+    "c": "game:creativeblock-50",
+    "n": "Творчий блок №50",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col50"
+   },
+   {
+    "c": "game:creativeblock-51",
+    "n": "Творчий блок №51",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col51"
+   },
+   {
+    "c": "game:creativeblock-52",
+    "n": "Творчий блок №52",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col52"
+   },
+   {
+    "c": "game:creativeblock-53",
+    "n": "Творчий блок №53",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col53"
+   },
+   {
+    "c": "game:creativeblock-54",
+    "n": "Творчий блок №54",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col54"
+   },
+   {
+    "c": "game:creativeblock-55",
+    "n": "Творчий блок №55",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col55"
+   },
+   {
+    "c": "game:creativeblock-56",
+    "n": "Творчий блок №56",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col56"
+   },
+   {
+    "c": "game:creativeblock-57",
+    "n": "Творчий блок №57",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col57"
+   },
+   {
+    "c": "game:creativeblock-58",
+    "n": "Творчий блок №58",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col58"
+   },
+   {
+    "c": "game:creativeblock-59",
+    "n": "Творчий блок №59",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col59"
+   },
+   {
+    "c": "game:creativeblock-60",
+    "n": "Творчий блок №60",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col60"
+   },
+   {
+    "c": "game:creativeblock-61",
+    "n": "Творчий блок №61",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col61"
+   },
+   {
+    "c": "game:creativeblock-62",
+    "n": "Творчий блок №62",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col62"
+   },
+   {
+    "c": "game:creativeblock-63",
+    "n": "Творчий блок №63",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col63"
+   },
+   {
+    "c": "game:creativeblock-64",
+    "n": "Творчий блок №64",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col64"
+   },
+   {
+    "c": "game:creativeblock-65",
+    "n": "Творчий блок №65",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col65"
+   },
+   {
+    "c": "game:creativeblock-66",
+    "n": "Творчий блок №66",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col66"
+   },
+   {
+    "c": "game:creativeblock-67",
+    "n": "Творчий блок №67",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col67"
+   },
+   {
+    "c": "game:creativeblock-68",
+    "n": "Творчий блок №68",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col68"
+   },
+   {
+    "c": "game:creativeblock-69",
+    "n": "Творчий блок №69",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col69"
+   },
+   {
+    "c": "game:creativeblock-70",
+    "n": "Творчий блок №70",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col70"
+   },
+   {
+    "c": "game:creativeblock-71",
+    "n": "Творчий блок №71",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col71"
+   },
+   {
+    "c": "game:creativeblock-72",
+    "n": "Творчий блок №72",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col72"
+   },
+   {
+    "c": "game:creativeblock-73",
+    "n": "Творчий блок №73",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col73"
+   },
+   {
+    "c": "game:creativeblock-74",
+    "n": "Творчий блок №74",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col74"
+   },
+   {
+    "c": "game:creativeblock-75",
+    "n": "Творчий блок №75",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col75"
+   },
+   {
+    "c": "game:creativeblock-76",
+    "n": "Творчий блок №76",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col76"
+   },
+   {
+    "c": "game:creativeblock-77",
+    "n": "Творчий блок №77",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col77"
+   },
+   {
+    "c": "game:creativeblock-78",
+    "n": "Творчий блок №78",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col78"
+   },
+   {
+    "c": "game:creativeblock-79",
+    "n": "Творчий блок №79",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col79"
+   },
+   {
+    "c": "game:creativeglow-32",
+    "n": "Творче сяйво №32",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col32"
+   },
+   {
+    "c": "game:creativeglow-33",
+    "n": "Творче сяйво №33",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col33"
+   },
+   {
+    "c": "game:creativeglow-34",
+    "n": "Творче сяйво №34",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col34"
+   },
+   {
+    "c": "game:creativeglow-35",
+    "n": "Творче сяйво №35",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col35"
+   },
+   {
+    "c": "game:creativeglow-36",
+    "n": "Творче сяйво №36",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col36"
+   },
+   {
+    "c": "game:creativeglow-37",
+    "n": "Творче сяйво №37",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col37"
+   },
+   {
+    "c": "game:creativeglow-38",
+    "n": "Творче сяйво №38",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col38"
+   },
+   {
+    "c": "game:creativeglow-39",
+    "n": "Творче сяйво №39",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col39"
+   },
+   {
+    "c": "game:creativeglow-40",
+    "n": "Творче сяйво №40",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col40"
+   },
+   {
+    "c": "game:creativeglow-41",
+    "n": "Творче сяйво №41",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col41"
+   },
+   {
+    "c": "game:creativeglow-42",
+    "n": "Творче сяйво №42",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col42"
+   },
+   {
+    "c": "game:creativeglow-43",
+    "n": "Творче сяйво №43",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col43"
+   },
+   {
+    "c": "game:creativeglow-44",
+    "n": "Творче сяйво №44",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col44"
+   },
+   {
+    "c": "game:creativeglow-45",
+    "n": "Творче сяйво №45",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col45"
+   },
+   {
+    "c": "game:creativeglow-46",
+    "n": "Творче сяйво №46",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col46"
+   },
+   {
+    "c": "game:creativeglow-47",
+    "n": "Творче сяйво №47",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col47"
+   },
+   {
+    "c": "game:creativeglow-48",
+    "n": "Творче сяйво №48",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col48"
+   },
+   {
+    "c": "game:creativeglow-49",
+    "n": "Творче сяйво №49",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col49"
+   },
+   {
+    "c": "game:creativeglow-50",
+    "n": "Творче сяйво №50",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col50"
+   },
+   {
+    "c": "game:creativeglow-51",
+    "n": "Творче сяйво №51",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col51"
+   },
+   {
+    "c": "game:creativeglow-52",
+    "n": "Творче сяйво №52",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col52"
+   },
+   {
+    "c": "game:creativeglow-53",
+    "n": "Творче сяйво №53",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col53"
+   },
+   {
+    "c": "game:creativeglow-54",
+    "n": "Творче сяйво №54",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col54"
+   },
+   {
+    "c": "game:creativeglow-55",
+    "n": "Творче сяйво №55",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col55"
+   },
+   {
+    "c": "game:creativeglow-56",
+    "n": "Творче сяйво №56",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col56"
+   },
+   {
+    "c": "game:creativeglow-57",
+    "n": "Творче сяйво №57",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col57"
+   },
+   {
+    "c": "game:creativeglow-58",
+    "n": "Творче сяйво №58",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col58"
+   },
+   {
+    "c": "game:creativeglow-59",
+    "n": "Творче сяйво №59",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col59"
+   },
+   {
+    "c": "game:creativeglow-79",
+    "n": "Творче сяйво №79",
+    "g": "Творчі блоки",
+    "t": "creative:block/creative/col79"
+   }
+  ]
+ },
+ "clothes": [
+  "game:clothes-arm-acacia",
+  "game:clothes-arm-acrobat",
+  "game:clothes-arm-bamboo",
+  "game:clothes-arm-birch",
+  "game:clothes-arm-bronze-armlet",
+  "game:clothes-arm-bronze-bracelet",
+  "game:clothes-arm-cattail",
+  "game:clothes-arm-copper-bracelet",
+  "game:clothes-arm-coral",
+  "game:clothes-arm-cypress",
+  "game:clothes-arm-ebony",
+  "game:clothes-arm-feather",
+  "game:clothes-arm-flint",
+  "game:clothes-arm-fortuneteller",
+  "game:clothes-arm-gem-studded-bracelet",
+  "game:clothes-arm-hornedbracelet",
+  "game:clothes-arm-japamala",
+  "game:clothes-arm-kapok",
+  "game:clothes-arm-larch",
+  "game:clothes-arm-large-silver-bracelets",
+  "game:clothes-arm-leather-bracers",
+  "game:clothes-arm-long-gem-studded-bracelet",
+  "game:clothes-arm-maple",
+  "game:clothes-arm-maplered",
+  "game:clothes-arm-merchant-bracelet",
+  "game:clothes-arm-midsummer",
+  "game:clothes-arm-oak",
+  "game:clothes-arm-papyrus",
+  "game:clothes-arm-pine",
+  "game:clothes-arm-prisoner-binds",
+  "game:clothes-arm-purpleheart",
+  "game:clothes-arm-redwood",
+  "game:clothes-arm-rosary",
+  "game:clothes-arm-ruralfarmer",
+  "game:clothes-arm-rusty-wrist-manacles",
+  "game:clothes-arm-silver-bracelet",
+  "game:clothes-arm-silver-chain",
+  "game:clothes-arm-squire-bracers",
+  "game:clothes-arm-tailor-needlepuff",
+  "game:clothes-arm-tule",
+  "game:clothes-arm-walnut",
+  "game:clothes-butterflypin-acadianhairstreak",
+  "game:clothes-butterflypin-alchemical",
+  "game:clothes-butterflypin-bandedpeacock",
+  "game:clothes-butterflypin-bluekallima",
+  "game:clothes-butterflypin-bluemorpho",
+  "game:clothes-butterflypin-bluepansy",
+  "game:clothes-butterflypin-bogcopper",
+  "game:clothes-butterflypin-bronzecopper",
+  "game:clothes-butterflypin-cabbagewhite",
+  "game:clothes-butterflypin-clipper",
+  "game:clothes-butterflypin-coloradohairstreak",
+  "game:clothes-butterflypin-comma",
+  "game:clothes-butterflypin-commonbrimstone",
+  "game:clothes-butterflypin-darkbluepansy",
+  "game:clothes-butterflypin-desertorangetip",
+  "game:clothes-butterflypin-easterntigerswallowtail",
+  "game:clothes-butterflypin-godartsnumberwing",
+  "game:clothes-butterflypin-goldbandedforester",
+  "game:clothes-butterflypin-greatpurplehairstreak",
+  "game:clothes-butterflypin-greencharaxes",
+  "game:clothes-butterflypin-largewhite",
+  "game:clothes-butterflypin-littlemetalmark",
+  "game:clothes-butterflypin-littlewoodsatyr",
+  "game:clothes-butterflypin-malachite",
+  "game:clothes-butterflypin-marbledwhite",
+  "game:clothes-butterflypin-milbertstortoiseshell",
+  "game:clothes-butterflypin-mourningcloak",
+  "game:clothes-butterflypin-oakblue",
+  "game:clothes-butterflypin-paintedbeauty",
+  "game:clothes-butterflypin-pallidnawab",
+  "game:clothes-butterflypin-peacock",
+  "game:clothes-butterflypin-pipevineswallowtail",
+  "game:clothes-butterflypin-purpleemperor",
+  "game:clothes-butterflypin-redadmiral",
+  "game:clothes-butterflypin-redglider",
+  "game:clothes-butterflypin-redpostman",
+  "game:clothes-butterflypin-resplendantforester",
+  "game:clothes-butterflypin-ringlet",
+  "game:clothes-butterflypin-rot",
+  "game:clothes-butterflypin-rust",
+  "game:clothes-butterflypin-rustytippedpage",
+  "game:clothes-butterflypin-silveryblue",
+  "game:clothes-butterflypin-smallheath",
+  "game:clothes-butterflypin-speckledwood",
+  "game:clothes-butterflypin-temporal",
+  "game:clothes-butterflypin-whiteadmiral",
+  "game:clothes-butterflypin-whitepeacock",
+  "game:clothes-butterflypin-zebraheliconan",
+  "game:clothes-butterflypin-zebraswallowtail",
+  "game:clothes-butterflypin-zeredaskipper",
+  "game:clothes-emblem-blackguard-pin",
+  "game:clothes-emblem-blue-seal",
+  "game:clothes-emblem-brass-ruby-brooch",
+  "game:clothes-emblem-cloak-clasp",
+  "game:clothes-emblem-cloak-clasp-beads",
+  "game:clothes-emblem-cloak-clasp-chain",
+  "game:clothes-emblem-cursedgemstone",
+  "game:clothes-emblem-falcon",
+  "game:clothes-emblem-fibula",
+  "game:clothes-emblem-flyingfishfigurine",
+  "game:clothes-emblem-lily",
+  "game:clothes-emblem-messenger-pin",
+  "game:clothes-emblem-midsummer",
+  "game:clothes-emblem-royal-pin",
+  "game:clothes-emblem-silver-brooch",
+  "game:clothes-emblem-silver-pin",
+  "game:clothes-emblem-silver-star",
+  "game:clothes-emblem-silverpin",
+  "game:clothes-emblem-squire-emblem",
+  "game:clothes-emblem-starburst",
+  "game:clothes-face-acrobat",
+  "game:clothes-face-arctic",
+  "game:clothes-face-bandageeyes",
+  "game:clothes-face-bandageleft",
+  "game:clothes-face-bandageright",
+  "game:clothes-face-blindfold",
+  "game:clothes-face-cat",
+  "game:clothes-face-corroded",
+  "game:clothes-face-crow",
+  "game:clothes-face-eyepatchleatherleft",
+  "game:clothes-face-eyepatchleatherright",
+  "game:clothes-face-eyepatchstuddedleft",
+  "game:clothes-face-eyepatchstuddedright",
+  "game:clothes-face-festivecat",
+  "game:clothes-face-forgotten",
+  "game:clothes-face-forlorn-veil",
+  "game:clothes-face-funeralmask1",
+  "game:clothes-face-funeralmask2",
+  "game:clothes-face-funeralmask3",
+  "game:clothes-face-funeralmask4",
+  "game:clothes-face-funeralmask5",
+  "game:clothes-face-funeralmask6",
+  "game:clothes-face-funeralmask7",
+  "game:clothes-face-funeralmask8",
+  "game:clothes-face-glasses",
+  "game:clothes-face-glasses-clockmaker",
+  "game:clothes-face-headbandfabric",
+  "game:clothes-face-headbandseashells",
+  "game:clothes-face-headbandteeth",
+  "game:clothes-face-headbandvine",
+  "game:clothes-face-hummingbird",
+  "game:clothes-face-hunter-mask",
+  "game:clothes-face-leather-reinforced-mask",
+  "game:clothes-face-malefactor-mask",
+  "game:clothes-face-marketeer",
+  "game:clothes-face-miner",
+  "game:clothes-face-rottenking",
+  "game:clothes-face-rotwalker",
+  "game:clothes-face-sheepskull",
+  "game:clothes-face-snow-goggles",
+  "game:clothes-face-surgeon",
+  "game:clothes-face-surgeonhood",
+  "game:clothes-face-survivor",
+  "game:clothes-face-tailor-mask",
+  "game:clothes-foot-acrobat",
+  "game:clothes-foot-alchemist",
+  "game:clothes-foot-arcticfisher",
+  "game:clothes-foot-arctichunter",
+  "game:clothes-foot-aristocrat-shoes",
+  "game:clothes-foot-beggar",
+  "game:clothes-foot-blackguard-shoes",
+  "game:clothes-foot-centurion",
+  "game:clothes-foot-clockmaker-shoes",
+  "game:clothes-foot-commoner-boots",
+  "game:clothes-foot-embroideredfur",
+  "game:clothes-foot-emeraldreindeerherder",
+  "game:clothes-foot-farmhand",
+  "game:clothes-foot-forgotten",
+  "game:clothes-foot-forlorn-shoes",
+  "game:clothes-foot-fortuneteller",
+  "game:clothes-foot-fur-lined-reindeer-herder-shoes",
+  "game:clothes-foot-great-steppe-boots",
+  "game:clothes-foot-high-leather-boots",
+  "game:clothes-foot-hobnailboots",
+  "game:clothes-foot-hunter-boots",
+  "game:clothes-foot-jailor-boots",
+  "game:clothes-foot-jester",
+  "game:clothes-foot-king",
+  "game:clothes-foot-knee-high-fur-boots",
+  "game:clothes-foot-lackey-shoes",
+  "game:clothes-foot-leather",
+  "game:clothes-foot-malefactor-boots",
+  "game:clothes-foot-marketeer",
+  "game:clothes-foot-merchant-shoes",
+  "game:clothes-foot-messenger-shoes",
+  "game:clothes-foot-metalcap-boots",
+  "game:clothes-foot-midsummer",
+  "game:clothes-foot-miner",
+  "game:clothes-foot-minstrel-boots",
+  "game:clothes-foot-noble-shoes",
+  "game:clothes-foot-nomad-boots",
+  "game:clothes-foot-peasent-slippers",
+  "game:clothes-foot-popinjay",
+  "game:clothes-foot-prince-boots",
+  "game:clothes-foot-prisoner-binds",
+  "game:clothes-foot-rottenking",
+  "game:clothes-foot-rotwalker",
+  "game:clothes-foot-ruralfarmer",
+  "game:clothes-foot-ruralhunter",
+  "game:clothes-foot-rusty-ankle-manacles",
+  "game:clothes-foot-scribe",
+  "game:clothes-foot-shepherd-sandals",
+  "game:clothes-foot-soldier-boots",
+  "game:clothes-foot-squire-boots",
+  "game:clothes-foot-strawsandals",
+  "game:clothes-foot-surgeon",
+  "game:clothes-foot-survivor",
+  "game:clothes-foot-tailor-shoes",
+  "game:clothes-foot-temptress-velvet-shoes",
+  "game:clothes-foot-tigh-high-boots",
+  "game:clothes-foot-wanderer",
+  "game:clothes-foot-warrior",
+  "game:clothes-foot-wool-lined-knee-high-boots",
+  "game:clothes-foot-worn-leather-boots",
+  "game:clothes-hand-arcticfisher",
+  "game:clothes-hand-arctichunter",
+  "game:clothes-hand-beggar",
+  "game:clothes-hand-clockmaker-wristguard",
+  "game:clothes-hand-commoner-gloves",
+  "game:clothes-hand-cuffsblack",
+  "game:clothes-hand-cuffsbrown",
+  "game:clothes-hand-cuffsgray",
+  "game:clothes-hand-cuffsgreen",
+  "game:clothes-hand-cuffsorange",
+  "game:clothes-hand-cuffspink",
+  "game:clothes-hand-cuffsplain",
+  "game:clothes-hand-cuffspurple",
+  "game:clothes-hand-cuffsred",
+  "game:clothes-hand-cuffswhite",
+  "game:clothes-hand-cuffsyellow",
+  "game:clothes-hand-deep",
+  "game:clothes-hand-embroideredfur",
+  "game:clothes-hand-emeraldreindeerherder",
+  "game:clothes-hand-forgotten",
+  "game:clothes-hand-forlorn-bracer",
+  "game:clothes-hand-fur-gloves",
+  "game:clothes-hand-heavy-leather-gloves",
+  "game:clothes-hand-hunter-gloves",
+  "game:clothes-hand-king",
+  "game:clothes-hand-laced-handsome-gloves",
+  "game:clothes-hand-lackey-gloves",
+  "game:clothes-hand-malefactor-gloves",
+  "game:clothes-hand-miner",
+  "game:clothes-hand-minstrel-gloves",
+  "game:clothes-hand-noble-riding-gloves",
+  "game:clothes-hand-prince-gloves",
+  "game:clothes-hand-rottenking",
+  "game:clothes-hand-scribe",
+  "game:clothes-hand-surgeon",
+  "game:clothes-hand-survivor",
+  "game:clothes-hand-tailor-gloves",
+  "game:clothes-head-acrobat",
+  "game:clothes-head-alchemist",
+  "game:clothes-head-bamboo-conehat",
+  "game:clothes-head-bamboo-conehat-large",
+  "game:clothes-head-broadbrim",
+  "game:clothes-head-bucket",
+  "game:clothes-head-bycocket",
+  "game:clothes-head-bycocketfeather",
+  "game:clothes-head-capotain",
+  "game:clothes-head-crown",
+  "game:clothes-head-crown-byzantine",
+  "game:clothes-head-embroidered-coif",
+  "game:clothes-head-emeraldreindeerherder",
+  "game:clothes-head-fancy-head-dress",
+  "game:clothes-head-fortune-tellers-scarf",
+  "game:clothes-head-furbrim",
+  "game:clothes-head-furhattail-fox-arctic",
+  "game:clothes-head-furhattail-fox-red",
+  "game:clothes-head-furhattail-raccoon-common",
+  "game:clothes-head-furhatwide-fox-red",
+  "game:clothes-head-furhatwide-generic-gray",
+  "game:clothes-head-furhatwide-generic-white",
+  "game:clothes-head-gem-encrusted-fur-hat",
+  "game:clothes-head-gold-coronet",
+  "game:clothes-head-hide",
+  "game:clothes-head-hunter-cape",
+  "game:clothes-head-jailors-hat",
+  "game:clothes-head-jester",
+  "game:clothes-head-lackey-hat",
+  "game:clothes-head-liripipeblack",
+  "game:clothes-head-liripipeblue",
+  "game:clothes-head-liripipebrown",
+  "game:clothes-head-liripipegray",
+  "game:clothes-head-liripipegreen",
+  "game:clothes-head-liripipeorange",
+  "game:clothes-head-liripipepink",
+  "game:clothes-head-liripipepurple",
+  "game:clothes-head-liripipered",
+  "game:clothes-head-liripipewhite",
+  "game:clothes-head-liripipeyellow",
+  "game:clothes-head-litham",
+  "game:clothes-head-marketeer",
+  "game:clothes-head-merchant-hat",
+  "game:clothes-head-messengers-hat",
+  "game:clothes-head-mianguan",
+  "game:clothes-head-midsummer",
+  "game:clothes-head-minstrel-hat",
+  "game:clothes-head-noble-fillet",
+  "game:clothes-head-peasent-head-scarf",
+  "game:clothes-head-phrygian",
+  "game:clothes-head-popinjay",
+  "game:clothes-head-roll-hat",
+  "game:clothes-head-rottenking",
+  "game:clothes-head-rotwalker",
+  "game:clothes-head-ruralhunter",
+  "game:clothes-head-shepherds-cowl",
+  "game:clothes-head-silver-diadem",
+  "game:clothes-head-squire-hood",
+  "game:clothes-head-straw-hat",
+  "game:clothes-head-temptress",
+  "game:clothes-head-thrumcap",
+  "game:clothes-head-tophat",
+  "game:clothes-head-wimple",
+  "game:clothes-head-wreathflower",
+  "game:clothes-lowerbody-acrobat",
+  "game:clothes-lowerbody-alchemist",
+  "game:clothes-lowerbody-arcticfisher",
+  "game:clothes-lowerbody-arctichunter",
+  "game:clothes-lowerbody-aristocrat-leggings",
+  "game:clothes-lowerbody-beggar",
+  "game:clothes-lowerbody-blackguard-leggings",
+  "game:clothes-lowerbody-braiesblue",
+  "game:clothes-lowerbody-braiesbrown",
+  "game:clothes-lowerbody-braiesgray",
+  "game:clothes-lowerbody-braiesplain",
+  "game:clothes-lowerbody-centurion",
+  "game:clothes-lowerbody-chateau-pants",
+  "game:clothes-lowerbody-clockmaker-pants",
+  "game:clothes-lowerbody-commoner-skirt",
+  "game:clothes-lowerbody-commoner-trousers",
+  "game:clothes-lowerbody-deep",
+  "game:clothes-lowerbody-dirty-linen-trousers",
+  "game:clothes-lowerbody-embroideredfur",
+  "game:clothes-lowerbody-embroideredpantaloons",
+  "game:clothes-lowerbody-emeraldreindeerherder",
+  "game:clothes-lowerbody-farmhand",
+  "game:clothes-lowerbody-fine-trousers",
+  "game:clothes-lowerbody-forgotten",
+  "game:clothes-lowerbody-forlorn-pants",
+  "game:clothes-lowerbody-grass",
+  "game:clothes-lowerbody-homespun-pants",
+  "game:clothes-lowerbody-hoseblackred",
+  "game:clothes-lowerbody-hosebluepink",
+  "game:clothes-lowerbody-hosebrowngray",
+  "game:clothes-lowerbody-hosegraypurple",
+  "game:clothes-lowerbody-hosegreenyellow",
+  "game:clothes-lowerbody-hoseorangeblue",
+  "game:clothes-lowerbody-hosepurplepink",
+  "game:clothes-lowerbody-hoseredwhite",
+  "game:clothes-lowerbody-hosewhiteorange",
+  "game:clothes-lowerbody-hoseyellowblack",
+  "game:clothes-lowerbody-hunter-leggings",
+  "game:clothes-lowerbody-jailor-pants",
+  "game:clothes-lowerbody-jester",
+  "game:clothes-lowerbody-king",
+  "game:clothes-lowerbody-lackey-breeches",
+  "game:clothes-lowerbody-malefactor-trousers",
+  "game:clothes-lowerbody-marketeer",
+  "game:clothes-lowerbody-merchant-pants",
+  "game:clothes-lowerbody-messenger-trousers",
+  "game:clothes-lowerbody-miner",
+  "game:clothes-lowerbody-minstrel-pants",
+  "game:clothes-lowerbody-noble-pants",
+  "game:clothes-lowerbody-nomad-trousers",
+  "game:clothes-lowerbody-pastoral-pants",
+  "game:clothes-lowerbody-popinjay",
+  "game:clothes-lowerbody-prince-breeches",
+  "game:clothes-lowerbody-raw-hide-trousers",
+  "game:clothes-lowerbody-reindeer-herder-trousers",
+  "game:clothes-lowerbody-rottenking",
+  "game:clothes-lowerbody-rotwalker",
+  "game:clothes-lowerbody-scribe",
+  "game:clothes-lowerbody-shepherd-pants",
+  "game:clothes-lowerbody-skirt",
+  "game:clothes-lowerbody-squire-pants",
+  "game:clothes-lowerbody-surgeon",
+  "game:clothes-lowerbody-survivor",
+  "game:clothes-lowerbody-tailor-trousers",
+  "game:clothes-lowerbody-tattered-peasent-gown",
+  "game:clothes-lowerbody-torn-riding-pants",
+  "game:clothes-lowerbody-wanderer",
+  "game:clothes-lowerbody-warm-woolen-pants",
+  "game:clothes-lowerbody-warrior",
+  "game:clothes-lowerbody-woolen-leggings",
+  "game:clothes-lowerbody-workmans-gown",
+  "game:clothes-nadiya-arm-armlet-teeth",
+  "game:clothes-nadiya-arm-barber-pouch",
+  "game:clothes-nadiya-arm-bronze-lapis-bracelet",
+  "game:clothes-nadiya-arm-copper-armlet",
+  "game:clothes-nadiya-arm-copper-lapis-bracelet",
+  "game:clothes-nadiya-arm-coral-bracelet",
+  "game:clothes-nadiya-arm-guard-bracers",
+  "game:clothes-nadiya-arm-musician-bangles",
+  "game:clothes-nadiya-arm-peasant-bracersbrown",
+  "game:clothes-nadiya-arm-peasant-bracerswhite",
+  "game:clothes-nadiya-arm-seashell-bracelet",
+  "game:clothes-nadiya-face-alchemist",
+  "game:clothes-nadiya-face-barber",
+  "game:clothes-nadiya-face-blacksmith",
+  "game:clothes-nadiya-face-grain",
+  "game:clothes-nadiya-face-hunter",
+  "game:clothes-nadiya-face-miner",
+  "game:clothes-nadiya-foot-alchemist",
+  "game:clothes-nadiya-foot-barber",
+  "game:clothes-nadiya-foot-beekeeper",
+  "game:clothes-nadiya-foot-blacksmith",
+  "game:clothes-nadiya-foot-fisher",
+  "game:clothes-nadiya-foot-guard",
+  "game:clothes-nadiya-foot-hunter",
+  "game:clothes-nadiya-foot-innkeeper",
+  "game:clothes-nadiya-foot-miner",
+  "game:clothes-nadiya-foot-miner-clean",
+  "game:clothes-nadiya-foot-musician",
+  "game:clothes-nadiya-foot-peasantbeige",
+  "game:clothes-nadiya-foot-peasantblue",
+  "game:clothes-nadiya-foot-peasantbrown",
+  "game:clothes-nadiya-foot-peasantwhite",
+  "game:clothes-nadiya-foot-shepherd",
+  "game:clothes-nadiya-foot-tailor",
+  "game:clothes-nadiya-foot-winter1",
+  "game:clothes-nadiya-foot-winter2",
+  "game:clothes-nadiya-hand-alchemist",
+  "game:clothes-nadiya-hand-barber",
+  "game:clothes-nadiya-hand-beekeeper",
+  "game:clothes-nadiya-hand-blacksmith",
+  "game:clothes-nadiya-hand-fisher",
+  "game:clothes-nadiya-hand-gloves",
+  "game:clothes-nadiya-hand-hunter",
+  "game:clothes-nadiya-hand-miner",
+  "game:clothes-nadiya-hand-miner-clean",
+  "game:clothes-nadiya-hand-peasant1",
+  "game:clothes-nadiya-hand-peasant2",
+  "game:clothes-nadiya-hand-shepherd",
+  "game:clothes-nadiya-hand-winter1",
+  "game:clothes-nadiya-hand-winter2",
+  "game:clothes-nadiya-head-alchemist",
+  "game:clothes-nadiya-head-barber",
+  "game:clothes-nadiya-head-beekeeper",
+  "game:clothes-nadiya-head-blacksmith",
+  "game:clothes-nadiya-head-fisher",
+  "game:clothes-nadiya-head-guard",
+  "game:clothes-nadiya-head-hunter",
+  "game:clothes-nadiya-head-innkeeper",
+  "game:clothes-nadiya-head-miner",
+  "game:clothes-nadiya-head-musician",
+  "game:clothes-nadiya-head-peasantbeige",
+  "game:clothes-nadiya-head-peasantblue",
+  "game:clothes-nadiya-head-peasantbrown",
+  "game:clothes-nadiya-head-peasantred",
+  "game:clothes-nadiya-head-peasanttan",
+  "game:clothes-nadiya-head-peasantwhite",
+  "game:clothes-nadiya-head-shepherd",
+  "game:clothes-nadiya-head-tailor",
+  "game:clothes-nadiya-head-winter1",
+  "game:clothes-nadiya-head-winter2",
+  "game:clothes-nadiya-lowerbody-alchemist",
+  "game:clothes-nadiya-lowerbody-barber",
+  "game:clothes-nadiya-lowerbody-beekeeper",
+  "game:clothes-nadiya-lowerbody-blacksmith",
+  "game:clothes-nadiya-lowerbody-fisher",
+  "game:clothes-nadiya-lowerbody-guard",
+  "game:clothes-nadiya-lowerbody-hunter",
+  "game:clothes-nadiya-lowerbody-innkeeper",
+  "game:clothes-nadiya-lowerbody-miner",
+  "game:clothes-nadiya-lowerbody-miner-clean",
+  "game:clothes-nadiya-lowerbody-musician",
+  "game:clothes-nadiya-lowerbody-peasant-skirt1",
+  "game:clothes-nadiya-lowerbody-peasant-skirt2",
+  "game:clothes-nadiya-lowerbody-peasant-skirt3",
+  "game:clothes-nadiya-lowerbody-peasant1",
+  "game:clothes-nadiya-lowerbody-peasant2",
+  "game:clothes-nadiya-lowerbody-peasant3",
+  "game:clothes-nadiya-lowerbody-shepherd",
+  "game:clothes-nadiya-lowerbody-tailor",
+  "game:clothes-nadiya-lowerbody-winter1",
+  "game:clothes-nadiya-lowerbody-winter2",
+  "game:clothes-nadiya-neck-acacia-amulet",
+  "game:clothes-nadiya-neck-bamboo-seed-amulet",
+  "game:clothes-nadiya-neck-birch-amulet",
+  "game:clothes-nadiya-neck-cattail-root-amulet",
+  "game:clothes-nadiya-neck-copper-lapis-necklace",
+  "game:clothes-nadiya-neck-ebony-amulet",
+  "game:clothes-nadiya-neck-feather-amulet",
+  "game:clothes-nadiya-neck-flint-amulet",
+  "game:clothes-nadiya-neck-fur-shawl",
+  "game:clothes-nadiya-neck-kapok-amulet",
+  "game:clothes-nadiya-neck-lapis-necklace",
+  "game:clothes-nadiya-neck-maple-amulet",
+  "game:clothes-nadiya-neck-maple-red-amulet",
+  "game:clothes-nadiya-neck-necklace-coral",
+  "game:clothes-nadiya-neck-necklace-musician",
+  "game:clothes-nadiya-neck-necklace-seashells",
+  "game:clothes-nadiya-neck-necklace-teeth",
+  "game:clothes-nadiya-neck-papyrus-root-amulet",
+  "game:clothes-nadiya-neck-purpleheart-amulet",
+  "game:clothes-nadiya-neck-tule-root-amulet",
+  "game:clothes-nadiya-shoulder-alchemist",
+  "game:clothes-nadiya-shoulder-barber",
+  "game:clothes-nadiya-shoulder-blacksmith",
+  "game:clothes-nadiya-shoulder-fisher",
+  "game:clothes-nadiya-shoulder-guard",
+  "game:clothes-nadiya-shoulder-hunter",
+  "game:clothes-nadiya-shoulder-innkeeper",
+  "game:clothes-nadiya-shoulder-musician",
+  "game:clothes-nadiya-shoulder-peasant1",
+  "game:clothes-nadiya-shoulder-peasant2",
+  "game:clothes-nadiya-shoulder-peasant3",
+  "game:clothes-nadiya-shoulder-shepherd",
+  "game:clothes-nadiya-shoulder-winter1",
+  "game:clothes-nadiya-upperbody-alchemist",
+  "game:clothes-nadiya-upperbody-barber",
+  "game:clothes-nadiya-upperbody-beekeeper",
+  "game:clothes-nadiya-upperbody-blacksmith",
+  "game:clothes-nadiya-upperbody-fisher",
+  "game:clothes-nadiya-upperbody-guard",
+  "game:clothes-nadiya-upperbody-hunter",
+  "game:clothes-nadiya-upperbody-innkeeper",
+  "game:clothes-nadiya-upperbody-miner",
+  "game:clothes-nadiya-upperbody-miner-clean",
+  "game:clothes-nadiya-upperbody-musician",
+  "game:clothes-nadiya-upperbody-peasant1",
+  "game:clothes-nadiya-upperbody-peasant2",
+  "game:clothes-nadiya-upperbody-peasant3",
+  "game:clothes-nadiya-upperbody-peasant4",
+  "game:clothes-nadiya-upperbody-shepherd",
+  "game:clothes-nadiya-upperbody-tailor",
+  "game:clothes-nadiya-upperbody-winter1",
+  "game:clothes-nadiya-upperbody-winter2",
+  "game:clothes-nadiya-upperbodyover-beekeeper",
+  "game:clothes-nadiya-upperbodyover-coat-long",
+  "game:clothes-nadiya-upperbodyover-coat-short",
+  "game:clothes-nadiya-upperbodyover-coat-verylong",
+  "game:clothes-nadiya-upperbodyover-miner",
+  "game:clothes-nadiya-upperbodyover-miner-clean",
+  "game:clothes-nadiya-upperbodyover-musician",
+  "game:clothes-nadiya-upperbodyover-tailor",
+  "game:clothes-nadiya-upperbodyover-winter1",
+  "game:clothes-nadiya-upperbodyover-winter2",
+  "game:clothes-nadiya-waist-alchemist",
+  "game:clothes-nadiya-waist-barber",
+  "game:clothes-nadiya-waist-beekeeper",
+  "game:clothes-nadiya-waist-fisher",
+  "game:clothes-nadiya-waist-guard",
+  "game:clothes-nadiya-waist-hunter",
+  "game:clothes-nadiya-waist-innkeeper",
+  "game:clothes-nadiya-waist-innkeeper-accessories",
+  "game:clothes-nadiya-waist-miner",
+  "game:clothes-nadiya-waist-miner-accessories",
+  "game:clothes-nadiya-waist-musician",
+  "game:clothes-nadiya-waist-peasant1",
+  "game:clothes-nadiya-waist-peasant2",
+  "game:clothes-nadiya-waist-shepherd",
+  "game:clothes-nadiya-waist-tailor",
+  "game:clothes-nadiya-waist-winter1",
+  "game:clothes-nadiya-waist-winter2",
+  "game:clothes-neck-acorn-amulet",
+  "game:clothes-neck-bronze-gem-necklace",
+  "game:clothes-neck-bronzeamulet",
+  "game:clothes-neck-copper-torc",
+  "game:clothes-neck-cypress-seed-amulet",
+  "game:clothes-neck-deep",
+  "game:clothes-neck-fancy-cross",
+  "game:clothes-neck-fancy-royal-collar",
+  "game:clothes-neck-forgotten",
+  "game:clothes-neck-forlorn-talisman",
+  "game:clothes-neck-gear-amulet-gold",
+  "game:clothes-neck-gear-amulet-rusty",
+  "game:clothes-neck-gear-amulet-temporal",
+  "game:clothes-neck-golden-necklace",
+  "game:clothes-neck-gorget",
+  "game:clothes-neck-gorget-vulture",
+  "game:clothes-neck-jade-amulet",
+  "game:clothes-neck-japamala",
+  "game:clothes-neck-king",
+  "game:clothes-neck-larch-seed-amulet",
+  "game:clothes-neck-lunula",
+  "game:clothes-neck-malefactor-pendant",
+  "game:clothes-neck-marketeer",
+  "game:clothes-neck-merchant-amulet",
+  "game:clothes-neck-midsummer",
+  "game:clothes-neck-nazar1",
+  "game:clothes-neck-nazar2",
+  "game:clothes-neck-nazar3",
+  "game:clothes-neck-necklace-seashell1",
+  "game:clothes-neck-noble-necklace",
+  "game:clothes-neck-pearl-necklace",
+  "game:clothes-neck-pillory",
+  "game:clothes-neck-pinecone-amulet",
+  "game:clothes-neck-pomander",
+  "game:clothes-neck-redwood-amulet",
+  "game:clothes-neck-rottenking",
+  "game:clothes-neck-ruralfarmer",
+  "game:clothes-neck-simple-cross",
+  "game:clothes-neck-teardrop-amulet",
+  "game:clothes-neck-walnut-amulet",
+  "game:clothes-shoulder-acrobat",
+  "game:clothes-shoulder-alchemist",
+  "game:clothes-shoulder-apronblack",
+  "game:clothes-shoulder-apronblue",
+  "game:clothes-shoulder-apronbrown",
+  "game:clothes-shoulder-aprongray",
+  "game:clothes-shoulder-aprongreen",
+  "game:clothes-shoulder-apronorange",
+  "game:clothes-shoulder-apronpink",
+  "game:clothes-shoulder-apronplain",
+  "game:clothes-shoulder-apronpurple",
+  "game:clothes-shoulder-apronred",
+  "game:clothes-shoulder-apronwhite",
+  "game:clothes-shoulder-apronyellow",
+  "game:clothes-shoulder-aristocrat-mantle",
+  "game:clothes-shoulder-artisans-scarf",
+  "game:clothes-shoulder-blacksmith-apron",
+  "game:clothes-shoulder-clockmaker-apron",
+  "game:clothes-shoulder-embroidered-collar",
+  "game:clothes-shoulder-embroidered-tartarean-scarf",
+  "game:clothes-shoulder-emeraldreindeerherder",
+  "game:clothes-shoulder-forestponcho",
+  "game:clothes-shoulder-forlorn-sash",
+  "game:clothes-shoulder-furwrap",
+  "game:clothes-shoulder-hooded-cape",
+  "game:clothes-shoulder-hunter-poncho",
+  "game:clothes-shoulder-jord-robe",
+  "game:clothes-shoulder-longsleeve-pearl-moonrobe",
+  "game:clothes-shoulder-malefactor-cloak",
+  "game:clothes-shoulder-marketeer",
+  "game:clothes-shoulder-midnightponcho",
+  "game:clothes-shoulder-midsummer",
+  "game:clothes-shoulder-miner",
+  "game:clothes-shoulder-minstrel-coat",
+  "game:clothes-shoulder-mooncloth-robe",
+  "game:clothes-shoulder-noble-fur-collar",
+  "game:clothes-shoulder-owlponcho",
+  "game:clothes-shoulder-patchwork",
+  "game:clothes-shoulder-peasent-kaftan",
+  "game:clothes-shoulder-popinjay",
+  "game:clothes-shoulder-rawhidewrap",
+  "game:clothes-shoulder-rotwalker",
+  "game:clothes-shoulder-royal-fur",
+  "game:clothes-shoulder-ruralhunter",
+  "game:clothes-shoulder-scarf",
+  "game:clothes-shoulder-scribe",
+  "game:clothes-shoulder-shawlhawk",
+  "game:clothes-shoulder-shawlmoth",
+  "game:clothes-shoulder-shortsleeve-pearl-moonrobe",
+  "game:clothes-shoulder-squire-tunic",
+  "game:clothes-shoulder-stained-leather-poncho",
+  "game:clothes-shoulder-surgeon",
+  "game:clothes-shoulder-survivor",
+  "game:clothes-shoulder-wanderer",
+  "game:clothes-shoulder-woolen-scarf",
+  "game:clothes-upperbody-acrobat",
+  "game:clothes-upperbody-alchemist",
+  "game:clothes-upperbody-arcticfisher",
+  "game:clothes-upperbody-arctichunter",
+  "game:clothes-upperbody-aristocrat-shirt",
+  "game:clothes-upperbody-azure-embroidered-shirt",
+  "game:clothes-upperbody-beggar",
+  "game:clothes-upperbody-blackguard-shirt",
+  "game:clothes-upperbody-cendre-shirt",
+  "game:clothes-upperbody-centurion",
+  "game:clothes-upperbody-chateau-blouse",
+  "game:clothes-upperbody-chemiselong",
+  "game:clothes-upperbody-chemisescoop",
+  "game:clothes-upperbody-chemiseshort",
+  "game:clothes-upperbody-chemiseshoulderlong",
+  "game:clothes-upperbody-chemiseshouldershort",
+  "game:clothes-upperbody-chemisesleeveless",
+  "game:clothes-upperbody-classicaltunic",
+  "game:clothes-upperbody-clockmaker-shirt",
+  "game:clothes-upperbody-commoner-shirt",
+  "game:clothes-upperbody-deep",
+  "game:clothes-upperbody-earth-toned-robe",
+  "game:clothes-upperbody-embroideredfur",
+  "game:clothes-upperbody-emeraldreindeerherder",
+  "game:clothes-upperbody-farmhand",
+  "game:clothes-upperbody-forgotten",
+  "game:clothes-upperbody-forlorn-tunic",
+  "game:clothes-upperbody-fortuneteller",
+  "game:clothes-upperbody-grass",
+  "game:clothes-upperbody-great-steppe-shirt",
+  "game:clothes-upperbody-hidetunic",
+  "game:clothes-upperbody-homespun-shirt",
+  "game:clothes-upperbody-hunter-shirt",
+  "game:clothes-upperbody-hunters-green",
+  "game:clothes-upperbody-jailor-tunic",
+  "game:clothes-upperbody-jester",
+  "game:clothes-upperbody-king",
+  "game:clothes-upperbody-kirtleblack",
+  "game:clothes-upperbody-kirtleblue",
+  "game:clothes-upperbody-kirtlebrown",
+  "game:clothes-upperbody-kirtlegray",
+  "game:clothes-upperbody-kirtlegreen",
+  "game:clothes-upperbody-kirtleorange",
+  "game:clothes-upperbody-kirtlepink",
+  "game:clothes-upperbody-kirtlepurple",
+  "game:clothes-upperbody-kirtlered",
+  "game:clothes-upperbody-kirtlewhite",
+  "game:clothes-upperbody-kirtleyellow",
+  "game:clothes-upperbody-lackey-shirt",
+  "game:clothes-upperbody-linen-tunic",
+  "game:clothes-upperbody-malefactor-shirt",
+  "game:clothes-upperbody-marketeer",
+  "game:clothes-upperbody-merchant-shirt",
+  "game:clothes-upperbody-messenger-shirt",
+  "game:clothes-upperbody-midsummer",
+  "game:clothes-upperbody-miner",
+  "game:clothes-upperbody-minstrel-shirt",
+  "game:clothes-upperbody-noble-shirt",
+  "game:clothes-upperbody-pastoral-shirt",
+  "game:clothes-upperbody-pearl-shirt",
+  "game:clothes-upperbody-peasent-shirt",
+  "game:clothes-upperbody-popinjay",
+  "game:clothes-upperbody-prince-tunic",
+  "game:clothes-upperbody-reindeer-herder-collared-shirt",
+  "game:clothes-upperbody-rottenking",
+  "game:clothes-upperbody-ruralfarmer",
+  "game:clothes-upperbody-ruralhunter",
+  "game:clothes-upperbody-scarlet-ornate-linen-tunic",
+  "game:clothes-upperbody-scribe",
+  "game:clothes-upperbody-shepherd-tunic",
+  "game:clothes-upperbody-squire-shirt",
+  "game:clothes-upperbody-surgeon",
+  "game:clothes-upperbody-survivor",
+  "game:clothes-upperbody-tailor-blouse",
+  "game:clothes-upperbody-tattered-crimson-tunic",
+  "game:clothes-upperbody-tattered-linen-shirt",
+  "game:clothes-upperbody-temptress-velvet-shirt",
+  "game:clothes-upperbody-wanderer",
+  "game:clothes-upperbody-warrior",
+  "game:clothes-upperbody-woolen-shirt",
+  "game:clothes-upperbodyover-arcticfisher",
+  "game:clothes-upperbodyover-arctichunter",
+  "game:clothes-upperbodyover-cerise-embroidered-reindeer-herder-coat",
+  "game:clothes-upperbodyover-clockmaker-tunic",
+  "game:clothes-upperbodyover-cobalt-mantle",
+  "game:clothes-upperbodyover-commoner-coat",
+  "game:clothes-upperbodyover-dim-jasmine-coat",
+  "game:clothes-upperbodyover-embroideredfur",
+  "game:clothes-upperbodyover-emeraldreindeerherder",
+  "game:clothes-upperbodyover-forgotten",
+  "game:clothes-upperbodyover-fortuneteller",
+  "game:clothes-upperbodyover-fur-coat",
+  "game:clothes-upperbodyover-furlinedvest",
+  "game:clothes-upperbodyover-great-steppe-mantle",
+  "game:clothes-upperbodyover-hunter-coat",
+  "game:clothes-upperbodyover-huntsmans-tunic",
+  "game:clothes-upperbodyover-king",
+  "game:clothes-upperbodyover-malefactor-tunic",
+  "game:clothes-upperbodyover-marketeer",
+  "game:clothes-upperbodyover-miner",
+  "game:clothes-upperbodyover-nomad-mantle",
+  "game:clothes-upperbodyover-peliconburgundy",
+  "game:clothes-upperbodyover-peliconpurple",
+  "game:clothes-upperbodyover-quiltedcorsage",
+  "game:clothes-upperbodyover-quilteddoublet",
+  "game:clothes-upperbodyover-rawhidemantle",
+  "game:clothes-upperbodyover-reindeer-herder-fur-coat",
+  "game:clothes-upperbodyover-rottenking",
+  "game:clothes-upperbodyover-rotwalker",
+  "game:clothes-upperbodyover-spice-merchants-coat",
+  "game:clothes-upperbodyover-surgeon",
+  "game:clothes-upperbodyover-tailor-jacket",
+  "game:clothes-upperbodyover-temptress",
+  "game:clothes-upperbodyover-travelers-earthrobe",
+  "game:clothes-upperbodyover-warm-robe",
+  "game:clothes-waist-alchemist",
+  "game:clothes-waist-aristocrat-belt",
+  "game:clothes-waist-beggar",
+  "game:clothes-waist-blackguard-belt",
+  "game:clothes-waist-bronzebelt",
+  "game:clothes-waist-centurion",
+  "game:clothes-waist-cerise-embroidered-reindeer-herder-waistband",
+  "game:clothes-waist-clockmaker-belt",
+  "game:clothes-waist-fancy-royal-belt",
+  "game:clothes-waist-farmhand",
+  "game:clothes-waist-forlorn-belt",
+  "game:clothes-waist-fortune-teller-hip-scarf",
+  "game:clothes-waist-gold-waist-chain",
+  "game:clothes-waist-heavy-belt",
+  "game:clothes-waist-heavy-tool-belt",
+  "game:clothes-waist-jailor-belt",
+  "game:clothes-waist-jambiya-belt",
+  "game:clothes-waist-king",
+  "game:clothes-waist-linen-rope",
+  "game:clothes-waist-malefactor-sash",
+  "game:clothes-waist-marketeer",
+  "game:clothes-waist-merchant-belt",
+  "game:clothes-waist-messenger-belt",
+  "game:clothes-waist-midsummer",
+  "game:clothes-waist-miner",
+  "game:clothes-waist-moss-embroidered-belt",
+  "game:clothes-waist-noble-sash",
+  "game:clothes-waist-peasant-strap",
+  "game:clothes-waist-peasantapron",
+  "game:clothes-waist-popinjay",
+  "game:clothes-waist-prince-waistband",
+  "game:clothes-waist-regalwrap",
+  "game:clothes-waist-reindeer-herder-waistband",
+  "game:clothes-waist-rottenking",
+  "game:clothes-waist-ruralfarmer",
+  "game:clothes-waist-ruralhunter",
+  "game:clothes-waist-scribe",
+  "game:clothes-waist-squire-belt",
+  "game:clothes-waist-sturdy-belt",
+  "game:clothes-waist-sturdy-leather-belt",
+  "game:clothes-waist-tailor-belt",
+  "game:clothes-waist-wanderer",
+  "game:clothes-waist-warrior"
+ ]
+}

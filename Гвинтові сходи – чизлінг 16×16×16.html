@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Гвинтові сходи – чизлінг 16×16×16</title>
+<style>
+:root{--bg:#f4f2ee;--sf:#fff;--tx:#222;--mu:#777;--bd:#d9d5cc;--ok:#2e7d32;--bad:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1917;--sf:#26241f;--tx:#eee;--mu:#9a958a;--bd:#3d3a33;--ok:#6fcf73;--bad:#ff6b6b}}
+:root[data-theme="dark"]{--bg:#1a1917;--sf:#26241f;--tx:#eee;--mu:#9a958a;--bd:#3d3a33;--ok:#6fcf73;--bad:#ff6b6b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{display:flex;flex-wrap:wrap;gap:12px;padding:12px;max-width:1400px;margin:0 auto}
+.view{flex:2 1 480px;min-width:0}
+#c{width:100%;height:62vh;min-height:320px;background:var(--sf);border:1px solid var(--bd);border-radius:10px;display:block;touch-action:none;cursor:grab}
+.panel{flex:1 1 290px;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px;align-self:flex-start}
+h1{font-size:16px;margin:0 0 8px}h2{font-size:13px;margin:12px 0 0;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+label{display:flex;justify-content:space-between;margin-top:7px;color:var(--mu)}
+label b{color:var(--tx)}
+input[type=range],select{width:100%;margin-top:2px}
+select{padding:4px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px}
+.row{display:flex;gap:6px}.row div{flex:1}
+.chk{justify-content:flex-start;gap:6px;align-items:center}
+.stat{margin-top:10px;padding-top:8px;border-top:1px solid var(--bd);color:var(--mu)}
+.stat b{color:var(--tx)}.ok{color:var(--ok)!important}.bad{color:var(--bad)!important}
+.hint{color:var(--mu);font-size:12px;margin:4px 0 0}
+.slices{padding:0 12px 16px;max-width:1400px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cell{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:6px;text-align:center;font-size:12px;color:var(--mu)}
+.cell canvas{width:100%;image-rendering:pixelated;display:block}
+</style></head><body>
+<div class="wrap">
+ <div class="view"><canvas id="c"></canvas>
+  <p class="hint">Тягни – обертати, права кнопка або Shift+тягни (на телефоні – двома пальцями) – рухати модель, колесо або щипок – масштаб. <button id="reset">Скинути вигляд</button><br> Жовті рамки – блоки 16×16×16, червона – блок, який зараз показано в шарах знизу.</p></div>
+ <div class="panel"><h1>Налаштування</h1>
+  <h2>Показувати</h2>
+  <label class="chk"><input type="checkbox" id="edges" checked> Сітка блоків 16×16×16</label>
+  <label class="chk"><input type="checkbox" id="rail" checked> Перила</label>
+  <h2>Розмір у блоках</h2>
+  <div class="row"><div><label>Ширина X <b id="o_bx"></b></label><input type="range" id="bx" min="1" max="10" value="2"></div>
+  <div><label>Довжина Z <b id="o_bz"></b></label><input type="range" id="bz" min="1" max="10" value="2"></div></div>
+  <label>Висота, блоків <b id="o_by"></b></label><input type="range" id="by" min="1" max="10" value="6">
+  <h2>Гвинт</h2>
+  <label>Висота оберту, блоків (просвіт ≥ 2 бл.) <b id="o_tH"></b></label><input type="range" id="tH" min="3" max="5" value="3">
+  <label>Сходинок на оберт</label><select id="n"><option>8</option><option>12</option><option selected>16</option><option>24</option><option>32</option></select>
+  <label>Напрям</label><select id="dir"><option value="1">Проти годинникової</option><option value="-1">За годинниковою</option></select>
+  <label>Радіус балки, вокс. <b id="o_pole"></b></label><input type="range" id="pole" min="1" max="12" step="0.5" value="2">
+  <label>Зовнішній радіус, вокс. <b id="o_outer"></b></label><input type="range" id="outer" min="3" max="16" step="0.5" value="15.5">
+  <label>Товщина сходинки, вокс. <b id="o_thick"></b></label><input type="range" id="thick" min="1" max="8" value="2">
+  <label>Ширина сходинки, % кроку <b id="o_span"></b></label><input type="range" id="span" min="50" max="200" step="5" value="100">
+  <label>Зсув початкового кута <b id="o_off"></b></label><input type="range" id="off" min="0" max="359" value="0">
+  <h2>Перила</h2>
+  
+  <label>Висота перил над сходинкою, вокс. <b id="o_ph"></b></label><input type="range" id="ph" min="6" max="24" value="16">
+  <label>Товщина стійки, вокс. <b id="o_rw"></b></label><input type="range" id="rw" min="1" max="3" value="1">
+  <label>Товщина поручня, вокс. <b id="o_rt"></b></label><input type="range" id="rt" min="1" max="3" value="1">
+  <label>Стійка на кожну N-ту сходинку <b id="o_pe"></b></label><input type="range" id="pe" min="1" max="4" value="2">
+  
+  
+  <h2>Блок для чизлінгу</h2>
+  <div class="row"><div><label>X</label><select id="sx"></select></div><div><label>Y (низ=1)</label><select id="sy"></select></div><div><label>Z</label><select id="sz"></select></div></div>
+  <div class="stat" id="stat"></div>
+ </div>
+</div>
+<div class="slices"><h1 id="sh">Шари блока</h1><div class="grid" id="grid"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), S=16;
+const ids=['bx','bz','by','tH','n','dir','pole','outer','thick','span','off','ph','rw','rt','pe'];
+const mod=(a,b)=>((a%b)+b)%b;
+function params(){const p={};ids.forEach(k=>{p[k]=parseFloat($(k).value);const o=$('o_'+k);if(o)o.textContent=$(k).value});p.rail=$('rail').checked;return p}
+let T,P,W,D,Hp;
+function template(p){
+  W=S*p.bx;D=S*p.bz;Hp=S*p.tH;
+  const A=new Int16Array(W*Hp*D), a=360/p.n, rise=Hp/p.n, span=a*p.span/100;
+  for(let x=0;x<W;x++)for(let z=0;z<D;z++){
+    const dx=x+.5-W/2, dz=(z+.5-D/2)*W/D, r=Math.hypot(dx,dz);
+    const ang=mod(Math.atan2(dz,dx)*180/Math.PI,360);
+    if(r<=p.pole)for(let y=0;y<Hp;y++)A[(y*D+z)*W+x]=-1;
+    if(r>p.outer)continue;
+    for(let i=0;i<p.n;i++){
+      const d=mod((ang-(p.off+p.dir*i*a))*p.dir,360);
+      if(d>=span)continue;
+      const top=Math.round((i+1)*rise)-1;
+      for(let t=0;t<p.thick;t++){const k=(mod(top-t,Hp)*D+z)*W+x;if(A[k]!==-1)A[k]=i+1}
+      if(p.rail&&r>p.outer-p.rw){
+        const hy=top+p.ph+Math.round(d/span*rise), pw=(p.rw+.8)/(2*Math.max(p.outer,1))*57.3;
+        for(let t=0;t<p.rt;t++){const k=(mod(hy+t,Hp)*D+z)*W+x;if(!A[k])A[k]=-2}
+        if(i%p.pe===0&&Math.abs(d-span/2)<=pw)for(let y=top+1;y<hy;y++){const k=(mod(y,Hp)*D+z)*W+x;if(!A[k])A[k]=-2}
+      }
+    }
+  }
+  return A;
+}
+const col=(v,par)=>v===-2?new THREE.Color().setHSL(.06,.45,par?.3:.36):v<0?new THREE.Color().setHSL(.08,.1,.5):new THREE.Color().setHSL(.07+.03*(v%2),.55,(par?.5:.58)-.02*(v%3));
+const vox=(x,y,z)=>(x<0||z<0||x>=W||z>=D||y<0||y>=S*P.by)?0:T[(mod(y,Hp)*D+z)*W+x];
+
+// ---- 3D ----
+const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.5,5000);
+scene.add(new THREE.AmbientLight(0xffffff,.55));
+const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(20,40,25);scene.add(dl);
+const grp=new THREE.Group();scene.add(grp);
+let rotY=.6,rotX=.35,dist=80,cy=32,boxes=[];
+const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+function resize(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+
+function fillSel(id,n){const s=$(id),v=Math.min(parseInt(s.value||'0'),n-1);s.innerHTML='';for(let i=0;i<n;i++)s.add(new Option(i+1,i));s.value=Math.max(0,v)}
+function rebuild(){
+  const need=Math.ceil((2*S+parseFloat($('thick').value))/S),ts=$('tH');ts.min=need;if(parseFloat(ts.value)<need)ts.value=need;
+  const ob=$('outer');ob.max=parseFloat($('bx').value)*8;if(parseFloat(ob.value)>parseFloat(ob.max))ob.value=ob.max;
+  P=params();T=template(P);
+  const H=S*P.by;
+  while(grp.children.length){const c=grp.children.pop();c.geometry&&c.geometry.dispose()}
+  const items=[];
+  for(let y=0;y<H;y++)for(let z=0;z<D;z++)for(let x=0;x<W;x++){
+    const v=vox(x,y,z);if(!v)continue;
+    if(vox(x+1,y,z)&&vox(x-1,y,z)&&vox(x,y+1,z)&&vox(x,y-1,z)&&vox(x,y,z+1)&&vox(x,y,z-1))continue;
+    items.push([x,y,z,v]);
+  }
+  const m=new THREE.InstancedMesh(new THREE.BoxGeometry(.96,.96,.96),new THREE.MeshLambertMaterial(),Math.max(1,items.length));
+  const mt=new THREE.Matrix4();
+  items.forEach((it,i)=>{mt.setPosition(it[0]+.5-W/2,it[1]+.5,it[2]+.5-D/2);m.setMatrixAt(i,mt);
+    m.setColorAt(i,col(it[3],(Math.floor(it[0]/S)+Math.floor(it[1]/S)+Math.floor(it[2]/S))%2))});
+  m.count=items.length;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;grp.add(m);
+  boxes=[];const eg=new THREE.EdgesGeometry(new THREE.BoxGeometry(S,S,S));
+  for(let i=0;i<P.bx;i++)for(let j=0;j<P.by;j++)for(let k=0;k<P.bz;k++){
+    const e=new THREE.LineSegments(eg,window._mN);
+    e.position.set((i+.5)*S-W/2,(j+.5)*S,(k+.5)*S-D/2);e.userData={i,j,k};e.visible=$('edges').checked;grp.add(e);boxes.push(e);
+  }
+  cy=H/2;const sk=P.bx+','+P.bz+','+P.by;if(sk!==window._sk){window._sk=sk;dist=Math.max(60,Math.max(H,W)*1.7)}
+  fillSel('sx',P.bx);fillSel('sy',P.by);fillSel('sz',P.bz);
+  stats();select();
+}
+function stats(){
+  const seen=new Set();
+  for(let i=0;i<P.bx;i++)for(let j=0;j<P.by;j++)for(let k=0;k<P.bz;k++){
+    let s='',n=0;
+    for(let y=0;y<S;y++)for(let z=0;z<S;z++)for(let x=0;x<S;x++){const v=T[(mod(j*S+y,Hp)*D+k*S+z)*W+i*S+x];s+=String.fromCharCode(v+1);if(v)n++}
+    if(n)seen.add(s);
+  }
+  const clear=Hp-P.thick,ok=clear>=2*S;
+  $('stat').innerHTML='Підйом на сходинку: <b>'+(Hp/P.n).toFixed(1)+'</b> вокс.<br>Крок кута: <b>'+(360/P.n).toFixed(1)+'°</b><br>Висота: <b>'+S*P.by+'</b> вокс. ('+P.by+' бл.)<br>Унікальних блоків для чизлінгу: <b>'+seen.size+'</b>'+
+   '<br>Просвіт над сходинкою: <b class="'+(ok?'ok':'bad')+'">'+clear+' вокс. ('+(clear/S).toFixed(2)+' бл.)</b>'+(ok?'':'<br><span class="bad">Менше 2 блоків – гравець вдариться головою. Збільш висоту оберту або зменш товщину.</span>');
+}
+function select(){
+  const bi=+$('sx').value,bj=+$('sy').value,bk=+$('sz').value;
+  boxes.forEach(e=>{const s=e.userData.i===bi&&e.userData.j===bj&&e.userData.k===bk;e.material=s?window._mS:window._mN;e.visible=s||$('edges').checked});
+  $('sh').textContent='Шари блока X'+(bi+1)+' Y'+(bj+1)+' Z'+(bk+1)+' (вид зверху, шар 1 – низ)';
+  const g=$('grid');g.innerHTML='';
+  for(let y=0;y<S;y++){
+    const d=document.createElement('div');d.className='cell';
+    const c=document.createElement('canvas');c.width=c.height=S*8+1;const x2=c.getContext('2d');
+    for(let z=0;z<S;z++)for(let x=0;x<S;x++){
+      const v=T[(mod(bj*S+y,Hp)*D+bk*S+z)*W+bi*S+x];
+      x2.fillStyle=v?'#'+col(v,0).getHexString():(dark()?'#1f1d19':'#eee9df');x2.fillRect(x*8,z*8,8,8);
+    }
+    x2.strokeStyle=dark()?'#3d3a33':'#c9c3b5';
+    for(let i=0;i<=S;i++){x2.beginPath();x2.moveTo(i*8+.5,0);x2.lineTo(i*8+.5,S*8);x2.moveTo(0,i*8+.5);x2.lineTo(S*8,i*8+.5);x2.stroke()}
+    d.appendChild(c);d.append('Шар '+(y+1));g.appendChild(d);
+  }
+}
+function frame(){
+  R.setClearColor(dark()?0x26241f:0xffffff);
+  const tg=new THREE.Vector3(pan.x,cy+pan.y,pan.z);cam.position.set(tg.x+Math.sin(rotY)*Math.cos(rotX)*dist,tg.y+Math.sin(rotX)*dist,tg.z+Math.cos(rotY)*Math.cos(rotX)*dist);
+  cam.lookAt(tg);R.render(scene,cam);requestAnimationFrame(frame);
+}
+const ptrs=new Map(),pan=new THREE.Vector3();window._mN=new THREE.LineBasicMaterial({color:0xe0a020});window._mS=new THREE.LineBasicMaterial({color:0xff3030});
+cv.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointerup',e=>ptrs.delete(e.pointerId));cv.addEventListener('pointercancel',e=>ptrs.delete(e.pointerId));cv.addEventListener('contextmenu',e=>e.preventDefault());
+function doPan(dx,dy){const f=2*dist*Math.tan(cam.fov*Math.PI/360)/cv.clientHeight,r=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0),u=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,1);pan.addScaledVector(r,-dx*f).addScaledVector(u,dy*f)}
+cv.addEventListener('pointermove',e=>{
+ const o=ptrs.get(e.pointerId);if(!o)return;
+ if(ptrs.size===2){
+  const other=[...ptrs.entries()].find(([k])=>k!==e.pointerId)[1],n=[e.clientX,e.clientY];
+  const d0=Math.hypot(o[0]-other[0],o[1]-other[1]),d1=Math.hypot(n[0]-other[0],n[1]-other[1]);
+  if(d0>0&&d1>0)dist=Math.max(15,Math.min(1500,dist*d0/d1));
+  doPan((n[0]-o[0])/2,(n[1]-o[1])/2);
+ }else if(e.buttons&2||e.shiftKey||e.ctrlKey||e.altKey)doPan(e.clientX-o[0],e.clientY-o[1]);
+ else{rotY-=(e.clientX-o[0])*.01;rotX=Math.max(-1.4,Math.min(1.4,rotX+(e.clientY-o[1])*.01))}
+ ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+});
+cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(15,Math.min(1500,dist*(1+e.deltaY*.001)))},{passive:false});
+let tm;ids.concat(['rail']).forEach(k=>$(k).addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(rebuild,80)}));
+['sx','sy','sz','edges'].forEach(k=>$(k).addEventListener('input',select));
+$('reset').addEventListener('click',()=>{pan.set(0,0,0);rotY=.6;rotX=.35;dist=Math.max(60,Math.max(S*P.by,W)*1.7)});addEventListener('resize',resize);
+resize();rebuild();frame();
+</script></body></html>

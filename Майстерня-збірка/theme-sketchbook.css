@@ -1,0 +1,81 @@
+/* Спільна тема «Майстерня картографа» для Sketchbook Editor.
+   Розкладка стрічки лишається, змінюються палітра, шрифти й регістр підписів. */
+:root:root{
+  --leather-1:#17120d;
+  --leather-2:#201a14;
+  --leather-3:#2a221a;
+  --leather-4:#342a20;
+  --leather-5:#3d3226;
+  --leather-6:#4b3e30;
+  --tooled:#6a5843;
+  --stitch:#d4a657;
+  --stitch-dim:#9c7535;
+  --burgundy:#9a3f22;
+  --brass:#c89a4c;
+  --cream:#f0e5cc;
+  --cream-2:#d9ccb0;
+  --cream-3:#b8a98d;
+  --ink:#22190e;
+  --green-aged:#7fa88f;
+  color-scheme:dark;
+}
+body{
+  font-family:'Alegreya Sans','Segoe UI',sans-serif;
+  font-size:14px;
+  background:#201a14;
+  padding:0;
+}
+body::before{display:none;}
+.cad-app{min-height:100vh;border:0;box-shadow:none;background:var(--leather-3);}
+:focus-visible{outline:2px solid var(--stitch);outline-offset:2px;}
+
+/* без капсу й розрідження: підписи читаються як звичайний текст */
+.cad-title,.cad-subtitle,.cad-lang button,.cad-tab,.cad-panel-label,.cad-launcher,.cad-tool,
+.cad-field,.cad-field .lbl,.cad-seg button,.cad-cat,.cad-canvas-placeholder .t,.cad-canvas-placeholder .s,
+.cad-hint,.cad-props-head,.cad-props-head .badge,.empty,.cad-statusbar,.cad-toast,.cad-place,.pbdg{
+  text-transform:none;letter-spacing:0;font-feature-settings:normal;
+}
+.cad-title{font-family:'Alegreya',Georgia,serif;font-size:17px;color:var(--cream);text-shadow:none;}
+.cad-subtitle{font-size:13.5px;}
+.cad-logo{font-family:'Alegreya',Georgia,serif;}
+.cad-win{display:none;}               /* декоративні кнопки вікна — зайві всередині Майстерні */
+.cad-titlebar{background:var(--leather-4);}
+.cad-tabs{background:var(--leather-2);}
+.cad-tab{font-family:'Alegreya Sans',sans-serif;font-size:14px;font-weight:500;padding:9px 16px 8px;}
+.cad-tab.on{color:var(--cream);background:var(--leather-4);border-top:2px solid var(--stitch);}
+.cad-ribbon{background:var(--leather-4);}
+.cad-panel-label{font-family:'Alegreya Sans',sans-serif;font-size:12.5px;}
+.cad-launcher{font-size:13px;}
+.cad-tool,.cad-seg button,.cad-cat{font-size:13px;}
+.cad-field,.cad-field .lbl{font-size:13px;}
+.cad-field input[type=text],.cad-field input[type=number],.cad-field textarea{
+  font-family:'Alegreya Sans',sans-serif;font-size:13.5px;background:var(--leather-1);border-color:var(--leather-6);border-radius:3px;box-shadow:none;
+}
+.cad-tool,.cad-seg button,.cad-fseg button,.cad-launcher .ico,.cad-layer,.cad-item{
+  background:var(--leather-5);box-shadow:none;
+}
+.cad-tool.on,.cad-seg button.on,.cad-fseg button.on,.cad-lang button.on{
+  background:var(--stitch);color:var(--ink);box-shadow:none;
+}
+.cad-lang button{background:var(--leather-5);font-family:'Alegreya Sans',sans-serif;font-size:13px;}
+.cad-props{background:var(--leather-3);}
+.cad-props-head{font-family:'Alegreya',Georgia,serif;font-size:14.5px;font-weight:700;color:var(--cream);background:var(--leather-4);}
+.cad-props-head .badge{font-family:'JetBrains Mono',monospace;}
+.cad-layer-name,.cad-item,.cad-item .meta,.cad-layer-ctrl{font-size:13px;}
+.cad-hint{font-size:13px;background:var(--leather-3);}
+.cad-statusbar{font-size:13px;background:var(--leather-2);}
+.cad-status-cell .v{font-family:'JetBrains Mono',monospace;font-size:12px;}
+.cad-toast{font-size:14px;}
+.empty{font-size:13px;}
+.cad-canvas-placeholder .t{font-family:'Alegreya',Georgia,serif;font-size:21px;}
+.cad-canvas-placeholder .s{font-size:13.5px;}
+.pbdg{font-size:12.5px;}
+
+/* полотно — аркуш на столі, як карта лабіринту */
+.cad-workspace{background:var(--leather-2);}
+.cad-canvas-area{background:var(--leather-2);}
+.cad-canvas-area::before{display:none;}
+.cad-canvas-frame{background:var(--brass-deep, #9c7535);padding:6px;border-radius:3px;box-shadow:0 10px 28px rgba(0,0,0,.45);}
+.cad-canvas-frame .corner{display:none;}
+.cad-canvas-placeholder{background:var(--leather-3);border-color:var(--stitch-dim);border-radius:6px;}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;}}

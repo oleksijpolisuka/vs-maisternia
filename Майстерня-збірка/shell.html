@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#201a14">
+<title>Майстерня — інструменти для Vintage Story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --desk:#201a14; --leather:#2a221a; --leather-2:#342a20; --seam:#4b3e30;
+  --ink:#f0e5cc; --ink-dim:#b8a98d; --brass:#d4a657; --brass-deep:#9c7535; --brass-wash:rgba(212,166,87,.14);
+  --bar:52px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;}
+body{background:var(--desk);color:var(--ink);font:15px/1.4 'Alegreya Sans','Segoe UI',sans-serif;overflow:hidden;}
+.bar{
+  height:var(--bar);
+  display:flex;align-items:center;gap:22px;
+  padding:0 16px;
+  background:var(--leather);
+  border-bottom:1px solid var(--seam);
+}
+.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap;}
+.brand b{font-family:'Alegreya',Georgia,serif;font-weight:800;font-size:21px;letter-spacing:-.2px;}
+.brand span{font-size:13.5px;color:var(--ink-dim);}
+.apps{display:flex;gap:4px;align-self:stretch;align-items:flex-end;overflow-x:auto;scrollbar-width:none;}
+.apps::-webkit-scrollbar{display:none;}
+.app-tab{
+  font:500 15px/1 'Alegreya Sans',sans-serif;
+  color:var(--ink-dim);background:transparent;
+  border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;
+  padding:12px 16px 13px;cursor:pointer;white-space:nowrap;
+  display:flex;align-items:center;gap:8px;
+  position:relative;top:1px;
+  transition:color .12s, background-color .12s;
+}
+.app-tab:hover{color:var(--ink);background:rgba(240,229,204,.04);}
+.app-tab[aria-selected="true"]{
+  color:var(--ink);background:var(--desk);border-color:var(--seam);
+  box-shadow:inset 0 2px 0 var(--brass);
+}
+.app-tab .ic{color:var(--brass);font-size:14px;}
+.app-tab:focus-visible{outline:2px solid var(--brass);outline-offset:-2px;}
+.stage{position:relative;height:calc(100% - var(--bar));}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--desk);}
+.stage iframe[hidden]{display:none;}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-dim);font-size:15px;pointer-events:none;}
+@media (max-width:720px){
+  .brand span{display:none;}
+  .bar{gap:12px;padding:0 10px;}
+  .app-tab{padding:12px 11px 13px;font-size:14px;}
+  .app-tab .lbl-long{display:none;}
+}
+/* ---------- тека гри ---------- */
+.gamedir{
+  margin-left:auto;flex-shrink:0;
+  display:flex;align-items:center;gap:8px;
+  font:500 14px/1 'Alegreya Sans',sans-serif;color:var(--ink-dim);
+  background:transparent;border:1px solid var(--seam);border-radius:4px;padding:8px 12px;cursor:pointer;
+}
+.gamedir:hover{color:var(--ink);border-color:#76624a;}
+.gamedir .dot{width:8px;height:8px;border-radius:50%;background:#6a5843;}
+.gamedir.on .dot{background:#7fa88f;box-shadow:0 0 6px rgba(127,168,143,.7);}
+.gamedir.on{color:var(--ink);}
+.gamedir.wait .dot{background:var(--brass);}
+@media (max-width:900px){ .gamedir #gamedir-lbl{display:none;} }
+
+/* ---------- вибір блока ---------- */
+.picker[hidden]{display:none;}
+.picker{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(10,7,4,.62);padding:16px;}
+.pk{
+  width:min(980px,100%);height:min(720px,100%);
+  display:flex;flex-direction:column;
+  background:var(--leather);border:1px solid var(--seam);border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6);
+  overflow:hidden;
+}
+.pk-head{display:flex;align-items:center;gap:12px;padding:14px 16px 10px;}
+.pk-head h2{font:700 20px/1.1 'Alegreya',serif;margin:0;white-space:nowrap;}
+.pk-head input{
+  flex:1;min-width:0;background:#17120d;border:1px solid var(--seam);border-radius:4px;color:var(--ink);
+  font:15px 'Alegreya Sans',sans-serif;padding:8px 10px;
+}
+.pk-head input:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 2px var(--brass-wash);}
+.pk-x{background:transparent;border:0;color:var(--ink-dim);font-size:22px;cursor:pointer;padding:2px 8px;border-radius:4px;}
+.pk-x:hover{color:var(--ink);background:rgba(240,229,204,.06);}
+.pk-groups{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px;border-bottom:1px solid var(--seam);}
+.pk-groups button{
+  font:500 13.5px/1 'Alegreya Sans',sans-serif;color:var(--ink-dim);background:#17120d;
+  border:1px solid var(--seam);border-radius:4px;padding:6px 10px;cursor:pointer;
+}
+.pk-groups button[aria-pressed="true"]{color:var(--ink);background:var(--brass-wash);border-color:var(--brass);}
+.pk-note{margin:10px 16px 0;padding:9px 12px;border:1px dashed var(--brass-deep);border-radius:4px;font-size:14px;color:var(--ink-dim);display:flex;align-items:center;gap:12px;}
+.pk-note button{flex-shrink:0;font:700 14px 'Alegreya Sans',sans-serif;background:var(--brass);color:#22190e;border:0;border-radius:4px;padding:7px 12px;cursor:pointer;}
+.pk-note[hidden]{display:none;}
+.pk-grid{
+  flex:1;overflow:auto;padding:12px 16px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;align-content:start;
+  overscroll-behavior:contain;
+}
+.tile{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  background:#201a14;border:1px solid var(--seam);border-radius:5px;padding:8px 6px 7px;cursor:pointer;
+  color:var(--ink);font:13px/1.2 'Alegreya Sans',sans-serif;text-align:center;
+}
+.tile:hover{border-color:#8a7356;background:#261f17;}
+.tile[aria-selected="true"]{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass) inset;background:var(--brass-wash);}
+.tile .sw{width:56px;height:56px;border-radius:3px;background:#3a3026 center/cover no-repeat;image-rendering:pixelated;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4);}
+.tile .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em;}
+.tile .cd{font:11px 'JetBrains Mono',Consolas,monospace;color:#8a7c64;word-break:break-all;}
+.pk-empty{grid-column:1/-1;color:var(--ink-dim);padding:30px;text-align:center;}
+.pk-foot{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--seam);background:#261f17;}
+.pk-foot label{font-size:14px;color:var(--ink-dim);white-space:nowrap;}
+.pk-foot input{flex:1;min-width:0;background:#17120d;border:1px solid var(--seam);border-radius:4px;color:var(--ink);font:13px 'JetBrains Mono',Consolas,monospace;padding:8px 10px;}
+.pk-foot button{font:500 14px 'Alegreya Sans',sans-serif;border-radius:4px;padding:8px 14px;cursor:pointer;border:1px solid var(--seam);background:#342a20;color:var(--ink);}
+.pk-foot button.ok{background:var(--brass);border-color:var(--brass);color:#22190e;font-weight:700;}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><b>Майстерня</b><span>інструменти для Vintage Story</span></div>
+  <nav class="apps" role="tablist" aria-label="Програми">
+    <button type="button" class="app-tab" role="tab" id="t-maze" data-app="maze" aria-controls="f-maze"><span class="ic" aria-hidden="true">▦</span>Лабіринти</button>
+    <button type="button" class="app-tab" role="tab" id="t-voxel" data-app="voxel" aria-controls="f-voxel"><span class="ic" aria-hidden="true">◫</span>Воксельний<span class="lbl-long">&nbsp;конструктор</span></button>
+    <button type="button" class="app-tab" role="tab" id="t-sketch" data-app="sketch" aria-controls="f-sketch"><span class="ic" aria-hidden="true">✎</span>Скетчбук</button>
+    <button type="button" class="app-tab" role="tab" id="t-arch" data-app="arch" aria-controls="f-arch"><span class="ic" aria-hidden="true">⌂</span>Архітектурні<span class="lbl-long">&nbsp;лабіринти</span></button>
+  </nav>
+  <button type="button" class="gamedir" id="gamedir" title="Тека з грою Vintage Story — з неї беруться текстури блоків. Можна й просто перетягнути теку гри на сторінку.">
+    <span class="dot" aria-hidden="true"></span><span id="gamedir-lbl">Підключити теку гри</span>
+  </button>
+</header>
+<main class="stage">
+  <div class="loading" id="loading">Завантаження…</div>
+  <iframe id="f-arch" title="Архітектурні лабіринти" role="tabpanel" aria-labelledby="t-arch" hidden allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+  <iframe id="f-maze" title="Генератор лабіринтів" role="tabpanel" aria-labelledby="t-maze" hidden allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+  <iframe id="f-voxel" title="Воксельний конструктор" role="tabpanel" aria-labelledby="t-voxel" hidden allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+  <iframe id="f-sketch" title="Скетчбук" role="tabpanel" aria-labelledby="t-sketch" hidden allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+</main>
+
+<div class="picker" id="picker" hidden>
+  <div class="pk" role="dialog" aria-modal="true" aria-labelledby="pk-title">
+    <div class="pk-head">
+      <h2 id="pk-title">Вибір блока</h2>
+      <input type="search" id="pk-q" placeholder="Пошук: граніт, цегла, oak…" autocomplete="off" spellcheck="false" aria-label="Пошук блока">
+      <button type="button" class="pk-x" id="pk-close" aria-label="Закрити">×</button>
+    </div>
+    <div class="pk-groups" id="pk-groups"></div>
+    <div class="pk-note" id="pk-note">
+      <span>Текстур поки не видно. Підключи теку гри Vintage Story 1.22 (наприклад <b>E:\Vintagestory</b>), і тут з'являться справжні текстури блоків.</span>
+      <button type="button" id="pk-connect">Підключити теку гри</button>
+    </div>
+    <div class="pk-grid" id="pk-grid" role="listbox" aria-label="Блоки"></div>
+    <div class="pk-foot">
+      <label for="pk-code">Код блока</label>
+      <input type="text" id="pk-code" spellcheck="false" autocomplete="off">
+      <button type="button" id="pk-cancel">Скасувати</button>
+      <button type="button" class="ok" id="pk-ok">Вибрати</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="gamedir-input" webkitdirectory hidden>
+
+<!-- Вбудовані програми й каталог блоків. Згенеровано build.py — не редагуй вручну. -->
+<script>
+const APPS = /*__APPS__*/{};
+const THREE_JS = /*__THREE__*/'';
+const CATALOG = /*__CATALOG__*/{version:'', items:[]};
+</script>
+<script>
+// ===== Текстури гри та вибір блока — спільні для всіх вкладок (window.VSTex) =====
+(function(){
+  const byCode = new Map(CATALOG.items.map(it=> [it.c, it]));
+  const norm = c=>{ c = String(c||'').trim(); return c && c.indexOf(':')<0 ? 'game:'+c : c; };
+  const listeners = new Set();
+  let root = null;        // {survival, creative} — теки текстур, або Map «розділ:шлях»→File
+  let rootName = '';
+  const urlCache = new Map();
+  // Сторінка, відкрита як файл (file://): Chrome не дає їй відкривати вікно вибору теки скриптом,
+  // тому кнопка стає звичайною <label> до поля вибору папки — таке вікно браузер відкриває сам, без скриптів.
+  const FILE_MODE = location.protocol==='file:' || self.origin==='null' || !window.showDirectoryPicker;
+  if(FILE_MODE){
+    const old = document.getElementById('gamedir'), lab = document.createElement('label');
+    lab.className = old.className; lab.id = old.id; lab.title = old.title; lab.htmlFor = 'gamedir-input';
+    lab.tabIndex = 0; lab.setAttribute('role','button');
+    while(old.firstChild) lab.appendChild(old.firstChild);
+    old.replaceWith(lab);
+    lab.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); lab.click(); } });
+  }
+  const btn = document.getElementById('gamedir'), lbl = document.getElementById('gamedir-lbl');
+
+  // --- IndexedDB: запам'ятовуємо підключену теку між запусками ---
+  function idb(){ return new Promise((res,rej)=>{ const r = indexedDB.open('vsWorkshop',1);
+    r.onupgradeneeded = ()=> r.result.createObjectStore('kv'); r.onsuccess = ()=> res(r.result); r.onerror = ()=> rej(r.error); }); }
+  async function kv(key, val){
+    try{ const db = await idb(); return await new Promise((res,rej)=>{ const tx = db.transaction('kv', val===undefined?'readonly':'readwrite');
+      const st = tx.objectStore('kv'); const q = val===undefined ? st.get(key) : st.put(val, key);
+      q.onsuccess = ()=> res(q.result); q.onerror = ()=> rej(q.error); }); }catch(e){ return undefined; }
+  }
+
+  // будь-яку з тек (гра, assets, survival, textures) зводимо до тек текстур двох розділів гри:
+  // survival (звичайні блоки) і creative (творчі блоки й сяйво)
+  async function findTextures(dir){
+    const tryPath = async (d, segs)=>{ for(const s of segs){ d = await d.getDirectoryHandle(s); } return d; };
+    for(const base of [['assets'], []]){
+      try{
+        const a = await tryPath(dir, base);
+        const surv = await tryPath(a, ['survival','textures']); await surv.getDirectoryHandle('block');
+        let crea = null; try{ crea = await tryPath(a, ['creative','textures']); }catch(e){}
+        return {survival: surv, creative: crea};
+      }catch(e){}
+    }
+    for(const segs of [['survival','textures'],['textures'],[]]){   // вибрано теку нижче за assets — лише survival
+      try{ const d = await tryPath(dir, segs); await d.getDirectoryHandle('block'); return {survival: d, creative: null}; }catch(e){}
+    }
+    return null;
+  }
+  function setState(state){
+    btn.classList.toggle('on', state==='on'); btn.classList.toggle('wait', state==='wait');
+    lbl.textContent = state==='on' ? 'Текстури: '+rootName : state==='wait' ? 'Відновити доступ до текстур' : 'Підключити теку гри';
+    document.getElementById('pk-note').hidden = state==='on';
+    listeners.forEach(fn=>{ try{ fn(state==='on'); }catch(e){} });
+  }
+  async function useHandle(h){
+    const t = await findTextures(h);
+    if(!t){ alert('У цій теці немає assets/survival/textures. Обери теку, де встановлена гра (наприклад E:\\Vintagestory).'); return false; }
+    root = t; rootName = h.name; urlCache.clear(); await kv('gameDir', h); setState('on'); return true;
+  }
+  // Вікно вибору треба відкривати одразу в обробнику кліку, без жодного await перед ним —
+  // інакше браузер вважає, що клік уже «минув», і мовчки нічого не відкриває.
+  const fallbackInput = ()=> document.getElementById('gamedir-input').click();
+  async function connect(){
+    // сторінка, відкрита як файл (file://), має «непрозоре» походження — Chrome там відхиляє showDirectoryPicker
+    // і заодно «з'їдає» клік; тому для файлу й браузерів без File System Access одразу звичайний вибір теки
+    if(!window.showDirectoryPicker || location.protocol==='file:' || self.origin==='null'){ fallbackInput(); return false; }
+    let h;
+    try{ h = await showDirectoryPicker({id:'vs-game', mode:'read'}); }
+    catch(e){
+      if(e && e.name==='AbortError') return false;                     // користувач закрив вікно
+      try{ fallbackInput(); }catch(_){}                                  // запасний спосіб — звичайний вибір теки
+      console.warn('showDirectoryPicker:', e);
+      return false;
+    }
+    try{ return await useHandle(h); }
+    catch(e){ alert('Не вдалося прочитати теку «'+h.name+'»: '+(e && e.message || e)); return false; }
+  }
+  document.getElementById('gamedir-input').addEventListener('change', e=>{
+    const files = Array.from(e.target.files||[]); const map = new Map();
+    for(const f of files){
+      const m = /(?:^|\/)(?:(survival|creative)\/)?textures\/(block\/.+)\.png$/i.exec(f.webkitRelativePath);
+      if(!m) continue;
+      const key = (m[1] ? m[1].toLowerCase() : 'survival')+':'+m[2];
+      if(m[1] || !map.has(key)) map.set(key, f);     // явний розділ (survival/creative) важливіший за інші теки
+    }
+    e.target.value = '';                               // щоб ту саму теку можна було вибрати знову
+    if(!map.size){ alert('У вибраній теці не знайшлося текстур блоків. Обери теку гри Vintage Story (наприклад E:\\Vintagestory або E:\\Vintagestory\\assets).'); return; }
+    root = map; rootName = (files[0].webkitRelativePath||'').split('/')[0]; urlCache.clear(); setState('on');
+  });
+  // --- перетягування теки гри з Провідника на сторінку (працює й для file://) ---
+  const entDir  = (d, p)=> new Promise((res, rej)=> d.getDirectory(p, {}, res, rej));
+  const entFile = (d, p)=> new Promise((res, rej)=> d.getFile(p, {}, f=> f.file(res, rej), rej));
+  async function entryTextures(d){
+    const tryPath = async segs=>{ let x = d; for(const s of segs) x = await entDir(x, s); return x; };
+    for(const base of [['assets'], []]){
+      try{ const surv = await tryPath(base.concat(['survival','textures'])); await entDir(surv, 'block');
+        let crea = null; try{ crea = await tryPath(base.concat(['creative','textures'])); }catch(e){}
+        return {kind:'entry', survival: surv, creative: crea}; }catch(e){}
+    }
+    for(const segs of [['survival','textures'],['textures'],[]]){
+      try{ const x = await tryPath(segs); await entDir(x, 'block'); return {kind:'entry', survival: x, creative: null}; }catch(e){}
+    }
+    return null;
+  }
+  async function onDrop(e){
+    const it = e.dataTransfer && [...e.dataTransfer.items].find(i=> i.kind==='file');
+    const ent = it && it.webkitGetAsEntry && it.webkitGetAsEntry();
+    if(!ent) return;
+    e.preventDefault();
+    if(!ent.isDirectory){ alert('Перетягни саме теку гри (наприклад E:\\Vintagestory), а не файл.'); return; }
+    const t = await entryTextures(ent);
+    if(!t){ alert('У теці «'+ent.name+'» немає assets/survival/textures. Перетягни теку, де встановлена гра.'); return; }
+    root = t; rootName = ent.name; urlCache.clear(); setState('on');
+  }
+  function hookDrop(w){
+    try{
+      if(!w || w.__vsDrop) return; w.__vsDrop = true;
+      w.addEventListener('dragover', e=>{ if(e.dataTransfer && [...e.dataTransfer.types].includes('Files')){ e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+      w.addEventListener('drop', e=>{ if(e.dataTransfer && [...e.dataTransfer.types].includes('Files')) onDrop(e); });
+    }catch(err){}
+  }
+  hookDrop(window);
+  document.querySelectorAll('iframe').forEach(f=>{ f.addEventListener('load', ()=>{ try{ hookDrop(f.contentWindow); }catch(e){} }); });
+
+  let saved = null;      // збережена тека з минулого запуску (читаємо з бази заздалегідь, не під час кліку)
+  btn.addEventListener('click', ()=>{
+    if(FILE_MODE) return;                       // <label> сама відкриває вибір папки
+    if(saved && !root && saved.requestPermission){
+      const h = saved;
+      h.requestPermission({mode:'read'}).then(async r=>{
+        if(r==='granted' && await useHandle(h)) return;
+        saved = null; setState('off');                                    // доступу нема — наступний клік відкриє вибір теки
+      }).catch(()=>{ saved = null; setState('off'); connect(); });
+      return;
+    }
+    connect();
+  });
+  (async ()=>{   // після перезапуску: якщо браузер ще пам'ятає дозвіл — підключаємось одразу
+    try{ saved = await kv('gameDir'); }catch(e){ saved = null; }
+    if(!saved || !saved.queryPermission){ saved = null; return; }
+    try{
+      if(await saved.queryPermission({mode:'read'})==='granted'){ if(!(await useHandle(saved))) saved = null; }
+      else { rootName = saved.name; setState('wait'); }
+    }catch(e){ saved = null; }
+  })();
+
+  // шлях текстури: «block/…» — розділ survival, «creative:block/…» — розділ creative
+  async function fileFor(path){
+    if(!root) return null;
+    const m = /^(creative|survival):(.+)$/.exec(path), domain = m ? m[1] : 'survival', rel = m ? m[2] : path;
+    if(root instanceof Map) return root.get(domain+':'+rel) || null;
+    if(root.kind==='entry'){ const d = root[domain]; if(!d) return null; try{ return await entFile(d, rel+'.png'); }catch(e){ return null; } }
+    try{
+      const segs = rel.split('/'); let d = root[domain];
+      if(!d) return null;
+      for(let i=0;i<segs.length-1;i++) d = await d.getDirectoryHandle(segs[i]);
+      return await (await d.getFileHandle(segs[segs.length-1]+'.png')).getFile();
+    }catch(e){ return null; }
+  }
+  function url(path){
+    if(!path || !root) return Promise.resolve(null);
+    if(!urlCache.has(path)) urlCache.set(path, fileFor(path).then(f=> f ? URL.createObjectURL(f) : null));
+    return urlCache.get(path);
+  }
+
+  // --- вікно вибору ---
+  const P = {el:document.getElementById('picker'), grid:document.getElementById('pk-grid'), q:document.getElementById('pk-q'),
+             code:document.getElementById('pk-code'), groups:document.getElementById('pk-groups')};
+  const GROUPS = ['Усі'].concat([...new Set(CATALOG.items.map(i=>i.g))]);
+  let group = 'Усі', resolver = null, lastFocus = null;
+  GROUPS.forEach(g=>{ const b = document.createElement('button'); b.type='button'; b.textContent=g;
+    b.setAttribute('aria-pressed', String(g===group)); b.addEventListener('click', ()=>{ group=g; renderGroups(); renderGrid(); }); P.groups.appendChild(b); });
+  function renderGroups(){ P.groups.querySelectorAll('button').forEach(b=> b.setAttribute('aria-pressed', String(b.textContent===group))); }
+  function paintSwatch(el, it){
+    el.style.backgroundImage = '';
+    url(it && it.t).then(u=>{ if(u) el.style.backgroundImage = 'url("'+u+'")'; });
+  }
+  function renderGrid(){
+    const q = P.q.value.trim().toLowerCase(), cur = norm(P.code.value);
+    const list = CATALOG.items.filter(it=> (group==='Усі'||it.g===group) && (!q || it.n.toLowerCase().includes(q) || it.c.includes(q)));
+    P.grid.innerHTML = '';
+    if(!list.length){ P.grid.innerHTML = '<div class="pk-empty">Нічого не знайдено. Можна вписати код вручну внизу.</div>'; return; }
+    for(const it of list){
+      const t = document.createElement('button'); t.type='button'; t.className='tile'; t.setAttribute('role','option');
+      t.setAttribute('aria-selected', String(it.c===cur)); t.title = it.n+'\n'+it.c;
+      t.innerHTML = '<span class="sw"></span><span class="nm"></span><span class="cd"></span>';
+      t.querySelector('.nm').textContent = it.n; t.querySelector('.cd').textContent = it.c.replace(/^game:/,'');
+      paintSwatch(t.querySelector('.sw'), it);
+      t.addEventListener('click', ()=>{ P.code.value = it.c; P.grid.querySelectorAll('.tile').forEach(x=> x.setAttribute('aria-selected', String(x===t))); });
+      t.addEventListener('dblclick', ()=> close(it.c));
+      P.grid.appendChild(t);
+    }
+  }
+  function open(opts){
+    opts = opts||{};
+    lastFocus = document.activeElement;
+    P.code.value = opts.value ? norm(opts.value) : '';
+    document.getElementById('pk-title').textContent = opts.title || 'Вибір блока';
+    P.q.value = ''; P.el.hidden = false; renderGrid(); P.q.focus();
+    const sel = P.grid.querySelector('[aria-selected="true"]'); if(sel) sel.scrollIntoView({block:'center'});
+    return new Promise(res=>{ resolver = res; });
+  }
+  function close(val){
+    P.el.hidden = true;
+    const r = resolver; resolver = null;
+    if(lastFocus && lastFocus.focus) try{ lastFocus.focus(); }catch(e){}
+    if(r) r(val ? norm(val) : null);
+  }
+  P.q.addEventListener('input', renderGrid);
+  document.getElementById('pk-close').addEventListener('click', ()=> close(null));
+  document.getElementById('pk-cancel').addEventListener('click', ()=> close(null));
+  document.getElementById('pk-ok').addEventListener('click', ()=> close(P.code.value));
+  document.getElementById('pk-connect').addEventListener('click', async ()=>{ btn.click(); });
+  P.el.addEventListener('click', e=>{ if(e.target===P.el) close(null); });
+  P.el.addEventListener('keydown', e=>{ if(e.key==='Escape'){ e.preventDefault(); close(null); } if(e.key==='Enter' && e.target!==P.q && e.target.tagName!=='BUTTON'){ e.preventDefault(); close(P.code.value); } });
+  listeners.add(()=>{ if(!P.el.hidden) renderGrid(); });
+
+  window.VSTex = {
+    version: CATALOG.version,
+    catalog: CATALOG.items,
+    info: code=> byCode.get(norm(code)) || null,
+    ready: ()=> !!root,
+    url,
+    urlForCode: code=>{ const it = byCode.get(norm(code)); return url(it && it.t); },
+    pick: open,
+    connect: ()=> btn.click(),
+    useHandle,                                  // підключити вже відкриту теку (FileSystemDirectoryHandle)
+    onChange: fn=>{ listeners.add(fn); return ()=> listeners.delete(fn); },
+  };
+})();
+</script>
+<script>
+(function(){
+  const tabs = Array.from(document.querySelectorAll('.app-tab'));
+  const ids = tabs.map(t=> t.dataset.app);
+  const loaded = new Set();
+
+  function appFromHash(){
+    const m = /^#(maze|voxel|sketch|arch)\b/.exec(location.hash);
+    return m ? m[1] : null;
+  }
+  function show(app, focus){
+    tabs.forEach((t,i)=>{
+      const on = t.dataset.app===app;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById('f-'+ids[i]).hidden = !on;
+      if(on && focus) t.focus();
+    });
+    const frame = document.getElementById('f-'+app);
+    if(!loaded.has(app)){
+      // програму вантажимо лише при першому відкритті; далі вона живе у фоні зі своїм станом
+      loaded.add(app);
+      document.getElementById('loading').hidden = false;
+      frame.addEventListener('load', ()=>{ document.getElementById('loading').hidden = true; }, {once:true});
+      frame.srcdoc = APPS[app].replace('@@THREE_JS@@', ()=> '<script>'+THREE_JS+'<\/script>');
+    }
+    document.title = frame.title + ' — Майстерня';
+    try{ localStorage.setItem('vsWorkshopApp', app); }catch(e){}
+    if(appFromHash()!==app && !/cfg=/.test(location.hash)) history.replaceState(null, '', '#'+app);
+  }
+
+  tabs.forEach((t,i)=>{
+    t.addEventListener('click', ()=> show(t.dataset.app));
+    t.addEventListener('keydown', e=>{
+      let j = null;
+      if(e.key==='ArrowRight') j = (i+1)%tabs.length;
+      else if(e.key==='ArrowLeft') j = (i-1+tabs.length)%tabs.length;
+      if(j!==null){ e.preventDefault(); show(tabs[j].dataset.app, true); }
+    });
+  });
+
+  // посилання з кодом лабіринту (#maze&cfg=…) передаємо в уже відкритий генератор
+  window.addEventListener('hashchange', ()=>{
+    const app = appFromHash();
+    if(app) show(app);
+    if(app==='maze'){
+      try{ const w = document.getElementById('f-maze').contentWindow; if(w && w.loadFromHash) w.loadFromHash(); }catch(e){}
+    }
+  });
+
+  let start = appFromHash();
+  if(!start){ try{ start = localStorage.getItem('vsWorkshopApp'); }catch(e){} }
+  show(ids.includes(start) ? start : 'maze');
+})();
+</script>
+</body>
+</html>

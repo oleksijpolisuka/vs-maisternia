@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Воксельний конструктор – чизлінг 16×16×16</title>
+<style>
+:root{--bg:#f4f2ee;--sf:#fff;--tx:#222;--mu:#777;--bd:#d9d5cc;--ac:#b5651d;--ok:#2e7d32;--bad:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1917;--sf:#26241f;--tx:#eee;--mu:#9a958a;--bd:#3d3a33;--ac:#e08a3c;--ok:#6fcf73;--bad:#ff6b6b}}
+:root[data-theme="dark"]{--bg:#1a1917;--sf:#26241f;--tx:#eee;--mu:#9a958a;--bd:#3d3a33;--ac:#e08a3c;--ok:#6fcf73;--bad:#ff6b6b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 12px 0;max-width:1400px;margin:0 auto}
+.tabs button{padding:8px 14px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:8px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.wrap{display:flex;flex-wrap:wrap;gap:12px;padding:12px;max-width:1400px;margin:0 auto}
+.view{flex:2 1 480px;min-width:0;position:sticky;top:env(safe-area-inset-top,0px);align-self:flex-start;z-index:5}
+.side{flex:1 1 300px;min-width:0}
+#c{width:100%;height:min(72vh,calc(100vh - 120px));min-height:300px;background:var(--sf);border:1px solid var(--bd);border-radius:10px;display:block;touch-action:none;cursor:grab}
+.panel{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px}
+h1{font-size:16px;margin:0 0 8px}h2{font-size:13px;margin:12px 0 0;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+label{display:flex;justify-content:space-between;margin-top:7px;color:var(--mu)}
+label b{color:var(--tx)}
+input[type=range],select{width:100%;margin-top:2px}
+select{padding:4px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px}
+.row{display:flex;gap:6px}.row div{flex:1}
+.chk{justify-content:flex-start;gap:6px;align-items:center}
+.stat{margin-top:10px;padding-top:8px;border-top:1px solid var(--bd);color:var(--mu)}
+.stat b{color:var(--tx)}.ok{color:var(--ok)!important}.bad{color:var(--bad)!important}
+.hint{color:var(--mu);font-size:12px;margin:4px 0 0}
+.slices{padding:12px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.cell{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:6px;text-align:center;font-size:12px;color:var(--mu)}
+.cell canvas{width:100%;image-rendering:pixelated;display:block}
+input[type=text]{width:100%;padding:5px;margin-top:2px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;font:inherit}
+button{font:inherit;padding:6px 10px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:6px;cursor:pointer}
+@media (max-width:820px){.wrap{flex-direction:column;flex-wrap:nowrap}.view{flex:none;width:100%;background:var(--bg);padding-bottom:6px}#c{height:38vh;min-height:220px}.view .hint{font-size:11px;margin:2px 0 0}.side{flex:none;width:100%}}
+</style></head><body>
+<div class="tabs" id="tabs"></div>
+<div class="wrap">
+ <div class="view"><canvas id="c"></canvas>
+  <p class="hint">Тягни – обертати, права кнопка або Shift+тягни (на телефоні – двома пальцями) – рухати модель, колесо або щипок – масштаб. <button id="reset">Скинути вигляд</button><br>Жовті рамки – блоки 16×16×16, червона – блок, який показано в шарах знизу.</p></div>
+ <div class="side"><div class="panel"><h1>Налаштування</h1>
+  <h2>Показувати</h2>
+  <label class="chk"><input type="checkbox" id="edges" checked> Сітка блоків 16×16×16</label>
+  <h2>Шаблони</h2>
+  <div class="row"><div style="flex:2"><input type="text" id="tname" placeholder="Назва = назва файлу"></div><div style="flex:1"><button id="tsave" style="width:100%;margin-top:2px">Зберегти</button></div></div>
+  <select id="tlist" size="5" style="margin-top:6px"></select>
+  <div class="row" style="margin-top:6px"><button id="tload">Завантажити</button><button id="tdel">Видалити</button></div>
+  <div class="row" style="margin-top:6px"><button id="texp">Експорт</button><button id="timp">Імпорт</button><input type="file" id="tfile" accept=".json,application/json" hidden></div>
+  <div class="hint" id="tmsg"></div>
+  <div id="pp"></div>
+  <h2>Блок для чизлінгу</h2>
+  <div class="row"><div><label>X</label><select id="sx"></select></div><div><label>Y (низ=1)</label><select id="sy"></select></div><div><label>Z</label><select id="sz"></select></div></div>
+  <div class="stat" id="stat"></div>
+  <h2>Експорт у World Edit (Vintage Story 1.22.7)</h2>
+  <div id="exp"></div>
+  <label>Назва блока в грі (до неї додаються координати X,Y,Z)</label><input type="text" id="xbname">
+  <label class="chk"><input type="checkbox" id="xnameall" checked> Іменувати всі блоки (повні теж стануть чизльованими)</label>
+  <label>Назва файлу</label><input type="text" id="xname"><div class="hint" id="xfile"></div>
+  <div class="row" style="margin-top:8px"><button id="xgo">Завантажити .json</button><button id="xtest" title="Відтворює твій зразок block.json">Тест-блок</button></div>
+  <p class="hint" id="xmsg">Кожен блок 16×16×16 моделі стане чизльованим блоком. Повністю заповнені блоки з одного матеріалу стануть звичайними.</p>
+ </div>
+ <div class="slices"><h1 id="sh">Шари блока</h1><div class="grid" id="grid"></div></div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),S=16,mod=(a,b)=>((a%b)+b)%b;
+let mode='stairs';
+// [ключ,назва,мін,макс,крок,значення] | [ключ,назва,'sel',опції,значення] | [ключ,назва,'chk',значення] | "Заголовок"
+const CFG={
+stairs:["Розмір у блоках",['bx','Ширина X, блоків',1,10,1,2],['bz','Довжина Z, блоків',1,10,1,2],['by','Висота, блоків',1,10,1,6],
+ "Гвинт",['tH','Висота оберту, блоків (просвіт ≥ 2 бл.)',3,5,1,3],['n','Сходинок на оберт','sel',[8,12,16,24,32],16],['dir','Напрям','sel',[[1,'Проти годинникової'],[-1,'За годинниковою']],1],
+ ['pole','Радіус балки, вокс.',1,12,.5,2],['outer','Зовнішній радіус, вокс.',3,16,.5,15.5],['thick','Товщина сходинки, вокс.',1,8,1,2],['span','Ширина сходинки, % кроку',50,200,5,100],['off','Зсув початкового кута',0,359,1,0],
+ "Перила",['rail','Перила','chk',true],['ph','Висота перил над сходинкою, вокс.',6,24,1,16],['rw','Товщина стійки, вокс.',1,3,1,1],['rt','Товщина поручня, вокс.',1,3,1,1],['pe','Стійка на кожну N-ту сходинку',1,4,1,2]],
+arch:["Розмір стіни",['bx','Ширина, блоків',1,6,1,2],['by','Висота, блоків',1,6,1,2],['bz','Глибина, блоків',1,2,1,1],['wt','Товщина стіни, вокс.',2,28,1,6],
+ "Отвір",['sty','Форма','sel',[[0,'Півкругла'],[1,'Стрілчаста'],[2,'Пласка (сегментна)'],[3,'Прямокутна']],0],['ow','Ширина отвору, вокс.',4,64,1,16],['sh','Висота початку арки, вокс.',0,64,1,18],['k','Гострота (стрілчаста)',1,3,.1,1.8],['rs','Стріла / висота перемички, вокс.',1,24,1,6],
+ "Обрамлення",['fr','Ширина обрамлення, вокс.',0,6,1,2],['pj','Виступ обрамлення, вокс.',0,3,1,1]],
+column:["Розмір",['bw','Ширина основи, блоків',1,2,1,1],['bh','Висота, блоків',1,6,1,2],
+ "Стовбур",['shp','Переріз','sel',[[0,'Круглий'],[1,'Квадратний'],[2,'Восьмигранний']],0],['r','Радіус стовбура, вокс.',2,15,.5,5],['tp','Звуження догори, вокс.',0,5,.5,1],['en','Потовщення посередині, вокс.',0,3,.5,0],['fl','Каннелюри (жолобки)','sel',[[0,'Немає'],[8,'8'],[12,'12'],[16,'16']],0],['fd','Глибина жолобків, вокс.',1,2,1,1],
+ "База і капітель",['bs','Висота бази, вокс.',0,10,1,3],['be','Виступ бази, вокс.',0,4,1,2],['ch','Висота капітелі, вокс.',0,12,1,4],['ce','Виступ капітелі, вокс.',0,5,1,3]],
+dome:["Розмір",['bd','Діаметр, блоків',1,8,1,3],['dt','Товщина оболонки, вокс.',1,8,1,2],['dh','Висота барабана під куполом, вокс.',0,32,1,0],
+ "Форма",['form','Профіль','sel',[[0,'Півсфера / еліпсоїд'],[1,'Стрілчастий']],0],['hr','Висота купола, % від радіуса',40,160,5,100],['k','Гострота (стрілчастий)',1.2,3,.1,1.8],['oc','Отвір угорі, радіус вокс.',0,12,1,0]],
+circle:["Площина",['pl','Площина кола','sel',[[0,'Горизонтальна (XZ)'],[1,'Вертикальна (XY)'],[2,'Вертикальна (YZ)']],0],
+ "Розмір",['d','Діаметр, вокс.',4,160,1,32],['e','Стискання (еліпс), %',20,100,5,100],['t','Товщина вдовж осі, вокс.',1,64,1,4],
+ "Заповнення",['fm','Тип','sel',[[1,'Заповнене'],[0,'Тільки контур']],1],['wl','Товщина контуру, вокс.',1,16,.5,2]],
+solid:["Форма",['shape','Фігура','sel',[[0,'Куля / еліпсоїд'],[1,'Півкуля'],[2,'Тіло з перерізом (циліндр, призма, конус, піраміда)'],[3,'Тор (бублик)'],[4,'Октаедр (ромб)']],0],
+ "Розміри, вокс.",['wx','Ширина X',4,160,1,32],['wy','Висота Y',4,160,1,32],['wz','Довжина Z',4,160,1,32],
+ "Переріз і звуження (для типу «з перерізом»)",['n','Переріз','sel',[[0,'Коло'],[3,'Трикутник'],[4,'Квадрат'],[5,'П’ятикутник'],[6,'Шестикутник'],[8,'Восьмикутник'],[12,'Дванадцятикутник']],0],['tp','Верх відносно низу, % (100 – призма, 0 – гострий)',0,100,5,100],['rot','Поворот перерізу, °',0,90,1,0],
+ "Тор",['rt','Радіус труби, вокс.',2,40,1,6],
+ "Порожнистість",['hl','Тип','sel',[[0,'Суцільне'],[1,'Порожнє, низ відкритий'],[2,'Порожнє закрите']],0],['wl','Товщина стінки, вокс.',1,16,1,2]],
+tower:["Корпус",['n','Переріз','sel',[[0,'Круглий'],[4,'Квадратний'],[6,'Шестикутний'],[8,'Восьмикутний']],0],['d','Діаметр (між гранями), вокс.',12,100,1,28],['bh','Висота, блоків',1,10,1,3],['wt','Товщина стіни, вокс.',1,8,1,3],['tp','Звуження догори, % (100 – немає)',50,100,5,100],
+ "Верх (зубці)",['mh','Висота зубців, вокс.',0,10,1,4],['mc','Кількість зубців',4,32,1,12],['co','Виступ карниза, вокс.',0,4,1,2],['ch','Висота карниза, вокс.',1,8,1,3],
+ "Вікна і двері",['wlv','Рівнів бійниць',0,5,1,2],['wc','Бійниць на рівні',1,12,1,4],['dw','Ширина дверей, вокс. (0 – немає)',0,16,1,6],['dh','Висота дверей, вокс.',4,32,1,12]],
+vault:["Розмір",['bx','Ширина X, блоків',1,6,1,2],['bz','Довжина Z, блоків',1,6,1,2],['by','Висота, блоків',1,6,1,2],
+ "Склепіння",['ty','Тип','sel',[[0,'Бочкове (тунель)'],[1,'Хрестове']],0],['sty','Профіль арки','sel',[[0,'Півкруглий'],[1,'Стрілчастий']],0],['k','Гострота (стрілчастий)',1,3,.1,1.6],['sp','Висота початку арки, вокс.',0,64,1,10],['th','Товщина оболонки, вокс.',1,8,1,3],['pw','Розмір кутових опор (хрестове), вокс.',1,16,1,4]],
+zig:["Форма",['n','Переріз','sel',[[0,'Круглий'],[4,'Квадратний'],[6,'Шестикутний'],[8,'Восьмикутний']],4],['rot','Поворот перерізу, °',0,90,1,0],['d','Ширина основи, вокс.',8,128,1,64],
+ "Яруси",['nt','Кількість ярусів',1,16,1,5],['th','Висота яруса, вокс.',1,16,1,6],['ins','Зменшення на ярус, вокс.',1,12,1,5],
+ "Порожнистість",['hl','Тип','sel',[[0,'Суцільна'],[1,'Порожня (відкритий верх)']],0],['wl','Товщина стінки, вокс.',1,8,1,2]],
+rose:["Стіна",['bx','Ширина, блоків',1,6,1,2],['by','Висота, блоків',1,6,1,2],['bz','Глибина, блоків',1,2,1,1],['wt','Товщина стіни, вокс.',2,28,1,4],
+ "Розетка",['dd','Діаметр, вокс.',8,120,1,28],['cy','Висота центра від низу, вокс.',8,120,1,16],['sp','Променів',4,24,1,12],['sw','Товщина променя, вокс.',1,4,1,2],['rh','Радіус центру, вокс.',1,12,1,3],['rr','Товщина обідка, вокс.',0,4,1,2],['rm','Середнє кільце, % радіуса (0 – немає)',0,90,5,55],['rmw','Товщина середнього кільця, вокс.',1,3,1,1]],
+umbrella:["Купол",['us','Форма','sel',[[0,'Круглий купол'],[1,'Піраміда (ребра по кутах; 4 спиці = квадрат)']],0],['d','Діаметр / ширина між гранями, вокс.',16,160,1,64],['h','Висота купола, вокс.',2,40,1,16],['e','Вигин профілю (1 – конус / прямі грані)',1,3,.1,1.6],['ct','Товщина тканини, вокс.',1,4,1,1],['vl','Висота фартуха по краю, вокс. (0 – немає)',0,24,1,0],
+ "Спиці",['ns','Кількість спиць',3,24,1,8],['fm','Тип','sel',[[0,'Тканина + спиці'],[1,'Тільки спиці (каркас)']],0],['rw','Товщина спиці, вокс.',1,4,1,2],['rd','Виступ спиці під тканиною, вокс.',0,3,1,1],['sc','Вирізи краю між спицями, вокс.',0,12,1,0],['ro','Поворот спиць, °',0,90,1,0],
+ "Стовбур",['ph','Висота до низу краю, вокс.',8,100,1,48],['pr','Радіус стовбура, вокс.',1,4,.5,2],['fh','Шпиль угорі, вокс.',0,20,1,6],['bf','Радіус підставки (0 – немає)',0,24,1,8],['sd','Розпірки: опуск на стовбурі, вокс. (0 – немає)',0,60,1,14],['po','Зсув опори від центру (консоль), вокс.',0,60,1,0]]
+};
+const NAMES={stairs:'Гвинтові сходи',arch:'Арка',column:'Колона',dome:'Купол',circle:'Коло / диск',solid:'Мат. тіла',tower:'Башта',vault:'Склепіння',zig:'Яруси / зіккурат',rose:'Розетка',umbrella:'Парасоля'};
+function build(m){let h='';for(const c of CFG[m]){if(typeof c==='string'){h+='<h2>'+c+'</h2>';continue}
+ const[k,l,a,b,s,v]=c;
+ if(a==='chk')h+='<label class="chk"><input type="checkbox" data-k="'+k+'"'+(b?' checked':'')+'> '+l+'</label>';
+ else if(a==='sel')h+='<label>'+l+'</label><select data-k="'+k+'">'+b.map(o=>{const[x,t]=Array.isArray(o)?o:[o,o];return'<option value="'+x+'"'+(x==s?' selected':'')+'>'+t+'</option>'}).join('')+'</select>';
+ else h+='<label>'+l+' <b></b></label><input type="range" data-k="'+k+'" min="'+a+'" max="'+b+'" step="'+s+'" value="'+v+'">'}
+ const d=document.createElement('div');d.id='p_'+m;d.innerHTML=h;$('pp').appendChild(d)}
+Object.keys(CFG).forEach(build);
+Object.keys(NAMES).forEach(m=>{const b=document.createElement('button');b.textContent=NAMES[m];b.dataset.m=m;b.onclick=()=>{mode=m;window._sk='';pan.set(0,0,0);rebuild()};$('tabs').appendChild(b)});
+const g=(m,k)=>document.querySelector('#p_'+m+' [data-k='+k+']');
+const PREP={stairs(){const ob=g('stairs','outer');ob.max=parseFloat(g('stairs','bx').value)*8;if(+ob.value>+ob.max)ob.value=ob.max;
+ const need=Math.ceil((2*S+parseFloat(g('stairs','thick').value))/S),ts=g('stairs','tH');ts.min=need;if(+ts.value<need)ts.value=need}};
+function params(){const p={};document.querySelectorAll('#p_'+mode+' [data-k]').forEach(el=>{p[el.dataset.k]=el.type==='checkbox'?el.checked:parseFloat(el.value);const l=el.previousElementSibling,b=l&&l.querySelector&&l.querySelector('b');if(b)b.textContent=el.value});return p}
+
+const GEN={
+stairs(p){
+  const W=S*p.bx,D=S*p.bz,Hp=S*p.tH,A=new Int16Array(W*Hp*D),a=360/p.n,rise=Hp/p.n,span=a*p.span/100;
+  for(let x=0;x<W;x++)for(let z=0;z<D;z++){
+    const dx=x+.5-W/2,dz=(z+.5-D/2)*W/D,r=Math.hypot(dx,dz),ang=mod(Math.atan2(dz,dx)*180/Math.PI,360);
+    if(r<=p.pole)for(let y=0;y<Hp;y++)A[(y*D+z)*W+x]=-1;
+    if(r>p.outer)continue;
+    for(let i=0;i<p.n;i++){
+      const d=mod((ang-(p.off+p.dir*i*a))*p.dir,360);if(d>=span)continue;
+      const top=Math.round((i+1)*rise)-1;
+      for(let t=0;t<p.thick;t++){const k=(mod(top-t,Hp)*D+z)*W+x;if(A[k]!==-1)A[k]=i+1}
+    }
+  }
+  if(p.rail){
+    const rw=p.rw,Rr=Math.max(p.outer-.5-(rw-1)/2,p.pole+rw),ar=2*Math.PI/p.n,sy=D/W;
+    const stamp=(px,pz,y0,y1)=>{const x0=Math.floor(px-(rw-1)/2),z0=Math.floor(pz-(rw-1)/2);
+      for(let y=y0;y<=y1;y++)for(let i=0;i<rw;i++)for(let j=0;j<rw;j++){const xx=x0+i,zz=z0+j;if(xx<0||zz<0||xx>=W||zz>=D)continue;const k=(mod(y,Hp)*D+zz)*W+xx;if(!A[k])A[k]=-2}};
+    const pos=f=>{const t=p.off*Math.PI/180+p.dir*f;return[W/2+Rr*Math.cos(t),D/2+Rr*Math.sin(t)*sy]};
+    const hy=f=>Math.round(p.ph+rise+rise*f/ar-1),df=.25/Math.max(Rr,rise/ar);
+    for(let f=0;f<=2*Math.PI+1e-9;f+=df){const[px,pz]=pos(f),y=hy(f);stamp(px,pz,y,y+p.rt-1)}
+    const m=Math.max(1,Math.round(p.n/p.pe));
+    for(let k=0;k<m;k++){const i=Math.round(k*p.n/m),f=(i+Math.min(.5,p.span/200))*ar,[px,pz]=pos(f),top=Math.round((i+1)*rise)-1;stamp(px,pz,top+1,hy(f)-1)}
+  }
+  const clear=Hp-p.thick,ok=clear>=2*S;
+  return{W,D,H:S*p.by,f:(x,y,z)=>A[(mod(y,Hp)*D+z)*W+x],
+   info:'Підйом на сходинку: <b>'+(Hp/p.n).toFixed(1)+'</b> вокс.<br>Крок кута: <b>'+(360/p.n).toFixed(1)+'°</b><br>Просвіт над сходинкою: <b class="'+(ok?'ok':'bad')+'">'+clear+' вокс. ('+(clear/S).toFixed(2)+' бл.)</b>'};
+},};
+const archOpen=(cx,dy,a,s,k,rs,e)=>{const A=a+e,ax=Math.abs(cx);
+ if(dy<0)return ax<A;
+ if(s===0)return cx*cx+dy*dy<=A*A;
+ if(s===1){const c=a*k-a,R=a*k+e;return (ax+c)*(ax+c)+dy*dy<=R*R}
+ if(s===2){const R0=(a*a+rs*rs)/(2*rs),yc=rs-R0,R=R0+e;return cx*cx+(dy-yc)*(dy-yc)<=R*R}
+ return dy<=rs+e&&ax<A};
+Object.assign(GEN,{
+arch(p){
+ const W=S*p.bx,H=S*p.by,D=S*p.bz,a=p.ow/2,wt=p.wt,sty=p.sty;
+ const apex=p.sh+(sty===0?a:sty===1?Math.sqrt(Math.max(0,2*a*p.k*a-a*a)):p.rs);
+ return{W,D,H,f:(x,y,z)=>{const cx=x+.5-W/2,dy=y+.5-p.sh,az=Math.abs(z+.5-D/2);
+  if(az>wt/2+p.pj)return 0;
+  if(archOpen(cx,dy,a,sty,p.k,p.rs,0))return 0;
+  if(az<=wt/2)return 1;
+  return p.fr>0&&archOpen(cx,dy,a,sty,p.k,p.rs,p.fr)?2:0},
+  info:'Ширина отвору: <b>'+p.ow+'</b> вокс.<br>Висота отвору: <b>'+Math.round(apex)+'</b> вокс.'+(apex>H?'<br><span class="bad">Отвір вищий за стіну – збільш висоту.</span>':'')};
+},
+column(p){
+ const W=S*p.bw,D=W,H=S*p.bh,c=W/2,nb=Math.max(1,H-p.bs-p.ch);
+ const dist=(dx,dz)=>p.shp===0?Math.hypot(dx,dz):p.shp===1?Math.max(Math.abs(dx),Math.abs(dz)):Math.max(Math.abs(dx),Math.abs(dz),(Math.abs(dx)+Math.abs(dz))*.7071);
+ return{W,D,H,f:(x,y,z)=>{const dx=x+.5-c,dz=z+.5-c,d=dist(dx,dz),yy=y+.5;
+  if(yy<p.bs){return d<=p.r+p.be*(yy/p.bs<.5?1:.5)?2:0}
+  if(yy>H-p.ch){return d<=p.r+p.ce*((yy-(H-p.ch))/p.ch<.5?.5:1)?3:0}
+  const t=(yy-p.bs)/nb;let rad=p.r-p.tp*t+p.en*Math.sin(Math.PI*t);
+  if(p.fl>0){const q=(Math.atan2(dz,dx)+Math.PI)/(2*Math.PI)*p.fl,fr=q-Math.floor(q);if(fr>.3&&fr<.7)rad-=p.fd}
+  return d<=rad?1:0},
+  info:'Висота: <b>'+H+'</b> вокс.<br>Стовбур: '+nb+' вокс. заввишки'};
+},
+dome(p){
+ const W=S*p.bd,D=W,c=W/2,R=c,dt=Math.min(p.dt,R-1),dh=p.dh;
+ let Hh,ro;
+ if(p.form===0){Hh=R*p.hr/100;ro=yy=>yy>Hh?-1:R*Math.sqrt(Math.max(0,1-(yy/Hh)*(yy/Hh)))}
+ else{const Rg=R*p.k;Hh=Math.sqrt(2*Rg*R-R*R);ro=yy=>yy>Hh?-1:Math.sqrt(Math.max(0,Rg*Rg-yy*yy))-(Rg-R)}
+ const H=S*Math.ceil((dh+Hh)/S),s1=R/Math.max(1,R-dt),s2=Hh/Math.max(1,Hh-dt);
+ return{W,D,H,f:(x,y,z)=>{const dx=x+.5-c,dz=z+.5-c,rho=Math.hypot(dx,dz),yy=y+.5-dh;
+  if(yy<0)return rho<=R&&rho>R-dt?2:0;
+  if(p.oc>0&&rho<=p.oc)return 0;
+  const o=ro(yy);if(o<0||rho>o)return 0;
+  const oi=ro(yy*s2);if(oi>=0&&rho*s1<=oi)return 0;
+  return 1},
+  info:'Діаметр: <b>'+W+'</b> вокс.<br>Висота купола: <b>'+Math.round(Hh)+'</b> вокс.'+(dh?'<br>Барабан: '+dh+' вокс.':'')};
+},});
+GEN.circle=function(p){
+ const P=S*Math.ceil(p.d/S),N=S*Math.ceil(p.t/S),c=P/2,R=p.d/2,k=100/p.e,n0=Math.floor((N-p.t)/2);
+ const W=p.pl===2?N:P,H=p.pl===0?N:P,D=p.pl===1?N:P;
+ return{W,D,H,f:(x,y,z)=>{
+  const u=p.pl===2?z:x,v=p.pl===0?z:y,n=p.pl===0?y:p.pl===1?z:x;
+  if(n<n0||n>=n0+p.t)return 0;
+  const r=Math.hypot(u+.5-c,(v+.5-c)*k);
+  return r<=R&&(p.fm===1||r>R-p.wl)?1:0},
+  info:'Діаметр: <b>'+p.d+'</b> вокс. (≈ '+(p.d/S).toFixed(1)+' бл.)'+(p.e<100?'<br>Висота еліпса: '+Math.round(p.d*p.e/100)+' вокс.':'')+'<br>Товщина: '+p.t+' вокс.'};
+};
+const polyA=(n,rot,al)=>(u,w)=>n?Math.hypot(u,w)*Math.cos((((Math.atan2(w,u)-rot+al/2)%al)+al)%al-al/2):Math.hypot(u,w);
+GEN.solid=function(p){
+ const sh=p.shape,tor=sh===3,W=S*Math.ceil(p.wx/S),D=S*Math.ceil(p.wz/S),Hy=tor?2*p.rt:p.wy,H=S*Math.ceil(Hy/S),
+  cx=W/2,cz=D/2,rx=p.wx/2,rz=p.wz/2,ry=Hy/2,al=p.n?2*Math.PI/p.n:0,tp=p.tp/100,wl=p.wl,cen=sh===0||sh===4,poly=polyA(p.n,p.rot*Math.PI/180,al);
+ const F=(u,w,t)=>{if(sh===0)return u*u+w*w+t*t<=1;if(sh===4)return Math.abs(u)+Math.abs(w)+Math.abs(t)<=1;
+  if(sh===1)return t>=0&&t<=1&&u*u+w*w+t*t<=1;return t>=0&&t<=1&&poly(u,w)<=1-t*(1-tp)};
+ return{W,D,H,f:(x,y,z)=>{
+  const dx=x+.5-cx,dz=z+.5-cz,yy=y+.5;
+  if(tor){const dist=Math.hypot(dx,dz*rx/rz),dy=yy-H/2,q=(dist-(rx-p.rt))*(dist-(rx-p.rt))+dy*dy;return q<=p.rt*p.rt&&(p.hl===0||q>(p.rt-wl)*(p.rt-wl))?1:0}
+  const u=dx/rx,w=dz/rz,t=cen?(yy-H/2)/ry:yy/p.wy;
+  if(!F(u,w,t))return 0;if(p.hl===0)return 1;
+  const kx=rx/Math.max(1,rx-wl),kz=rz/Math.max(1,rz-wl);
+  const t2=cen?(yy-H/2)/Math.max(1,ry-wl):p.hl===2?(yy-wl)/Math.max(1,p.wy-2*wl):yy/Math.max(1,p.wy-wl);
+  return F(u*kx,w*kz,t2)?0:1},
+  info:'\u0420\u043e\u0437\u043c\u0456\u0440: <b>'+p.wx+'\u00d7'+Hy+'\u00d7'+p.wz+'</b> \u0432\u043e\u043a\u0441.'};
+};
+GEN.tower=function(p){
+ const R=p.d/2,co=p.co,P=S*Math.ceil((p.d+2*co)/S),c=P/2,Ht=S*p.bh,Hb=Ht-p.mh,al=p.n?2*Math.PI/p.n:0,poly=polyA(p.n,0,al),TP=2*Math.PI;
+ const ad=(a,b)=>{let q=((a-b)%TP+TP)%TP;return q>Math.PI?q-TP:q};
+ return{W:P,D:P,H:Ht,f:(x,y,z)=>{
+  const dx=x+.5-c,dz=z+.5-c,d=poly(dx,dz),yy=y+.5,th=Math.atan2(dz,dx),tt=1-(1-p.tp/100)*Math.min(yy,Hb)/Hb;
+  let Ro=R*tt,v=1;
+  if(yy>Hb){Ro=R*tt+co;const a2=TP/p.mc,m=((th%a2)+a2)%a2;if(m>=a2/2)return 0;v=3}
+  else if(yy>Hb-p.ch){Ro=R*tt+co*(yy-(Hb-p.ch))/p.ch;v=2}
+  if(d>Ro||d<=Ro-p.wt)return 0;
+  if(yy<=Hb-p.ch){
+   if(p.dw>0&&yy<p.dh&&dz>0&&Math.abs(dx)<=p.dw/2)return 0;
+   for(let k=1;k<=p.wlv;k++){const yk=Math.round(k*(Hb-p.ch)/(p.wlv+1));if(yy>=yk&&yy<yk+8)for(let j=0;j<p.wc;j++)if(Math.abs(ad(th,TP*j/p.wc+Math.PI/p.wc))*d<=1.2)return 0}
+  }
+  return v},
+  info:'\u0412\u0438\u0441\u043e\u0442\u0430: <b>'+Ht+'</b> \u0432\u043e\u043a\u0441., \u0437\u0443\u0431\u0446\u0456\u0432 '+p.mc};
+};
+GEN.vault=function(p){
+ const W=S*p.bx,D=S*p.bz,H=S*p.by,th=p.th,sp=p.sp,k=p.sty===1?p.k:1,cross=p.ty===1;
+ const hh=(c,a,T)=>{const ac=Math.abs(c),R=a*k+T,cc=a*k-a,q=R*R-(ac+cc)*(ac+cc);return q>0?Math.sqrt(q):0};
+ const top=sp+(cross?hh(0,Math.min(W,D)/2,th):hh(0,W/2-th,th));
+ return{W,D,H,f:(x,y,z)=>{
+  const cx=x+.5-W/2,cz=z+.5-D/2,yy=y+.5;
+  if(!cross){const a=W/2-th;if(yy<sp)return Math.abs(cx)>=a?1:0;return yy>=sp+hh(cx,a,0)&&yy<=sp+hh(cx,a,th)?1:0}
+  const ax=W/2,az=D/2;
+  if(yy<sp)return Math.abs(cx)>=ax-p.pw&&Math.abs(cz)>=az-p.pw?2:0;
+  return yy>=sp+Math.min(hh(cx,ax,0),hh(cz,az,0))&&yy<=sp+Math.min(hh(cx,ax,th),hh(cz,az,th))?1:0},
+  info:'\u0412\u0435\u0440\u0445 \u0441\u043a\u043b\u0435\u043f\u0456\u043d\u043d\u044f: <b>'+Math.round(top)+'</b> \u0432\u043e\u043a\u0441.'+(top>H?'<br><span class="bad">\u0412\u0438\u0449\u0435 \u0437\u0430 \u043e\u0431\u043b\u0430\u0441\u0442\u044c \u2013 \u0437\u0431\u0456\u043b\u044c\u0448 \u0432\u0438\u0441\u043e\u0442\u0443.</span>':'')};
+};
+GEN.zig=function(p){
+ const P=S*Math.ceil(p.d/S),H=S*Math.ceil(p.nt*p.th/S),c=P/2,poly=polyA(p.n,p.rot*Math.PI/180,p.n?2*Math.PI/p.n:0);
+ return{W:P,D:P,H,f:(x,y,z)=>{
+  const i=Math.floor(y/p.th);if(i>=p.nt)return 0;const Ri=p.d/2-i*p.ins;if(Ri<=0)return 0;
+  const d=poly(x+.5-c,z+.5-c);if(d>Ri)return 0;if(p.hl&&d<=Ri-p.wl)return 0;return 1+i%2},
+  info:'\u0412\u0438\u0441\u043e\u0442\u0430: <b>'+p.nt*p.th+'</b> \u0432\u043e\u043a\u0441.'+(p.d/2-(p.nt-1)*p.ins<=0?'<br><span class="bad">\u0412\u0435\u0440\u0445\u043d\u0456 \u044f\u0440\u0443\u0441\u0438 \u0437\u043d\u0438\u043a\u0430\u044e\u0442\u044c \u2013 \u0437\u043c\u0435\u043d\u0448 \u043a\u0440\u043e\u043a.</span>':'')};
+};
+GEN.rose=function(p){
+ const W=S*p.bx,H=S*p.by,D=S*p.bz,R=p.dd/2,TP=2*Math.PI,sa=TP/p.sp;
+ return{W,D,H,f:(x,y,z)=>{
+  if(Math.abs(z+.5-D/2)>p.wt/2)return 0;
+  const dx=x+.5-W/2,dy=y+.5-p.cy,r=Math.hypot(dx,dy);
+  if(r>R)return 1;
+  if(r<=p.rh||r>R-p.rr)return 2;
+  if(p.rm>0&&Math.abs(r-R*p.rm/100)<=p.rmw/2)return 2;
+  const a=((Math.atan2(dy,dx)%sa)+sa)%sa,q=Math.min(a,sa-a);
+  return r*Math.sin(q)<=p.sw/2&&q<Math.PI/2?2:0},
+  info:'\u0420\u043e\u0437\u0435\u0442\u043a\u0430: <b>'+p.dd+'</b> \u0432\u043e\u043a\u0441.'+(p.cy+R>H||p.cy-R<0?'<br><span class="bad">\u0420\u043e\u0437\u0435\u0442\u043a\u0430 \u0432\u0438\u0445\u043e\u0434\u0438\u0442\u044c \u0437\u0430 \u0441\u0442\u0456\u043d\u0443.</span>':'')};
+};
+
+GEN.umbrella=function(p){
+ const sq=p.us===1,A=p.d/2,sa=2*Math.PI/p.ns,cs=Math.cos(Math.PI/p.ns),Rc=sq?A/cs:A,
+  P=S*Math.ceil(2*Math.max(Rc,p.po+p.pr+1,p.bf)/S),c=P/2,base=p.ph+p.vl,top=base+p.h,Ht=S*Math.ceil((top+p.fh)/S),ro=p.ro*Math.PI/180+(sq?sa/2:0),rn=ro+sa/2;
+ const meas=(dx,dz)=>sq?Math.hypot(dx,dz)*Math.cos((((Math.atan2(dz,dx)-rn+sa/2)%sa)+sa)%sa-sa/2):Math.hypot(dx,dz);
+ const zc=m=>base+p.h*(1-Math.pow(Math.min(m/A,1),p.e));
+ const sl=m=>Math.min(3,p.h*p.e*Math.pow(Math.min(m/A,1),p.e-1)/A);
+ const mo=r=>sq?r*cs:r,rs=.55*Rc;
+ const sx=p.pr,sy=base-p.sd,ex=rs,ey=zc(mo(rs))-p.ct-p.rd/2,ddx=ex-sx,ddy=ey-sy,ll=ddx*ddx+ddy*ddy;
+ const segd=(r,y)=>{const t=Math.max(0,Math.min(1,((r-sx)*ddx+(y-sy)*ddy)/ll));return Math.hypot(r-(sx+t*ddx),y-(sy+t*ddy))};
+ const ya=base-1,ax=-p.po,ay=top-ya,al=ax*ax+ay*ay;
+ return{W:P,D:P,H:Ht,f:(x,y,z)=>{
+  const dx=x+.5-c,dz=z+.5-c,r=Math.hypot(dx,dz),yy=y+.5;
+  if(yy<=2&&(sq?Math.max(Math.abs(dx),Math.abs(dz)):r)<=p.bf)return 3;
+  if(p.po>0){
+   if(yy<=ya&&Math.hypot(dx-p.po,dz)<=p.pr)return 3;
+   if(Math.abs(dz)<=p.pr){const t=Math.max(0,Math.min(1,(((dx-p.po)*ax+(yy-ya)*ay)/al)));if(Math.hypot(dx-(p.po+t*ax),yy-(ya+t*ay))<=p.pr+.3)return 3}
+   if(yy>top-3&&yy<=top&&r<=p.pr)return 3;
+  }else if(yy<=top&&r<=p.pr)return 3;
+  if(yy>top&&yy<=top+p.fh&&r<=p.pr*(1-.8*(yy-top)/p.fh))return 3;
+  const m=meas(dx,dz);
+  if(p.vl>0&&yy>p.ph&&yy<=base&&m<=A&&m>A-Math.max(1,p.ct))return 1;
+  if(m>A)return 0;
+  const a=(((Math.atan2(dz,dx)-ro)%sa)+sa)%sa,dq=Math.min(a,sa-a),t=r*Math.sin(dq),z0=zc(m),ct=p.ct+sl(m);
+  if(Math.abs(t)<=p.rw/2&&yy<=z0&&yy>z0-ct-p.rd)return 2;
+  if(p.sd>0&&p.po===0&&r<=rs+1&&Math.abs(t)<=.8&&segd(r,yy)<=.9)return 2;
+  if(p.fm===0&&m<=A-p.sc*dq/(sa/2)&&yy<=z0&&yy>z0-ct)return 1;
+  return 0},
+  info:'\u0412\u0438\u0441\u043e\u0442\u0430: <b>'+Math.round(top+p.fh)+'</b> \u0432\u043e\u043a\u0441., '+(sq?'\u0448\u0438\u0440\u0438\u043d\u0430 \u043c\u0456\u0436 \u0433\u0440\u0430\u043d\u044f\u043c\u0438 ':'\u0434\u0456\u0430\u043c\u0435\u0442\u0440 ')+p.d+', \u0441\u043f\u0438\u0446\u044c: '+p.ns+(sq?'<br>\u041f\u043e \u043a\u0443\u0442\u0430\u0445: '+Math.round(2*Rc)+' \u0432\u043e\u043a\u0441.':'')};
+};
+const col=(v,par)=>v===-2?new THREE.Color().setHSL(.06,.45,par?.3:.36):v<0?new THREE.Color().setHSL(.08,.1,.5):new THREE.Color().setHSL(.07+.03*(v%2),.55,(par?.5:.58)-.02*(v%3));
+
+// ---- Експорт World Edit ----
+function ascii85Encode(bytes){const out=[];let i=0;const n=bytes.length;
+ const enc=(b0,b1,b2,b3,take)=>{let v=((b0*16777216)+(b1*65536)+(b2*256)+b3)>>>0;const c=new Array(5);for(let k=4;k>=0;k--){c[k]=String.fromCharCode((v%85)+33);v=Math.floor(v/85)}return c.slice(0,take).join('')};
+ while(i+4<=n){const a=bytes[i],b=bytes[i+1],c=bytes[i+2],d=bytes[i+3];out.push(a===0&&b===0&&c===0&&d===0?'z':enc(a,b,c,d,5));i+=4}
+ const r=n-i;if(r>0){const t=[0,0,0,0];for(let k=0;k<r;k++)t[k]=bytes[i+k];out.push(enc(t[0],t[1],t[2],t[3],r+1))}
+ return out.join('')}
+class TW{constructor(){this.b=[]}
+ u8(v){this.b.push(v&255)}
+ i32(v){v=v|0;this.b.push(v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255)}
+ str(s){const u=new TextEncoder().encode(s);let n=u.length;while(n>=128){this.u8((n&127)|128);n>>=7}this.u8(n);for(const x of u)this.b.push(x)}
+ int(k,v){this.u8(1);this.str(k);this.i32(v)}
+ string(k,v){this.u8(5);this.str(k);this.str(v)}
+ ints(k,a){this.u8(11);this.str(k);this.i32(a.length);for(const v of a)this.i32(v)}
+ bytes(k,a){this.u8(8);this.str(k);this.b.push(a.length&255,(a.length>>8)&255);for(const v of a)this.u8(v)}}
+const pk=(x1,y1,z1,x2,y2,z2,m)=>((x1|(y1<<4)|(z1<<8)|(x2<<12)|(y2<<16)|(z2<<20))|(m<<24))>>>0;
+function cover(g,flat){const used=new Uint8Array(4096),out=[],I=(x,y,z)=>(y*16+z)*16+x;
+ for(let y=0;y<16;y++)for(let z=0;z<16;z++)for(let x=0;x<16;x++){const m=g[I(x,y,z)];if(!m||used[I(x,y,z)])continue;
+  const ok=(xa,xb,za,zb,ya,yb)=>{for(let yy=ya;yy<=yb;yy++)for(let zz=za;zz<=zb;zz++)for(let xx=xa;xx<=xb;xx++){const i=I(xx,yy,zz);if(g[i]!==m||used[i])return false}return true};
+  let x2=x;while(x2<15&&ok(x2+1,x2+1,z,z,y,y))x2++;
+  let z2=z;while(z2<15&&ok(x,x2,z2+1,z2+1,y,y))z2++;
+  let y2=y;if(!flat)while(y2<15&&ok(x,x2,z,z2,y2+1,y2+1))y2++;
+  for(let yy=y;yy<=y2;yy++)for(let zz=z;zz<=z2;zz++)for(let xx=x;xx<=x2;xx++)used[I(xx,yy,zz)]=1;
+  out.push(pk(x,y,z,x2,y2,z2,m-1))}
+ return out}
+function topMask(g){const t=new Uint8Array(4096);for(let y=0;y<16;y++)for(let z=0;z<16;z++)for(let x=0;x<16;x++){const i=(y*16+z)*16+x;if(g[i]&&(y===15||!g[i+256]))t[i]=g[i]}return t}
+const ROT=368640;
+function chiselEntity(o){const w=new TW();
+ w.int('posx',0);w.int('posy',0);w.int('posz',0);w.string('blockCode','chiseledblock');
+ w.ints('snowcuboids',o.snow);w.ints('materials',o.mats);w.int('decorRot',0);w.int('rotation',ROT);w.ints('cuboids',o.cub);
+ w.bytes('emitSideAo',[o.ao]);w.bytes('sideSolid',[o.solid]);w.bytes('sideAlmostSolid',[o.almost]);w.string('blockName',o.name||'');
+ w.ints('availMaterialQuantities',o.qty);w.u8(0);return ascii85Encode(w.b)}
+const PARTS={
+stairs:[['Сходинки',v=>v>0],['Центральна балка',v=>v===-1],['Перила',v=>v===-2]],
+arch:[['Стіна',v=>v===1],['Обрамлення',v=>v===2]],
+column:[['Стовбур',v=>v===1],['База',v=>v===2],['Капітель',v=>v===3]],
+dome:[['Оболонка',v=>v===1],['Барабан',v=>v===2]]};
+PARTS.circle=[['Коло',v=>v===1]];
+PARTS.solid=[['Тіло',v=>v===1]];
+PARTS.tower=[['Стіна',v=>v===1],['Карниз',v=>v===2],['Зубці',v=>v===3]];
+PARTS.vault=[['Склепіння',v=>v===1],['Опори',v=>v===2]];
+PARTS.zig=[['Яруси (непарні)',v=>v===1],['Яруси (парні)',v=>v===2]];
+PARTS.rose=[['Стіна',v=>v===1],['Ажур розетки',v=>v===2]];
+PARTS.umbrella=[['Тканина',v=>v===1],['Спиці й розпірки',v=>v===2],['Стовбур, шпиль, підставка',v=>v===3]];
+const MV={};let lastExpMode='';let BB=[0,0,0,0,0,0];
+const BNICK={stairs:'сходи',arch:'арка',column:'колона',dome:'купол',circle:'коло',solid:'фігура',tower:'башта',vault:'склепіння',zig:'зіккурат',rose:'розетка',umbrella:'парасолька'};
+const NICK={stairs:'spiral-stairs',arch:'arch',column:'column',dome:'dome',circle:'circle',solid:'solid-shape',tower:'tower',vault:'vault',zig:'ziggurat',rose:'rose-window',umbrella:'umbrella'};
+const TRL={'а':'a','б':'b','в':'v','г':'h','ґ':'g','д':'d','е':'e','є':'ie','ж':'zh','з':'z','и':'y','і':'i','ї':'i','й':'i','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ь':'','ю':'iu','я':'ia','ы':'y','э':'e','ё':'io'};
+const translit=s=>s.toLowerCase().replace(/[а-яіїєґё]/g,c=>TRL[c]===undefined?'':TRL[c]);
+function bbDims(){return BB[1]<0?[0,0,0]:[BB[1]-BB[0]+1,BB[3]-BB[2]+1,BB[5]-BB[4]+1]}
+function fileBase(){const nm=translit($('xname').value.trim()||NICK[mode]).replace(/[^\w\-]+/g,'_').replace(/^_+|_+$/g,'')||NICK[mode];
+ return nm+'_'+(W/S)+'x'+(H/S)+'x'+(D/S)+'blocks'+(mode==='stairs'&&P&&P.n?'_'+P.n+'steps':'')}
+function updateFileName(){$('xfile').textContent='Файл: '+fileBase()+'.json';if(!window.tdirty&&$('tname'))$('tname').value=fileBase()}
+function buildExportUI(){if(lastExpMode===mode)return;lastExpMode=mode;window.tdirty=false;
+ const nm=$('xname');nm.value=MV['name_'+mode]!==undefined?MV['name_'+mode]:NICK[mode];nm.oninput=()=>{MV['name_'+mode]=nm.value;updateFileName()};
+ const bnm=$('xbname');bnm.value=MV['bname_'+mode]!==undefined?MV['bname_'+mode]:BNICK[mode];bnm.oninput=()=>{MV['bname_'+mode]=bnm.value};
+ const box=$('exp');box.innerHTML='<label>Матеріал частин (код блока гри)</label>';
+ PARTS[mode].forEach((p,i)=>{const l=document.createElement('label');l.textContent=p[0]+(i?' (порожньо = як перший)':'');
+  const inp=document.createElement('input');inp.type='text';inp.id='xm'+i;inp.value=MV[mode+i]!==undefined?MV[mode+i]:(i?'':'game:creativeblock-36');
+  inp.oninput=()=>{MV[mode+i]=inp.value};box.appendChild(l);box.appendChild(inp)})}
+function matCode(i){let c=($('xm'+i).value.trim()||$('xm0').value.trim()||'game:creativeblock-36');return c.indexOf(':')<0?'game:'+c:c}
+function buildSchematic(){
+ const nx=W/S,ny=H/S,nz=D/S,parts=PARTS[mode],codes=[],bn=$('xbname').value.trim().slice(0,40),nameAll=$('xnameall').checked&&!!bn;
+ const pm=parts.map((_,i)=>{const c=matCode(i);let n=codes.indexOf(c);if(n<0){codes.push(c);n=codes.length-1}return n});
+ const pidx=v=>{for(let i=0;i<parts.length;i++)if(parts[i][1](v))return i;return 0};
+ const rows=[];let nc=0,np=0;
+ for(let j=0;j<ny;j++)for(let k=0;k<nz;k++)for(let i=0;i<nx;i++){
+  const g=new Uint8Array(4096),used=new Set();let cnt=0;
+  for(let y=0;y<S;y++)for(let z=0;z<S;z++)for(let x=0;x<S;x++){const v=M.f(i*S+x,j*S+y,k*S+z);if(!v)continue;const mi=pm[pidx(v)];g[(y*16+z)*16+x]=mi+1;used.add(mi);cnt++}
+  if(!cnt)continue;
+  const packed=i+k*1024+j*1048576;
+  if(cnt===4096&&used.size===1&&!nameAll){rows.push([packed,2+[...used][0],null]);np++;continue}
+  const loc=[...used].sort((a,b)=>a-b),mp=new Map(loc.map((m,n)=>[m,n+1])),qty=loc.map(()=>0);
+  for(let n=0;n<4096;n++)if(g[n]){g[n]=mp.get(g[n]-1);qty[g[n]-1]++}
+  const fc=[0,0,0,0,0,0];
+  for(let y=0;y<S;y++)for(let z=0;z<S;z++)for(let x=0;x<S;x++){if(!g[(y*16+z)*16+x])continue;if(z===0)fc[0]++;if(x===15)fc[1]++;if(z===15)fc[2]++;if(x===0)fc[3]++;if(y===15)fc[4]++;if(y===0)fc[5]++}
+  let solid=0,almost=0;fc.forEach((c,n)=>{if(c===256)solid|=1<<n;if(c>=218)almost|=1<<n});
+  rows.push([packed,1,chiselEntity({name:bn?bn+' '+(i+1)+','+(j+1)+','+(k+1):'',snow:cover(topMask(g),true),mats:loc.map(m=>2+m),cub:cover(g,false),ao:almost,solid,almost,qty})]);nc++;
+ }
+ rows.sort((a,b)=>a[0]-b[0]);
+ const BlockCodes={'1':'game:chiseledblock'};codes.forEach((c,n)=>{BlockCodes[String(2+n)]=c});
+ const BlockEntities={};rows.forEach(r=>{if(r[2])BlockEntities[String(r[0])]=r[2]});
+ return{sch:{GameVersion:'1.22.7',SizeX:nx,SizeY:ny,SizeZ:nz,BlockCodes,ItemCodes:{},Indices:rows.map(r=>r[0]),BlockIds:rows.map(r=>r[1]),DecorIndices:[],DecorIds:[],BlockEntities,Entities:[]},nx,ny,nz,nc,np}}
+function testSchematic(){
+ return{sch:{GameVersion:'1.22.7',SizeX:1,SizeY:1,SizeZ:1,BlockCodes:{'1':'game:chiseledblock','2':'game:creativeblock-36'},ItemCodes:{},Indices:[0],BlockIds:[1],DecorIndices:[],DecorIds:[],
+  BlockEntities:{'0':chiselEntity({snow:[0x00ff70f0,0x00ffb4f8,0x00fff8fc,0x003bf0b8,0x007bf4bc],mats:[2],cub:[0x00fbf000,0x00ff70c0,0x00ffb4c8,0x00fff8cc],ao:0x2f,solid:0x3e,almost:0x2f,qty:[4096]})},Entities:[]},nx:1,ny:1,nz:1,nc:1,np:0}}
+async function doExport(test){
+ const msg=$('xmsg');let r;
+ try{r=test?testSchematic():buildSchematic()}catch(e){msg.textContent='Помилка: '+e.message;return}
+ const base=test?'test-block':fileBase(),fname=base+'.json';
+ const blob=new Blob([JSON.stringify(r.sch)],{type:'application/json'});
+ let dl=null;try{if(window.claude&&window.claude.use)dl=await window.claude.use('downloads')}catch(e){}
+ try{
+  if(dl)await dl.save({filename:fname,data:blob});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;a.click()}
+  msg.textContent=fname+': '+r.nx+'×'+r.ny+'×'+r.nz+' блоків, чизльованих '+r.nc+', звичайних '+r.np+'. Поклади файл у теку WorldEdit (VintagestoryData), стань у куті, де має бути модель (захід-північ-низ), познач його командами /we 1 і /we 2 та виконай /we imp '+base;
+ }catch(e){if(!e||e.code!=='declined')msg.textContent='Не вдалося зберегти: '+((e&&e.message)||e)}
+}
+// ---- 3D ----
+const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.5,5000);
+scene.add(new THREE.AmbientLight(0xffffff,.55));
+const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(20,40,25);scene.add(dl);
+const grp=new THREE.Group();scene.add(grp);
+let rotY=.6,rotX=.35,dist=80,cy=32,boxes=[],M,W,D,H,vox,P;
+const ptrs=new Map(),pan=new THREE.Vector3(),mN=new THREE.LineBasicMaterial({color:0xe0a020}),mS=new THREE.LineBasicMaterial({color:0xff3030});
+const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+function resize(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function fillSel(id,n){const s=$(id),v=Math.min(parseInt(s.value||'0'),n-1);s.innerHTML='';for(let i=0;i<n;i++)s.add(new Option(i+1,i));s.value=Math.max(0,v)}
+function rebuild(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+  Object.keys(CFG).forEach(m=>$('p_'+m).style.display=m===mode?'':'none');
+  if(PREP[mode])PREP[mode]();buildExportUI();
+  P=params();M=GEN[mode](P);W=M.W;D=M.D;H=M.H;
+  vox=(x,y,z)=>(x<0||z<0||x>=W||z>=D||y<0||y>=H)?0:M.f(x,y,z);
+  while(grp.children.length){const c=grp.children.pop();c.geometry&&c.geometry.dispose()}
+  const items=[];
+  for(let y=0;y<H;y++)for(let z=0;z<D;z++)for(let x=0;x<W;x++){
+    const v=vox(x,y,z);if(!v)continue;
+    if(vox(x+1,y,z)&&vox(x-1,y,z)&&vox(x,y+1,z)&&vox(x,y-1,z)&&vox(x,y,z+1)&&vox(x,y,z-1))continue;
+    items.push([x,y,z,v]);
+  }
+  const m=new THREE.InstancedMesh(new THREE.BoxGeometry(.96,.96,.96),new THREE.MeshLambertMaterial(),Math.max(1,items.length)),mt=new THREE.Matrix4();
+  items.forEach((it,i)=>{mt.setPosition(it[0]+.5-W/2,it[1]+.5,it[2]+.5-D/2);m.setMatrixAt(i,mt);
+    m.setColorAt(i,col(it[3],(Math.floor(it[0]/S)+Math.floor(it[1]/S)+Math.floor(it[2]/S))%2))});
+  m.count=items.length;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;grp.add(m);
+  const nx=W/S,ny=H/S,nz=D/S;boxes=[];const eg=new THREE.EdgesGeometry(new THREE.BoxGeometry(S,S,S));
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)for(let k=0;k<nz;k++){
+    const e=new THREE.LineSegments(eg,mN);e.position.set((i+.5)*S-W/2,(j+.5)*S,(k+.5)*S-D/2);e.userData={i,j,k};grp.add(e);boxes.push(e);
+  }
+  cy=H/2;const sk=mode+nx+','+ny+','+nz;if(sk!==window._sk){window._sk=sk;dist=Math.max(45,Math.max(H,W,D)*1.7)}
+  fillSel('sx',nx);fillSel('sy',ny);fillSel('sz',nz);
+  stats();select();updateFileName();
+}
+function stats(){
+  const seen=new Set(),nx=W/S,ny=H/S,nz=D/S;let tot=0;BB=[1e9,-1,1e9,-1,1e9,-1];
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)for(let k=0;k<nz;k++){
+    let s='',n=0;
+    for(let y=0;y<S;y++)for(let z=0;z<S;z++)for(let x=0;x<S;x++){const v=M.f(i*S+x,j*S+y,k*S+z);s+=String.fromCharCode(v+3);if(v){n++;const gx=i*S+x,gy=j*S+y,gz=k*S+z;if(gx<BB[0])BB[0]=gx;if(gx>BB[1])BB[1]=gx;if(gy<BB[2])BB[2]=gy;if(gy>BB[3])BB[3]=gy;if(gz<BB[4])BB[4]=gz;if(gz>BB[5])BB[5]=gz}}
+    tot+=n;if(n)seen.add(s);
+  }
+  $('stat').innerHTML='Розмір: <b>'+nx+'×'+ny+'×'+nz+'</b> блоків<br>Габарит: <b>'+bbDims().join('×')+'</b> вокс. (X×Y×Z)<br>Вокселів усього: <b>'+tot+'</b><br>Унікальних блоків для чизлінгу: <b>'+seen.size+'</b><br>'+M.info;
+}
+function select(){
+  const bi=+$('sx').value,bj=+$('sy').value,bk=+$('sz').value,ed=$('edges').checked;
+  boxes.forEach(e=>{const s=e.userData.i===bi&&e.userData.j===bj&&e.userData.k===bk;e.material=s?mS:mN;e.visible=s||ed});
+  $('sh').textContent='Шари блока X'+(bi+1)+' Y'+(bj+1)+' Z'+(bk+1)+' (вид зверху, шар 1 – низ)';
+  const gr=$('grid');gr.innerHTML='';
+  for(let y=0;y<S;y++){
+    const d=document.createElement('div');d.className='cell';
+    const c=document.createElement('canvas');c.width=c.height=S*8+1;const x2=c.getContext('2d');
+    for(let z=0;z<S;z++)for(let x=0;x<S;x++){
+      const v=M.f(bi*S+x,bj*S+y,bk*S+z);
+      x2.fillStyle=v?'#'+col(v,0).getHexString():(dark()?'#1f1d19':'#eee9df');x2.fillRect(x*8,z*8,8,8);
+    }
+    x2.strokeStyle=dark()?'#3d3a33':'#c9c3b5';
+    for(let i=0;i<=S;i++){x2.beginPath();x2.moveTo(i*8+.5,0);x2.lineTo(i*8+.5,S*8);x2.moveTo(0,i*8+.5);x2.lineTo(S*8,i*8+.5);x2.stroke()}
+    d.appendChild(c);d.append('Шар '+(y+1));gr.appendChild(d);
+  }
+}
+function frame(){
+  R.setClearColor(dark()?0x26241f:0xffffff);
+  const tg=new THREE.Vector3(pan.x,cy+pan.y,pan.z);
+  cam.position.set(tg.x+Math.sin(rotY)*Math.cos(rotX)*dist,tg.y+Math.sin(rotX)*dist,tg.z+Math.cos(rotY)*Math.cos(rotX)*dist);
+  cam.lookAt(tg);R.render(scene,cam);requestAnimationFrame(frame);
+}
+function doPan(dx,dy){const f=2*dist*Math.tan(cam.fov*Math.PI/360)/cv.clientHeight,r=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0),u=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,1);pan.addScaledVector(r,-dx*f).addScaledVector(u,dy*f)}
+cv.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointerup',e=>ptrs.delete(e.pointerId));cv.addEventListener('pointercancel',e=>ptrs.delete(e.pointerId));cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointermove',e=>{
+ const o=ptrs.get(e.pointerId);if(!o)return;
+ if(ptrs.size===2){
+  const other=[...ptrs.entries()].find(([k])=>k!==e.pointerId)[1],n=[e.clientX,e.clientY];
+  const d0=Math.hypot(o[0]-other[0],o[1]-other[1]),d1=Math.hypot(n[0]-other[0],n[1]-other[1]);
+  if(d0>0&&d1>0)dist=Math.max(15,Math.min(1500,dist*d0/d1));
+  doPan((n[0]-o[0])/2,(n[1]-o[1])/2);
+ }else if(e.buttons&2||e.shiftKey||e.ctrlKey||e.altKey)doPan(e.clientX-o[0],e.clientY-o[1]);
+ else{rotY-=(e.clientX-o[0])*.01;rotX=Math.max(-1.4,Math.min(1.4,rotX+(e.clientY-o[1])*.01))}
+ ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+});
+cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(15,Math.min(1500,dist*(1+e.deltaY*.001)))},{passive:false});
+let tm;$('pp').addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.k){clearTimeout(tm);tm=setTimeout(rebuild,80)}});
+['sx','sy','sz','edges'].forEach(k=>$(k).addEventListener('input',select));
+$('xgo').onclick=()=>doExport(false);$('xtest').onclick=()=>doExport(true);
+$('reset').addEventListener('click',()=>{pan.set(0,0,0);rotY=.6;rotX=.35;dist=Math.max(45,Math.max(H,W,D)*1.7)});
+addEventListener('resize',resize);
+
+// ---- Шаблони ----
+const TPL={items:{},ref:null,cloud:false};
+const tmsg=s=>{$('tmsg').textContent=s};
+const lsRead=()=>{try{return JSON.parse(localStorage.getItem('vsb_tpl')||'{}')||{}}catch(e){return {}}};
+const lsWrite=()=>{try{localStorage.setItem('vsb_tpl',JSON.stringify(TPL.items))}catch(e){}};
+async function tplPersist(){
+ lsWrite();
+ if(TPL.cloud){try{await TPL.ref.set({items:TPL.items})}catch(e){TPL.cloud=false;tmsg('Не вдалося записати в акаунт – шаблони збережено лише в цьому браузері.')}}
+}
+function tplRender(){
+ const sel=$('tlist'),prev=sel.value,order=Object.keys(NAMES);sel.innerHTML='';
+ Object.keys(TPL.items).sort((a,b)=>{const x=TPL.items[a],y=TPL.items[b];return order.indexOf(x.mode)-order.indexOf(y.mode)||x.name.localeCompare(y.name)}).forEach(k=>{
+  const it=TPL.items[k];if(!NAMES[it.mode])return;const o=new Option('['+NAMES[it.mode]+'] '+it.name,k);sel.add(o)});
+ if(prev&&TPL.items[prev])sel.value=prev;
+}
+async function tplInit(){
+ try{
+  if(window.claude&&window.claude.use){
+   const db=await window.claude.use('db'),user=await window.claude.use('user'),id=user?await user.id():null;
+   if(db&&id){TPL.ref=db.doc('data/users/'+id+'/templates');const s=await TPL.ref.get();
+    const cloud=s.exists&&s.data()&&s.data().items?s.data().items:{},local=lsRead();
+    TPL.items=Object.assign({},local,cloud);TPL.cloud=true;
+    if(Object.keys(local).some(k=>!cloud[k]))await tplPersist()}
+  }
+ }catch(e){TPL.cloud=false}
+ if(!TPL.cloud)TPL.items=lsRead();
+ tplRender();
+ tmsg('Сховище: '+(TPL.cloud?'ваш акаунт (доступно на всіх пристроях)':'цей браузер')+'.');
+}
+function tplCapture(){
+ const params={};document.querySelectorAll('#p_'+mode+' [data-k]').forEach(el=>{params[el.dataset.k]=el.type==='checkbox'?el.checked:el.value});
+ const mats={};PARTS[mode].forEach((_,i)=>{const e=$('xm'+i);if(e)mats[mode+i]=e.value});mats['name_'+mode]=$('xname').value;
+ return{mode,params,mats};
+}
+function tplApply(it){
+ mode=it.mode;lastExpMode='';
+ const setAll=()=>Object.keys(it.params).forEach(k=>{const el=document.querySelector('#p_'+it.mode+' [data-k='+k+']');if(!el)return;if(el.type==='checkbox')el.checked=!!it.params[k];else el.value=it.params[k]});
+ setAll();if(PREP[it.mode])PREP[it.mode]();setAll();
+ Object.keys(it.mats||{}).forEach(k=>{MV[k]=it.mats[k]});
+ window._sk='';pan.set(0,0,0);rebuild();
+}
+$('tsave').onclick=async()=>{
+ const name=$('tname').value.trim();if(!name){tmsg('Введи назву шаблону.');return}
+ const key=mode+'::'+name,had=!!TPL.items[key];
+ TPL.items[key]=Object.assign({name,saved:Date.now()},tplCapture());
+ tplRender();$('tlist').value=key;await tplPersist();tmsg((had?'Оновлено: ':'Збережено: ')+name+'.');
+};
+$('tload').onclick=()=>{const k=$('tlist').value;if(!k||!TPL.items[k]){tmsg('Обери шаблон зі списку.');return}tplApply(TPL.items[k]);window.tdirty=true;$('tname').value=TPL.items[k].name;tmsg('Завантажено: '+TPL.items[k].name+'.')};
+$('tlist').ondblclick=()=>$('tload').onclick();
+$('tlist').onchange=()=>{const it=TPL.items[$('tlist').value];if(it){window.tdirty=true;$('tname').value=it.name}};
+$('tname').oninput=()=>{window.tdirty=$('tname').value.trim()!=='';if(!window.tdirty)updateFileName()};
+$('tdel').onclick=async()=>{const k=$('tlist').value;if(!k||!TPL.items[k]){tmsg('Обери шаблон зі списку.');return}
+ const n=TPL.items[k].name;delete TPL.items[k];tplRender();await tplPersist();tmsg('Видалено: '+n+'.')};
+$('texp').onclick=async()=>{
+ const blob=new Blob([JSON.stringify({vsb:1,items:TPL.items},null,1)],{type:'application/json'});
+ let dl=null;try{if(window.claude&&window.claude.use)dl=await window.claude.use('downloads')}catch(e){}
+ try{if(dl)await dl.save({filename:'vs-builder-templates.json',data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vs-builder-templates.json';a.click()}tmsg('Експортовано шаблонів: '+Object.keys(TPL.items).length+'.')}
+ catch(e){if(!e||e.code!=='declined')tmsg('Не вдалося експортувати.')}
+};
+$('timp').onclick=()=>$('tfile').click();
+$('tfile').onchange=async()=>{
+ const f=$('tfile').files[0];if(!f)return;
+ try{const d=JSON.parse(await f.text()),it=d&&d.items?d.items:d;let n=0;
+  Object.keys(it).forEach(k=>{const x=it[k];if(x&&x.mode&&x.params&&NAMES[x.mode]&&x.name){TPL.items[k]=x;n++}});
+  tplRender();await tplPersist();tmsg('Імпортовано шаблонів: '+n+'.')}
+ catch(e){tmsg('Не вдалося прочитати файл шаблонів.')}
+ $('tfile').value='';
+};
+
+resize();rebuild();frame();tplInit();
+</script></body></html>
