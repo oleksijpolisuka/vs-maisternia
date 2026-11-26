@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Перефарбування текстур</title>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --desk:#201a14; --leather:#2a221a; --leather-2:#342a20; --seam:#4b3e30; --well:#17120d;
+  --ink:#f0e5cc; --ink-dim:#b8a98d; --ink-faint:#8a7c64;
+  --brass:#d4a657; --brass-deep:#9c7535; --brass-wash:rgba(212,166,87,.14);
+}
+*{box-sizing:border-box;}
+[hidden]{display:none !important;}
+html,body{margin:0;height:100%;}
+body{background:var(--desk);color:var(--ink);font:15px/1.4 'Alegreya Sans','Segoe UI',sans-serif;}
+button,input{font:inherit;color:inherit;}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px;}
+.wrap{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:14px;padding:14px;height:100%;}
+.panel{background:var(--leather);border:1px solid var(--seam);border-radius:6px;padding:14px 16px;min-width:0;}
+h2{font:700 17px/1.2 'Alegreya',Georgia,serif;margin:0 0 10px;}
+h3{font:700 14.5px/1.2 'Alegreya',Georgia,serif;margin:16px 0 8px;color:var(--ink);}
+.hint{color:var(--ink-faint);font-size:13px;}
+
+/* --- ліва панель: список текстур --- */
+.lib{display:flex;flex-direction:column;min-height:0;}
+.lib input[type=search]{width:100%;background:var(--well);border:1px solid var(--seam);border-radius:4px;padding:8px 10px;}
+.lib input[type=search]:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 2px var(--brass-wash);}
+.seg{display:flex;gap:6px;margin:10px 0 8px;flex-wrap:wrap;}
+.seg button{font-size:13.5px;color:var(--ink-dim);background:var(--well);border:1px solid var(--seam);border-radius:4px;padding:6px 10px;cursor:pointer;}
+.seg button[aria-pressed="true"]{color:var(--ink);background:var(--brass-wash);border-color:var(--brass);}
+.count{margin:0 0 8px;}
+.list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:2px;margin:0 -6px;padding:0 6px;}
+.item{display:flex;align-items:center;gap:10px;padding:5px 6px;border:1px solid transparent;border-radius:4px;background:transparent;cursor:pointer;text-align:left;width:100%;}
+.item:hover{background:rgba(240,229,204,.05);}
+.item[aria-selected="true"]{background:var(--brass-wash);border-color:var(--brass);}
+.item .sw{flex-shrink:0;width:32px;height:32px;border-radius:3px;background:#3a3026 center/cover no-repeat;image-rendering:pixelated;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4);}
+.item .tx{min-width:0;display:flex;flex-direction:column;}
+.item .nm{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.item .dir{font:11.5px 'JetBrains Mono',Consolas,monospace;color:var(--ink-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.more{margin:8px 0 4px;align-self:center;background:var(--leather-2);border:1px solid var(--seam);border-radius:4px;padding:7px 14px;cursor:pointer;}
+.empty{padding:24px 8px;text-align:center;color:var(--ink-dim);}
+.connect{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:12px;border:1px dashed var(--brass-deep);border-radius:4px;color:var(--ink-dim);font-size:14px;}
+.btn{font-weight:700;background:var(--brass);color:#22190e;border:0;border-radius:4px;padding:8px 14px;cursor:pointer;}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn2{background:var(--leather-2);border:1px solid var(--seam);border-radius:4px;padding:7px 12px;cursor:pointer;}
+.btn2:hover{border-color:#76624a;}
+
+/* --- права панель: перегляд і налаштування --- */
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:14px;min-height:0;}
+.view{display:flex;flex-direction:column;min-height:0;overflow:auto;}
+.title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.title b{font:700 17px/1.2 'Alegreya',serif;}
+.title code{font:12.5px 'JetBrains Mono',Consolas,monospace;color:var(--ink-faint);word-break:break-all;}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0;}
+figcaption{font-size:13px;color:var(--ink-dim);}
+.cv{position:relative;width:100%;aspect-ratio:1;border:1px solid var(--seam);border-radius:4px;overflow:hidden;
+  background:#2c251e repeating-conic-gradient(#352d24 0 25%, #2c251e 0 50%) 0 0/16px 16px;}
+.cv canvas{position:absolute;inset:0;image-rendering:pixelated;width:100%;height:100%;object-fit:contain;display:block;}
+.tile3{margin-top:14px;}
+.tile3 .cv{max-width:420px;}
+.placeholder{display:grid;place-items:center;height:100%;min-height:200px;text-align:center;color:var(--ink-dim);padding:20px;}
+
+.ctrl{overflow:auto;}
+.colorrow{display:flex;gap:10px;align-items:center;}
+.colorrow input[type=color]{width:52px;height:40px;padding:0;border:1px solid var(--seam);border-radius:4px;background:var(--well);cursor:pointer;}
+.colorrow input[type=text]{width:96px;background:var(--well);border:1px solid var(--seam);border-radius:4px;padding:8px;font:13.5px 'JetBrains Mono',Consolas,monospace;}
+.colorrow input[type=text]:focus{outline:none;border-color:var(--brass);}
+.swatches{display:flex;flex-wrap:wrap;gap:6px;}
+.swatch{position:relative;width:30px;height:30px;border-radius:4px;border:1px solid rgba(0,0,0,.5);cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);}
+.swatch[aria-pressed="true"]{outline:2px solid var(--brass);outline-offset:2px;}
+.swatch .x{position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;background:var(--leather-2);border:1px solid var(--seam);
+  color:var(--ink-dim);font-size:11px;line-height:14px;text-align:center;display:none;}
+.swatch:hover .x,.swatch:focus-visible .x{display:block;}
+.rng{margin-top:12px;}
+.rng label{display:flex;justify-content:space-between;font-size:14px;color:var(--ink-dim);}
+.rng label b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:500;}
+.rng input{width:100%;accent-color:var(--brass);cursor:pointer;}
+.radio{display:flex;flex-direction:column;gap:6px;font-size:14px;}
+.radio label{display:flex;gap:8px;align-items:center;cursor:pointer;}
+.radio input{accent-color:var(--brass);}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;}
+.fname{margin-top:8px;font:12px 'JetBrains Mono',Consolas,monospace;color:var(--ink-faint);word-break:break-all;}
+
+@media (max-width:1100px){ .work{grid-template-columns:1fr;} .view{overflow:visible;} .wrap{overflow:auto;} }
+@media (max-width:760px){
+  .wrap{grid-template-columns:1fr;height:auto;padding:10px;}
+  .lib{height:380px;}
+  .pair{grid-template-columns:1fr 1fr;gap:8px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="panel lib" aria-label="Текстури гри">
+    <h2>Текстури гри</h2>
+    <input type="search" id="q" placeholder="Пошук: granite, plank, ingot…" autocomplete="off" spellcheck="false" aria-label="Пошук текстури">
+    <div class="seg" id="sec">
+      <button type="button" data-sec="all" aria-pressed="true">Усі</button>
+      <button type="button" data-sec="block" aria-pressed="false">Блоки</button>
+      <button type="button" data-sec="item" aria-pressed="false">Предмети</button>
+    </div>
+    <div class="hint count" id="count"></div>
+    <div class="list" id="list" role="listbox" aria-label="Текстури"></div>
+  </section>
+
+  <section class="work">
+    <div class="panel view" id="view">
+      <div class="placeholder" id="ph">Вибери текстуру зліва — тут з'явиться вона й перефарбований варіант.</div>
+      <div id="stage" hidden>
+        <div class="title"><b id="t-name"></b><code id="t-path"></code><span class="hint" id="t-size"></span></div>
+        <div class="pair">
+          <figure><figcaption>Оригінал</figcaption><div class="cv"><canvas id="c-src"></canvas></div></figure>
+          <figure><figcaption>Після</figcaption><div class="cv"><canvas id="c-out"></canvas></div></figure>
+        </div>
+        <figure class="tile3"><figcaption>Плиткою 3×3 — як виглядатиме на стіні</figcaption><div class="cv"><canvas id="c-tile"></canvas></div></figure>
+      </div>
+    </div>
+
+    <div class="panel ctrl">
+      <h2>Новий колір</h2>
+      <div class="colorrow">
+        <input type="color" id="col" value="#9a4a32" aria-label="Цільовий колір">
+        <input type="text" id="hex" value="#9a4a32" spellcheck="false" aria-label="Код кольору">
+        <button type="button" class="btn2" id="save" title="Додати колір до своїх — він запам'ятається в цьому браузері">★ Зберегти</button>
+      </div>
+      <h3>Готові кольори</h3>
+      <div class="swatches" id="presets"></div>
+      <h3>Мої кольори</h3>
+      <div class="swatches" id="mine"></div>
+      <div class="hint" id="mine-empty">Тут будуть кольори, які ти збережеш кнопкою «★ Зберегти».</div>
+
+      <h3>Світлота</h3>
+      <div class="radio">
+        <label><input type="radio" name="light" value="target" checked> За вибраним кольором</label>
+        <label><input type="radio" name="light" value="source"> Як в оригіналі</label>
+      </div>
+
+      <div class="rng"><label for="s-str">Сила фарбування <b id="v-str"></b></label><input type="range" id="s-str" min="0" max="100" value="100"></div>
+      <div class="rng"><label for="s-rel">Рельєф <b id="v-rel"></b></label><input type="range" id="s-rel" min="30" max="250" value="100"></div>
+      <div class="rng"><label for="s-bri">Яскравість <b id="v-bri"></b></label><input type="range" id="s-bri" min="-30" max="30" value="0"></div>
+      <div class="rng"><label for="s-var">Плямистість кольору <b id="v-var"></b></label><input type="range" id="s-var" min="0" max="100" value="50"></div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="dl" disabled>Завантажити PNG</button>
+        <button type="button" class="btn2" id="reset">Скинути повзунки</button>
+      </div>
+      <div class="fname" id="fname"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $ = id=> document.getElementById(id);
+const VST = (()=>{ try{ return parent!==window && parent.VSTex ? parent.VSTex : null; }catch(e){ return null; } })();
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+};
+
+// ---------- колір: sRGB ⇄ OKLab ----------
+// OKLab рахує світлоту так, як її бачить око: жовтий і синій однакової L справді однаково світлі,
+// тому рельєф (світлі й темні пікселі) після зміни кольору лишається на місці.
+const toLin = c=> c<=0.04045 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4);
+const toSrgb = c=> c<=0.0031308 ? 12.92*c : 1.055*Math.pow(c, 1/2.4)-0.055;
+const LIN = new Float32Array(256); for(let i=0;i<256;i++) LIN[i] = toLin(i/255);
+function rgb2lab(r, g, b){   // r,g,b 0..255 → [L,a,b]
+  r = LIN[r]; g = LIN[g]; b = LIN[b];
+  const l = Math.cbrt(0.4122214708*r+0.5363325363*g+0.0514459929*b);
+  const m = Math.cbrt(0.2119034982*r+0.6806995451*g+0.1073969566*b);
+  const s = Math.cbrt(0.0883024619*r+0.2817188376*g+0.6299787005*b);
+  return [0.2104542553*l+0.7936177850*m-0.0040720468*s,
+          1.9779984951*l-2.4285922050*m+0.4505937099*s,
+          0.0259040371*l+0.7827717662*m-0.8086757660*s];
+}
+function lab2lin(L, A, B){   // → лінійний RGB (може виходити за 0..1)
+  const l = Math.pow(L+0.3963377774*A+0.2158037573*B, 3);
+  const m = Math.pow(L-0.1055613458*A-0.0638541728*B, 3);
+  const s = Math.pow(L-0.0894841775*A-1.2914855480*B, 3);
+  return [ 4.0767416621*l-3.3077115913*m+0.2309699292*s,
+          -1.2684380046*l+2.6097574011*m-0.3413193965*s,
+          -0.0041960863*l-0.7034186147*m+1.7076147010*s];
+}
+const inGamut = c=> c[0]>=-1e-4 && c[0]<=1.0001 && c[1]>=-1e-4 && c[1]<=1.0001 && c[2]>=-1e-4 && c[2]<=1.0001;
+// колір, якого не можна показати на екрані, приглушуємо (зменшуємо насиченість), не чіпаючи світлоти й відтінку
+function lchToRgb(L, C, h){
+  const ca = Math.cos(h), sa = Math.sin(h);
+  let c = lab2lin(L, C*ca, C*sa);
+  if(!inGamut(c)){
+    let lo = 0, hi = C;
+    for(let i=0;i<14;i++){ const mid = (lo+hi)/2; if(inGamut(lab2lin(L, mid*ca, mid*sa))) lo = mid; else hi = mid; }
+    c = lab2lin(L, lo*ca, lo*sa);
+  }
+  return c;
+}
+const to8 = v=> Math.max(0, Math.min(255, Math.round(toSrgb(Math.max(0, Math.min(1, v)))*255)));
+function hexToRgb(h){ const m = /^#?([0-9a-f]{6})$/i.exec(h.trim()); if(!m) return null; const n = parseInt(m[1],16); return [n>>16&255, n>>8&255, n&255]; }
+
+// ---------- перефарбування ----------
+function recolor(src, opt){
+  const d = src.data, out = new ImageData(src.width, src.height), o = out.data;
+  const n = d.length/4, Ls = new Float32Array(n), As = new Float32Array(n), Bs = new Float32Array(n);
+  let wsum = 0, Lm = 0, Cm = 0;
+  for(let i=0;i<n;i++){
+    const a = d[i*4+3]; if(!a) continue;
+    const lab = rgb2lab(d[i*4], d[i*4+1], d[i*4+2]);
+    Ls[i] = lab[0]; As[i] = lab[1]; Bs[i] = lab[2];
+    const w = a/255; wsum += w; Lm += lab[0]*w; Cm += Math.hypot(lab[1], lab[2])*w;
+  }
+  if(wsum){ Lm /= wsum; Cm /= wsum; }
+  const t = rgb2lab(...opt.rgb), Ct = Math.hypot(t[1], t[2]), ht = Math.atan2(t[2], t[1]);
+  const base = opt.light==='target' ? t[0] : Lm;
+  for(let i=0;i<n;i++){
+    const a = d[i*4+3]; o[i*4+3] = a;
+    if(!a){ o[i*4] = d[i*4]; o[i*4+1] = d[i*4+1]; o[i*4+2] = d[i*4+2]; continue; }
+    const L = Ls[i], C = Math.hypot(As[i], Bs[i]);
+    const nL = Math.max(0, Math.min(1, base + (L-Lm)*opt.relief + opt.bright));
+    // «плямистість»: наскільки нерівномірність насиченості оригіналу (мох, іржа, прожилки) переходить у новий колір
+    const vr = Cm>0.012 ? Math.min(2.5, C/Cm) : 1;
+    const nC = Math.max(0, Ct*(1 + (vr-1)*opt.variance));
+    let rgb = lchToRgb(nL, nC, ht);
+    if(opt.strength<1){       // часткове фарбування — змішуємо з оригіналом у OKLab
+      const k = opt.strength, nab = [nC*Math.cos(ht), nC*Math.sin(ht)];
+      const lin = lab2lin(L+(nL-L)*k, As[i]+(nab[0]-As[i])*k, Bs[i]+(nab[1]-Bs[i])*k);
+      rgb = inGamut(lin) ? lin : rgb.map((v,j)=> v + (LIN[d[i*4+j]]-v)*(1-k));
+    }
+    o[i*4] = to8(rgb[0]); o[i*4+1] = to8(rgb[1]); o[i*4+2] = to8(rgb[2]);
+  }
+  return out;
+}
+
+// ---------- кольори: готові й свої ----------
+const PRESETS = [
+  ['цегла','#9a4a32'],['іржа','#8b4a24'],['мідь','#b8733b'],['бронза','#8c6b3a'],['золото','#d4a33a'],
+  ['пісок','#cbb07a'],['глина','#a87a5a'],['дуб','#7a5a3a'],['мох','#5d7a3a'],['смарагд','#2f7a55'],
+  ['бірюза','#3a8a8a'],['сапфір','#2f4f9a'],['аметист','#6a4a8a'],['пурпур','#8a3a6a'],['кіновар','#b8382c'],
+  ['сланець','#4f5560'],['попіл','#8a8a85'],['вугілля','#2e2b28'],['кістка','#e6dcc0'],
+];
+const MINE_KEY = 'vsRecolorColors', SET_KEY = 'vsRecolorSettings';
+let mine = store.get(MINE_KEY, []).filter(h=> hexToRgb(h));
+let color = '#9a4a32';
+
+function swatch(hex, title, onDel){
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch';
+  b.style.background = hex; b.title = title; b.dataset.hex = hex; b.setAttribute('aria-label', title);
+  b.addEventListener('click', e=>{ if(e.target.classList.contains('x')) return; setColor(hex); });
+  if(onDel){
+    const x = document.createElement('span'); x.className = 'x'; x.textContent = '×'; x.title = 'Прибрати зі своїх';
+    x.addEventListener('click', e=>{ e.stopPropagation(); onDel(); });
+    b.appendChild(x);
+    b.addEventListener('keydown', e=>{ if(e.key==='Delete'||e.key==='Backspace'){ e.preventDefault(); onDel(); } });
+  }
+  return b;
+}
+function renderSwatches(){
+  const pr = $('presets'); pr.innerHTML = '';
+  PRESETS.forEach(([n,h])=> pr.appendChild(swatch(h, n[0].toUpperCase()+n.slice(1)+' '+h)));
+  const mi = $('mine'); mi.innerHTML = '';
+  mine.forEach(h=> mi.appendChild(swatch(h, h+' (Delete — прибрати)', ()=>{ mine = mine.filter(x=> x!==h); store.set(MINE_KEY, mine); renderSwatches(); })));
+  $('mine-empty').hidden = mine.length>0;
+  markSwatches();
+}
+function markSwatches(){ document.querySelectorAll('.swatch').forEach(s=> s.setAttribute('aria-pressed', String(s.dataset.hex===color))); }
+function colorName(){ const p = PRESETS.find(p=> p[1]===color); return p ? p[0] : color.slice(1); }
+function setColor(hex){
+  hex = hex.toLowerCase(); if(!hexToRgb(hex)) return;
+  color = hex; $('col').value = hex; $('hex').value = hex; markSwatches(); saveSettings(); schedule();
+}
+$('col').addEventListener('input', e=> setColor(e.target.value));
+$('hex').addEventListener('change', e=>{ let v = e.target.value.trim(); if(!v.startsWith('#')) v = '#'+v;
+  if(hexToRgb(v)) setColor(v); else e.target.value = color; });
+$('save').addEventListener('click', ()=>{
+  if(!mine.includes(color)){ mine = [color].concat(mine).slice(0, 30); store.set(MINE_KEY, mine); }
+  renderSwatches();
+});
+
+// ---------- повзунки ----------
+const SL = {str:['s-str','v-str', v=> v+' %'], rel:['s-rel','v-rel', v=> (v/100).toFixed(2)+'×'],
+            bri:['s-bri','v-bri', v=> (v>0?'+':'')+v], var:['s-var','v-var', v=> v+' %']};
+const DEF = {str:100, rel:100, bri:0, var:50, light:'target'};
+function opts(){
+  return {rgb: hexToRgb(color), strength: +$('s-str').value/100, relief: +$('s-rel').value/100,
+          bright: +$('s-bri').value/100, variance: +$('s-var').value/100,
+          light: document.querySelector('input[name=light]:checked').value};
+}
+function showVals(){ for(const k in SL) $(SL[k][1]).textContent = SL[k][2](+$(SL[k][0]).value); }
+function saveSettings(){
+  const s = {color, light: document.querySelector('input[name=light]:checked').value, path: cur && cur.path};
+  for(const k in SL) s[k] = +$(SL[k][0]).value;
+  store.set(SET_KEY, s);
+}
+for(const k in SL) $(SL[k][0]).addEventListener('input', ()=>{ showVals(); saveSettings(); schedule(); });
+document.querySelectorAll('input[name=light]').forEach(r=> r.addEventListener('change', ()=>{ saveSettings(); schedule(); }));
+$('reset').addEventListener('click', ()=>{
+  for(const k in SL) $(SL[k][0]).value = DEF[k];
+  document.querySelector('input[name=light][value=target]').checked = true;
+  showVals(); saveSettings(); schedule();
+});
+
+// ---------- перегляд ----------
+let cur = null;   // {path, img: ImageData}
+let raf = 0;
+function schedule(){ if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; render(); }); }
+function render(){
+  if(!cur) return;
+  const {img} = cur, w = img.width, h = img.height;
+  const out = recolor(img, opts());
+  const co = $('c-out'); co.width = w; co.height = h; co.getContext('2d').putImageData(out, 0, 0);
+  const ct = $('c-tile'); ct.width = w*3; ct.height = h*3; const g = ct.getContext('2d');
+  for(let y=0;y<3;y++) for(let x=0;x<3;x++) g.drawImage(co, x*w, y*h);
+  $('fname').textContent = fileName();
+}
+const baseName = p=> p.replace(/^creative:/,'').split('/').pop();
+const fileName = ()=> cur ? baseName(cur.path)+'-'+colorName()+'.png' : '';
+async function loadImage(file){
+  if(window.createImageBitmap){ try{ return await createImageBitmap(file); }catch(e){} }
+  const u = URL.createObjectURL(file);
+  try{ return await new Promise((res, rej)=>{ const im = new Image(); im.onload = ()=> res(im); im.onerror = rej; im.src = u; }); }
+  finally{ setTimeout(()=> URL.revokeObjectURL(u), 1000); }
+}
+async function openTexture(path){
+  const f = VST && await VST.file(path);
+  if(!f){ alert('Не вдалося прочитати текстуру «'+path+'».'); return; }
+  let bmp;
+  try{ bmp = await loadImage(f); }catch(e){ alert('Файл «'+path+'.png» не схожий на PNG-зображення.'); return; }
+  const w = bmp.width, h = bmp.height;
+  const cs = $('c-src'); cs.width = w; cs.height = h;
+  const g = cs.getContext('2d', {willReadFrequently:true}); g.clearRect(0,0,w,h); g.drawImage(bmp, 0, 0);
+  cur = {path, img: g.getImageData(0, 0, w, h)};
+  $('ph').hidden = true; $('stage').hidden = false; $('dl').disabled = false;
+  $('t-name').textContent = baseName(path);
+  $('t-path').textContent = path.replace(/^creative:/, 'creative/');
+  $('t-size').textContent = w+'×'+h;
+  list.querySelectorAll('.item').forEach(x=> x.setAttribute('aria-selected', String(x.dataset.path===path)));
+  saveSettings(); render();
+}
+$('dl').addEventListener('click', ()=>{
+  if(!cur) return;
+  render();
+  $('c-out').toBlob(b=>{
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fileName();
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=> URL.revokeObjectURL(a.href), 2000);
+  }, 'image/png');
+});
+
+// ---------- список текстур ----------
+const list = $('list');
+let all = [], sec = 'all', shown = 0;
+const PAGE = 200;
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es=>{
+  for(const e of es) if(e.isIntersecting){ io.unobserve(e.target); paintThumb(e.target); }
+}, {root: list, rootMargin:'200px'}) : null;
+function paintThumb(el){ VST.url(el.dataset.path).then(u=>{ if(u) el.querySelector('.sw').style.backgroundImage = 'url("'+u+'")'; }); }
+function filtered(){
+  const q = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return all.filter(p=>{
+    const rel = p.replace(/^creative:/,'');
+    if(sec!=='all' && !rel.startsWith(sec+'/')) return false;
+    const lp = p.toLowerCase();
+    return q.every(w=> lp.includes(w));
+  });
+}
+function renderList(reset){
+  const items = filtered();
+  if(reset){ list.innerHTML = ''; shown = 0; list.scrollTop = 0; }
+  const old = list.querySelector('.more'); if(old) old.remove();
+  $('count').textContent = all.length ? 'Знайдено: '+items.length+' з '+all.length : '';
+  if(!items.length){ list.innerHTML = '<div class="empty">Нічого не знайдено.</div>'; return; }
+  const curPath = cur && cur.path;
+  for(const p of items.slice(shown, shown+PAGE)){
+    const rel = p.replace(/^creative:/,''), i = rel.lastIndexOf('/');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'item'; b.setAttribute('role','option');
+    b.dataset.path = p; b.title = p; b.setAttribute('aria-selected', String(p===curPath));
+    b.innerHTML = '<span class="sw"></span><span class="tx"><span class="nm"></span><span class="dir"></span></span>';
+    b.querySelector('.nm').textContent = rel.slice(i+1);
+    b.querySelector('.dir').textContent = (p.startsWith('creative:') ? 'creative/' : '')+rel.slice(0, i);
+    b.addEventListener('click', ()=> openTexture(p));
+    list.appendChild(b);
+    if(io) io.observe(b); else paintThumb(b);
+  }
+  shown = Math.min(items.length, shown+PAGE);
+  if(shown<items.length){
+    const m = document.createElement('button'); m.type = 'button'; m.className = 'more';
+    m.textContent = 'Показати ще ('+(items.length-shown)+')';
+    m.addEventListener('click', ()=> renderList(false));
+    list.appendChild(m);
+  }
+}
+let qT = 0;
+$('q').addEventListener('input', ()=>{ clearTimeout(qT); qT = setTimeout(()=> renderList(true), 120); });
+$('sec').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  sec = b.dataset.sec;
+  $('sec').querySelectorAll('button').forEach(x=> x.setAttribute('aria-pressed', String(x===b)));
+  renderList(true);
+});
+
+function showConnect(){
+  all = []; $('count').textContent = '';
+  list.innerHTML = '';
+  const box = document.createElement('div'); box.className = 'connect';
+  if(VST){
+    box.innerHTML = '<span>Підключи теку гри Vintage Story (наприклад <b>E:\\Vintagestory</b>) — тут з\'являться всі текстури блоків і предметів.</span><button type="button" class="btn">Підключити теку гри</button>';
+    box.querySelector('button').addEventListener('click', ()=> VST.connect());
+  } else box.innerHTML = '<span>Цей інструмент працює всередині Майстерні — відкрий <b>Майстерня.html</b> і вкладку «Перефарбування».</span>';
+  list.appendChild(box);
+}
+let gen = 0;
+async function refresh(){
+  const my = ++gen;
+  if(!VST || !VST.ready()){
+    cur = null; $('ph').hidden = false; $('stage').hidden = true; $('dl').disabled = true; $('fname').textContent = '';
+    showConnect(); return;
+  }
+  list.innerHTML = '<div class="empty">Читаю теку гри…</div>'; $('count').textContent = '';
+  try{ const l = await VST.list(); if(my!==gen) return; all = l; }
+  catch(e){ if(my!==gen) return; list.innerHTML = '<div class="empty">Не вдалося прочитати текстури: '+(e && e.message || e)+'</div>'; return; }
+  renderList(true);
+  const last = store.get(SET_KEY, {}).path;
+  if(!cur && last && all.includes(last)) openTexture(last);
+  else if(cur && !all.includes(cur.path)){ cur = null; $('ph').hidden = false; $('stage').hidden = true; $('dl').disabled = true; }
+}
+
+// ---------- старт ----------
+(function restore(){
+  const s = store.get(SET_KEY, {});
+  for(const k in SL) if(typeof s[k]==='number') $(SL[k][0]).value = s[k];
+  if(s.light) { const r = document.querySelector('input[name=light][value="'+s.light+'"]'); if(r) r.checked = true; }
+  if(s.color && hexToRgb(s.color)){ color = s.color; $('col').value = color; $('hex').value = color; }
+  showVals(); renderSwatches();
+})();
+if(VST) VST.onChange(()=>{ cur = null; refresh(); });
+refresh();
+})();
+</script>
+</body>
+</html>

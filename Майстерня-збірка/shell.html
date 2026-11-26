@@ -129,8 +129,9 @@ body{background:var(--desk);color:var(--ink);font:15px/1.4 'Alegreya Sans','Sego
     <button type="button" class="app-tab" role="tab" id="t-voxel" data-app="voxel" aria-controls="f-voxel"><span class="ic" aria-hidden="true">◫</span>Воксельний<span class="lbl-long">&nbsp;конструктор</span></button>
     <button type="button" class="app-tab" role="tab" id="t-sketch" data-app="sketch" aria-controls="f-sketch"><span class="ic" aria-hidden="true">✎</span>Скетчбук</button>
     <button type="button" class="app-tab" role="tab" id="t-arch" data-app="arch" aria-controls="f-arch"><span class="ic" aria-hidden="true">⌂</span>Архітектурні<span class="lbl-long">&nbsp;лабіринти</span></button>
+    <button type="button" class="app-tab" role="tab" id="t-recolor" data-app="recolor" aria-controls="f-recolor"><span class="ic" aria-hidden="true">◩</span>Перефарбування<span class="lbl-long">&nbsp;текстур</span></button>
   </nav>
-  <button type="button" class="gamedir" id="gamedir" title="Тека з грою Vintage Story — з неї беруться текстури блоків. Можна й просто перетягнути теку гри на сторінку.">
+  <button type="button" class="gamedir" id="gamedir" title="Тека з грою Vintage Story — з неї беруться текстури блоків і предметів. Можна й просто перетягнути теку гри на сторінку.">
     <span class="dot" aria-hidden="true"></span><span id="gamedir-lbl">Підключити теку гри</span>
   </button>
 </header>
@@ -140,6 +141,7 @@ body{background:var(--desk);color:var(--ink);font:15px/1.4 'Alegreya Sans','Sego
   <iframe id="f-maze" title="Генератор лабіринтів" role="tabpanel" aria-labelledby="t-maze" hidden allow="clipboard-read; clipboard-write; fullscreen"></iframe>
   <iframe id="f-voxel" title="Воксельний конструктор" role="tabpanel" aria-labelledby="t-voxel" hidden allow="clipboard-read; clipboard-write; fullscreen"></iframe>
   <iframe id="f-sketch" title="Скетчбук" role="tabpanel" aria-labelledby="t-sketch" hidden allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+  <iframe id="f-recolor" title="Перефарбування текстур" role="tabpanel" aria-labelledby="t-recolor" hidden allow="clipboard-read; clipboard-write; fullscreen"></iframe>
 </main>
 
 <div class="picker" id="picker" hidden>
@@ -180,6 +182,7 @@ const CATALOG = /*__CATALOG__*/{version:'', items:[]};
   let root = null;        // {survival, creative} — теки текстур, або Map «розділ:шлях»→File
   let rootName = '';
   const urlCache = new Map();
+  let listCache = null;   // Promise зі списком усіх текстур блоків і предметів
   // Сторінка, відкрита як файл (file://): Chrome не дає їй відкривати вікно вибору теки скриптом,
   // тому кнопка стає звичайною <label> до поля вибору папки — таке вікно браузер відкриває сам, без скриптів.
   const FILE_MODE = location.protocol==='file:' || self.origin==='null' || !window.showDirectoryPicker;
@@ -220,6 +223,7 @@ const CATALOG = /*__CATALOG__*/{version:'', items:[]};
     return null;
   }
   function setState(state){
+    listCache = null;                            // тека змінилась — список текстур перечитаємо
     btn.classList.toggle('on', state==='on'); btn.classList.toggle('wait', state==='wait');
     lbl.textContent = state==='on' ? 'Текстури: '+rootName : state==='wait' ? 'Відновити доступ до текстур' : 'Підключити теку гри';
     document.getElementById('pk-note').hidden = state==='on';
@@ -251,13 +255,13 @@ const CATALOG = /*__CATALOG__*/{version:'', items:[]};
   document.getElementById('gamedir-input').addEventListener('change', e=>{
     const files = Array.from(e.target.files||[]); const map = new Map();
     for(const f of files){
-      const m = /(?:^|\/)(?:(survival|creative)\/)?textures\/(block\/.+)\.png$/i.exec(f.webkitRelativePath);
+      const m = /(?:^|\/)(?:(survival|creative)\/)?textures\/((?:block|item)\/.+)\.png$/i.exec(f.webkitRelativePath);
       if(!m) continue;
       const key = (m[1] ? m[1].toLowerCase() : 'survival')+':'+m[2];
       if(m[1] || !map.has(key)) map.set(key, f);     // явний розділ (survival/creative) важливіший за інші теки
     }
     e.target.value = '';                               // щоб ту саму теку можна було вибрати знову
-    if(!map.size){ alert('У вибраній теці не знайшлося текстур блоків. Обери теку гри Vintage Story (наприклад E:\\Vintagestory або E:\\Vintagestory\\assets).'); return; }
+    if(!map.size){ alert('У вибраній теці не знайшлося текстур блоків і предметів. Обери теку гри Vintage Story (наприклад E:\\Vintagestory або E:\\Vintagestory\\assets).'); return; }
     root = map; rootName = (files[0].webkitRelativePath||'').split('/')[0]; urlCache.clear(); setState('on');
   });
   // --- перетягування теки гри з Провідника на сторінку (працює й для file://) ---
@@ -336,6 +340,48 @@ const CATALOG = /*__CATALOG__*/{version:'', items:[]};
     return urlCache.get(path);
   }
 
+  // --- список усіх текстур (блоки й предмети) — для вкладки перефарбування ---
+  // шляхи в тому ж вигляді, що й для url(): «block/…», «item/…», «creative:block/…»
+  const readEntries = d=> new Promise((res, rej)=>{
+    const r = d.createReader(), all = [];
+    const next = ()=> r.readEntries(batch=>{ if(!batch.length) return res(all); all.push(...batch); next(); }, rej);
+    next();
+  });
+  async function walk(d, prefix, out){
+    if(d.entries){                                               // FileSystemDirectoryHandle
+      for await (const [name, h] of d.entries()){
+        if(h.kind==='directory') await walk(h, prefix+name+'/', out);
+        else if(/\.png$/i.test(name)) out.push(prefix+name.slice(0,-4));
+      }
+    } else {                                                     // FileSystemDirectoryEntry (перетягнута тека)
+      for(const e of await readEntries(d)){
+        if(e.isDirectory) await walk(e, prefix+e.name+'/', out);
+        else if(/\.png$/i.test(e.name)) out.push(prefix+e.name.slice(0,-4));
+      }
+    }
+  }
+  const getDir = (d, name)=> d.getDirectoryHandle ? d.getDirectoryHandle(name) : entDir(d, name);
+  function list(){
+    if(!root) return Promise.resolve([]);
+    if(!listCache) listCache = (async ()=>{
+      const out = [];
+      if(root instanceof Map){
+        for(const k of root.keys()){ const i = k.indexOf(':'), dom = k.slice(0,i), rel = k.slice(i+1); out.push(dom==='survival' ? rel : dom+':'+rel); }
+      } else {
+        for(const dom of ['survival','creative']){
+          const base = root[dom]; if(!base) continue;
+          for(const sec of ['block','item']){
+            let d; try{ d = await getDir(base, sec); }catch(e){ continue; }
+            const part = []; await walk(d, sec+'/', part);
+            out.push(...(dom==='survival' ? part : part.map(p=> dom+':'+p)));
+          }
+        }
+      }
+      return out.sort();
+    })().catch(e=>{ listCache = null; throw e; });
+    return listCache;
+  }
+
   // --- вікно вибору ---
   const P = {el:document.getElementById('picker'), grid:document.getElementById('pk-grid'), q:document.getElementById('pk-q'),
              code:document.getElementById('pk-code'), groups:document.getElementById('pk-groups')};
@@ -394,6 +440,8 @@ const CATALOG = /*__CATALOG__*/{version:'', items:[]};
     info: code=> byCode.get(norm(code)) || null,
     ready: ()=> !!root,
     url,
+    file: path=> fileFor(path),                 // File текстури (для перефарбування)
+    list,                                       // Promise<[шлях…]> усіх текстур блоків і предметів
     urlForCode: code=>{ const it = byCode.get(norm(code)); return url(it && it.t); },
     pick: open,
     connect: ()=> btn.click(),
@@ -409,7 +457,7 @@ const CATALOG = /*__CATALOG__*/{version:'', items:[]};
   const loaded = new Set();
 
   function appFromHash(){
-    const m = /^#(maze|voxel|sketch|arch)\b/.exec(location.hash);
+    const m = /^#(maze|voxel|sketch|arch|recolor)\b/.exec(location.hash);
     return m ? m[1] : null;
   }
   function show(app, focus){

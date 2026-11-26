@@ -114,7 +114,8 @@ def main() -> None:
     apps = {"maze": add_picker(build_maze(), "maze", "#tp-blocks .matfield input[type=text]", ["mat-wall-alt"]),
             "voxel": add_picker(build_voxel(), "voxel", "#exp input[type=text]", []),
             "sketch": build_sketch(),
-            "arch": build_arch()}
+            "arch": build_arch(),
+            "recolor": (HERE / "recolor.html").read_text(encoding="utf-8")}
     three = (HERE / "vendor" / "three.min.js").read_text(encoding="utf-8")
     shell = (HERE / "shell.html").read_text(encoding="utf-8")
     shell = patch(shell, "/*__APPS__*/{}", js_json(apps), "shell")
