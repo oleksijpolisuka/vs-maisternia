@@ -416,8 +416,16 @@ function makeChest(level, rng, facing, kind, bonus, rich){
   if(!LS) return null;
   LS.setLevels(M.L);
   const items = LS.roll(kind, level, rng, {rich});
+  // новорічне оздоблення: у кожній скрині щонайменше один подарунок (у залах зі скарбами — два);
+  // якщо всі комірки набору вже зайняті, подарунок заміняє останній предмет
+  if(M.p && M.p.festive){
+    const cap = Math.max(1, LS.slotsFor ? LS.slotsFor(kind, level) : 5);
+    if(items.length >= cap) items.pop();
+    items.unshift({code: XMAS_GIFT, qty: rich ? 2 : 1});
+  }
   return items.length ? {facing, items, kind} : null;
 }
+const XMAS_GIFT = 'esp:xmas-giftbundle';   // подарунок із мода (домен esp)
 
 // ================= ПАРАМЕТРИ =================
 function readP(){

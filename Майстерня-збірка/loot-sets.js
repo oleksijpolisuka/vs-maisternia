@@ -255,6 +255,7 @@
         const count = Math.max(1, Math.round((8+Math.floor(rng()*8))*pct*k));
         return rollItems(types, rng, count, pct*k, tier, set.slots);
       },
+      slotsFor(kind, level){ return tableFor(kind, level||0).slots; },   // межа комірок набору для цієї скрині
       hasLoot(kind, level){ const s = tableFor(kind, level||0); return s.cats.some(c=> c.on && c.codes.trim()); },
       export(){ return JSON.parse(JSON.stringify(state)); },
       import(obj){ const s = sane(JSON.parse(JSON.stringify(obj||{}))); if(s){ state = s; save(); render(); } },
